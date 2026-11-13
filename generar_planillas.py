@@ -31,9 +31,9 @@ Uso:
 Despues de completarlas: python aplicar_planilla.py planillas/comuna_01.xlsx
 """
 
+import argparse
 import json
 import re
-import sys
 import time
 import urllib.parse
 import urllib.request
@@ -107,6 +107,30 @@ def bajar_miniatura(url):
         return None
 
 
+def tiene_veredictos(ruta):
+    """True si la planilla ya tiene algo cargado en VEREDICTO.
+
+    Existe para no pisar trabajo hecho: las planillas se completan en el mismo
+    archivo que genera este script, asi que una segunda corrida -para sumar una
+    comuna, por ejemplo- borraria lo que ya se reviso.
+    """
+    if not ruta.exists():
+        return False
+    try:
+        wb = openpyxl.load_workbook(ruta, read_only=True)
+        ws = wb.active
+        col = len(COLUMNAS)
+        for fila in ws.iter_rows(min_row=3, min_col=col, max_col=col,
+                                 values_only=True):
+            if fila[0] not in (None, ""):
+                wb.close()
+                return True
+        wb.close()
+    except Exception:
+        return True          # ante la duda, no pisar
+    return False
+
+
 def armar_planilla(comuna, filas):
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -177,8 +201,15 @@ def armar_planilla(comuna, filas):
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("comunas", nargs="*", type=int,
+                    help="numeros de comuna; sin argumentos, las 15")
+    ap.add_argument("--rehacer", action="store_true",
+                    help="pisa tambien las planillas que ya tienen veredictos")
+    args = ap.parse_args()
+
     regs = json.load(open(DATA / "fotos_auditoria.json", encoding="utf-8"))
-    pedidas = [int(a) for a in sys.argv[1:]] or list(range(1, 16))
+    pedidas = args.comunas or list(range(1, 16))
 
     for comuna in pedidas:
         filas = [r for r in regs if r.get("comuna") == comuna]
@@ -189,6 +220,11 @@ def main():
         # se recorre barrio por barrio.
         filas.sort(key=lambda r: ((r.get("barrio") or "~").lower(),
                                   (r.get("nombre") or "").lower()))
+        destino_previo = SALIDA / f"comuna_{comuna:02d}.xlsx"
+        if tiene_veredictos(destino_previo) and not args.rehacer:
+            print(f"Comuna {comuna}: YA TIENE VEREDICTOS CARGADOS, se omite "
+                  f"(--rehacer para pisarla igual)")
+            continue
         print(f"Comuna {comuna}: {len(filas)} filas")
         destino = armar_planilla(comuna, filas)
         mb = destino.stat().st_size / 1024 / 1024
