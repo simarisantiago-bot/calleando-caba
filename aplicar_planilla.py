@@ -40,7 +40,6 @@ import requests
 BASE = Path(__file__).parent
 DATA = BASE / "data"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
-WIKI_API = "https://es.wikipedia.org/w/api.php"
 UA = "calleando-caba/1.0 (simarisantiago@gmail.com) aplicar-planilla"
 LOTE = 50
 COL_ID, COL_VEREDICTO = 1, 8
@@ -76,13 +75,21 @@ def archivo_de_url_imagen(url):
 
 
 def imagen_de_articulo(url):
-    """Imagen principal de un articulo de Wikipedia -> nombre de archivo."""
+    """Imagen principal de un articulo de Wikipedia -> nombre de archivo.
+
+    Consulta la API de la MISMA wikipedia que el link. Usar siempre es.wikipedia
+    hacia que un link a en.wikipedia buscara ese titulo en la espanola: o no
+    existe, o existe y es otra cosa (en.wikipedia tiene "Yitzhak Rabin" y
+    es.wikipedia "Isaac Rabin").
+    """
     m = re.search(r"/wiki/(.+)$", url)
     if not m:
         return None
+    host = urllib.parse.urlparse(url).netloc or "es.wikipedia.org"
+    api = f"https://{host}/w/api.php"
     titulo = urllib.parse.unquote(m.group(1).split("#")[0]).replace("_", " ")
     try:
-        r = S.get(WIKI_API, params={
+        r = S.get(api, params={
             "action": "query", "format": "json", "formatversion": "2",
             "titles": titulo, "prop": "pageimages", "piprop": "original",
             "redirects": "1",
