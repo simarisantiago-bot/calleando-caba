@@ -27,6 +27,7 @@ Uso:
 
 import argparse
 import json
+import os
 import re
 import time
 import urllib.parse
@@ -40,7 +41,13 @@ import requests
 BASE = Path(__file__).parent
 DATA = BASE / "data"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
-UA = "calleando-caba/1.0 (simarisantiago@gmail.com) aplicar-planilla"
+# Wikimedia pide un contacto en el User-Agent para poder avisar si un script
+# hace algo molesto. Se toma de la variable de entorno CALLEANDO_CONTACTO en
+# vez de dejar una direccion personal escrita en el repositorio; sin ella se
+# manda solo el nombre del cliente, que igual identifica de donde viene.
+_CONTACTO = os.environ.get("CALLEANDO_CONTACTO", "").strip()
+UA = (f"calleando-caba/1.0 ({_CONTACTO}) aplicar-planilla" if _CONTACTO
+      else "calleando-caba/1.0 aplicar-planilla")
 LOTE = 50
 COL_ID, COL_VEREDICTO = 1, 8
 PRIMERA_FILA = 3          # 1 es cabecera, 2 son las notas
@@ -82,6 +89,16 @@ def imagen_de_articulo(url):
     existe, o existe y es otra cosa (en.wikipedia tiene "Yitzhak Rabin" y
     es.wikipedia "Isaac Rabin").
     """
+    # El visor de medios de Wikipedia nombra el archivo EXACTO en el fragmento:
+    #   https://es.wikipedia.org/wiki/Lima#/media/Archivo:Ciudad_De_Lima.jpg
+    # Es la URL que queda en la barra al abrir una foto dentro de un articulo,
+    # asi que es la forma natural de elegir una imagen que NO sea la principal.
+    # Sin mirar el fragmento se usaria la principal y la eleccion de quien
+    # reviso se perderia sin aviso.
+    m = re.search(r"#/media/(?:Archivo|File|Datei|Fichier|Imagen):(.+)$", url)
+    if m:
+        return urllib.parse.unquote(m.group(1)).replace("_", " ")
+
     m = re.search(r"/wiki/(.+)$", url)
     if not m:
         return None

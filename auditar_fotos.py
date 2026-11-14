@@ -48,6 +48,7 @@ Uso:
 """
 
 import json
+import os
 import re
 import time
 import unicodedata
@@ -66,7 +67,12 @@ CACHE = DATA / "_wikidata_cache.json"
 
 WIKI_API = "https://es.wikipedia.org/w/api.php"
 WD_API = "https://www.wikidata.org/w/api.php"
-UA = "calleando-caba/1.0 (simarisantiago@gmail.com) auditoria-fotos"
+# El contacto que Wikimedia pide en el User-Agent sale de la variable de
+# entorno CALLEANDO_CONTACTO, para no dejar una direccion personal escrita en
+# el repositorio. Sin ella va solo el nombre del cliente.
+_CONTACTO = os.environ.get("CALLEANDO_CONTACTO", "").strip()
+UA = (f"calleando-caba/1.0 ({_CONTACTO}) auditoria-fotos" if _CONTACTO
+      else "calleando-caba/1.0 auditoria-fotos")
 LOTE = 25          # títulos/qids por request (la API admite 50; 25 deja margen)
 Q_HUMANO = "Q5"
 

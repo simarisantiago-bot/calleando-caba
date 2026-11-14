@@ -521,6 +521,13 @@
   "anibal pedro arbeletche": {
     "sinFoto": true
   },
+  "antartida argentina": {
+    "autor": "Christopher Michel",
+    "licencia": "CC BY 2.0",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Almirante_brown_antarctica_%285879477835%29.jpg",
+    "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Almirante_brown_antarctica_%285879477835%29.jpg?width=480",
+    "titulo": "Antártida Argentina"
+  },
   "antezana": {
     "sinFoto": true
   },
@@ -1411,6 +1418,13 @@
     "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Batalla_del_Cerrito.jpg/500px-Batalla_del_Cerrito.jpg",
     "titulo": "Batalla de Cerrito"
   },
+  "cerro de los 7 colores": {
+    "autor": "Marianocecowski",
+    "licencia": "CC BY-SA 3.0",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Jujuy-Purmamarca-P3120100.JPG",
+    "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Jujuy-Purmamarca-P3120100.JPG?width=480",
+    "titulo": "Cerro de los Siete Colores"
+  },
   "cesar iglesias paz": {
     "autor": "Eva Rinaldi",
     "licencia": "CC BY-SA 2.0",
@@ -2060,6 +2074,13 @@
   },
   "de la noria": {
     "sinFoto": true
+  },
+  "de la republica": {
+    "autor": "Dexxter , based on the official National Symbol and on the before work by Tonyjeff . The sun was extracted from File:Sol de Mayo-Bandera de Argentina.svg , created by the user Barcex .",
+    "licencia": "Public domain",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Argentina.svg",
+    "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_arms_of_Argentina.svg?width=480",
+    "titulo": "Presidente de la República Dominicana"
   },
   "de la tecnica": {
     "autor": "Gene Daniels",
@@ -3591,6 +3612,9 @@
     "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/3/36/Gabriel-lafond.jpg",
     "titulo": "Gabriel-Pierre Lafond"
   },
+  "gabriela gonzalez gass": {
+    "sinFoto": true
+  },
   "gabriela laperriere de coni": {
     "autor": "Desconocido",
     "licencia": "Public domain",
@@ -5077,6 +5101,13 @@
     "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Iniciadores_de_la_revoluci%C3%B3n_del_39_en_el_sur_de_Buenos-Aires.jpg/500px-Iniciadores_de_la_revoluci%C3%B3n_del_39_en_el_sur_de_Buenos-Aires.jpg",
     "titulo": "Libres del Sur"
   },
+  "lima": {
+    "autor": "Vengador1",
+    "licencia": "CC BY-SA 4.0",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Ciudad_De_Lima.jpg",
+    "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Ciudad_De_Lima.jpg?width=480",
+    "titulo": "Lima"
+  },
   "lindor b sotomayor": {
     "sinFoto": true
   },
@@ -5759,6 +5790,13 @@
   "montenegro": {
     "sinFoto": true
   },
+  "montevideo": {
+    "autor": "Meteora Lu",
+    "licencia": "CC BY-SA 3.0",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Puente_sobre_el_arroyo_Miguelete_en_el_Parque_del_Prado.JPG",
+    "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Puente_sobre_el_arroyo_Miguelete_en_el_Parque_del_Prado.JPG?width=480",
+    "titulo": "Montevideo"
+  },
   "montserrat": {
     "autor": "Enrique López-Tamayo Biosca",
     "licencia": "CC BY 2.0",
@@ -6411,6 +6449,13 @@
   "pieres": {
     "sinFoto": true
   },
+  "pierina dealessi": {
+    "autor": "Revista argentina Plus Ultra. Abril de 1930.",
+    "licencia": "Public domain",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Pierina_Dealessi.png",
+    "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Pierina_Dealessi.png?width=480",
+    "titulo": "Pierina Dealessi"
+  },
   "pila": {
     "autor": "Marcelo Campos",
     "licencia": "CC BY-SA 4.0",
@@ -6681,6 +6726,13 @@
     "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Prometheus_Adam_Louvre_MR1745_edit_atoma.jpg?width=480",
     "titulo": "Prometeo"
   },
+  "provincia de buenos aires": {
+    "autor": "Javier Gabrielli.",
+    "licencia": "Public domain",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Laguna_de_Gomez.jpg",
+    "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Laguna_de_Gomez.jpg?width=480",
+    "titulo": "Provincia de Buenos Aires"
+  },
   "provincia de chaco": {
     "autor": "Pertile",
     "licencia": "CC BY-SA 3.0",
@@ -6833,6 +6885,13 @@
     "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/J25_327_Recoleta.jpg?width=480",
     "titulo": "Recoleta"
   },
+  "reconquista": {
+    "autor": "Madrid Martínez",
+    "licencia": "Public domain",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Museo_del_Bicentenario_-_%22Ataque_por_los_ingleses_a_Buenos_Aires%22.jpg",
+    "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Museo_del_Bicentenario_-_%22Ataque_por_los_ingleses_a_Buenos_Aires%22.jpg?width=480",
+    "titulo": "Reconquista"
+  },
   "regaliz": {
     "autor": "",
     "licencia": "Public domain",
@@ -6863,6 +6922,13 @@
   },
   "regis martinez": {
     "sinFoto": true
+  },
+  "reina de holanda": {
+    "autor": "RVD, Jeroen van der Meyde",
+    "licencia": "CC0",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Koningin-maxima-okt-15-s.jpg",
+    "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Koningin-maxima-okt-15-s.jpg?width=480",
+    "titulo": "Reino de Holanda"
   },
   "remedios": {
     "autor": "Fregenal01",
@@ -7428,6 +7494,13 @@
   "saraza": {
     "sinFoto": true
   },
+  "sargento cabral|calle": {
+    "autor": "Ángel della Valle († 1903)",
+    "licencia": "Public domain",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:San_Lorenzo.jpg",
+    "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/San_Lorenzo.jpg?width=480",
+    "titulo": "Juan Bautista Cabral"
+  },
   "sargento eduardo romero": {
     "autor": "Keith Allison",
     "licencia": "CC BY-SA 2.0",
@@ -7961,7 +8034,17 @@
     "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Victor-Jara-in-Helsinki-1969_%28cropped%292.jpg?width=480",
     "titulo": "Víctor Jara"
   },
+  "vicuna": {
+    "autor": "Vicunacrop.jpg : Alexandre Buisse ( Nattfodd ) derivative work: WolfmanSF ( talk )",
+    "licencia": "CC BY-SA 3.0",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Vicunacrop2.jpg",
+    "thumbUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Vicunacrop2.jpg?width=480",
+    "titulo": "Lamini"
+  },
   "videla castillo": {
+    "sinFoto": true
+  },
+  "vieyra": {
     "sinFoto": true
   },
   "villa de las catalinas": {

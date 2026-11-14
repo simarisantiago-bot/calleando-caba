@@ -1,7 +1,7 @@
 AUDITORÍA DE FOTOS — entradas que la app resuelve por búsqueda en vivo
 
-Auditadas            : 1447
-  de categoría PERSONA: 1030
+Auditadas            : 1434
+  de categoría PERSONA: 1026
 Marcadas sospechosas : 0
 No auditadas (término elegido a mano en script.js): 18
 
@@ -14,13 +14,13 @@ SOSPECHOSAS (revisar primero)
 ========================================================================
 EL RESTO, POR CATEGORÍA (sin chequeo automático confiable)
 ========================================================================
-  PERSONA                 1030
-  LUGAR                    321
-  NATURALEZA                38
+  PERSONA                 1026
+  LUGAR                    316
+  NATURALEZA                37
   ARTE                      14
-  CONCEPTO                  12
   PUEBLOS ORIGINARIOS       11
-  ACCIÓN MILITAR             9
+  CONCEPTO                  10
+  ACCIÓN MILITAR             8
   LITERATURA                 5
   CUERPO MILITAR             4
   FECHA                      2

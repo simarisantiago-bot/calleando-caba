@@ -29,6 +29,7 @@ perdieron 1399 entradas de un archivo curado a mano (ver CLAUDE.md).
 
 import argparse
 import json
+import os
 import re
 import time
 import urllib.parse
@@ -40,7 +41,12 @@ import requests
 BASE = Path(__file__).parent
 DATA = BASE / "data"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
-UA = "calleando-caba/1.0 (simarisantiago@gmail.com) aplicar-revision"
+# El contacto que Wikimedia pide en el User-Agent sale de la variable de
+# entorno CALLEANDO_CONTACTO, para no dejar una direccion personal escrita en
+# el repositorio. Sin ella va solo el nombre del cliente.
+_CONTACTO = os.environ.get("CALLEANDO_CONTACTO", "").strip()
+UA = (f"calleando-caba/1.0 ({_CONTACTO}) aplicar-revision" if _CONTACTO
+      else "calleando-caba/1.0 aplicar-revision")
 LOTE = 50
 
 S = requests.Session()

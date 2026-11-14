@@ -138,29 +138,6 @@
   "sospecha": 0
  },
  {
-  "id": "reconquista|calle",
-  "clave": "reconquista",
-  "nombre": "Reconquista",
-  "categoria": "ACCIÓN MILITAR",
-  "barrio": "San Nicolas",
-  "comuna": 1,
-  "descripcion": "Reconquista: recuerda la gloriosa Reconquista de Buenos Aires de la dominación británica llevada a cabo el 12 de agosto de 1806.",
-  "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cantigas_battle.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-  "titulo": "Reconquista",
-  "termino_ok": "Reconquista",
-  "nombre_esperado": "Reconquista",
-  "qid": "Q79791",
-  "tipos": [
-   "campaña militar",
-   "guerra",
-   "guerra de religión",
-   "anexión"
-  ],
-  "es_lugar": false,
-  "banderas": [],
-  "sospecha": 0
- },
- {
   "id": "tuyuti|calle",
   "clave": "tuyuti",
   "nombre": "Tuyutí",
@@ -506,26 +483,6 @@
   "sospecha": 0
  },
  {
-  "id": "de la republica|plaza",
-  "clave": "de la republica",
-  "nombre": "De la República",
-  "categoria": "CONCEPTO",
-  "barrio": "San Nicolas",
-  "comuna": 1,
-  "descripcion": "República: en conmemoración de la unidad de la República consagrada con la federalización de Buenos Aires el 21 de septiembre de 1880.",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/President_Abinader_2020.jpg/500px-President_Abinader_2020.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "titulo": "Presidente de la República Dominicana",
-  "termino_ok": "De la República",
-  "nombre_esperado": "República",
-  "qid": "Q607982",
-  "tipos": [
-   "cargo público"
-  ],
-  "es_lugar": false,
-  "banderas": [],
-  "sospecha": 0
- },
- {
   "id": "de las madres|plazoleta",
   "clave": "de las madres",
   "nombre": "De las Madres",
@@ -693,28 +650,6 @@
   "qid": "Q1343024",
   "tipos": [
    "ser humano"
-  ],
-  "es_lugar": false,
-  "banderas": [],
-  "sospecha": 0
- },
- {
-  "id": "reina de holanda|plaza",
-  "clave": "reina de holanda",
-  "nombre": "Reina de Holanda",
-  "categoria": "CONCEPTO",
-  "barrio": "Puerto Madero",
-  "comuna": 1,
-  "descripcion": "Homenaje a la Reina de Holanda.",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Flag_of_the_Netherlands.svg/500px-Flag_of_the_Netherlands.svg.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "titulo": "Reino de Holanda",
-  "termino_ok": "Reina de Holanda",
-  "nombre_esperado": "Homenaje a la Reina de Holanda.",
-  "qid": "Q212278",
-  "tipos": [
-   "estado desaparecido",
-   "Estado cliente napoleónico",
-   "poder colonial"
   ],
   "es_lugar": false,
   "banderas": [],
@@ -1228,27 +1163,6 @@
   "tipos": [
    "ciudad de Chile",
    "gran ciudad"
-  ],
-  "es_lugar": true,
-  "banderas": [],
-  "sospecha": 0
- },
- {
-  "id": "antartida argentina|avenida",
-  "clave": "antartida argentina",
-  "nombre": "Antártida Argentina",
-  "categoria": "LUGAR",
-  "barrio": "Retiro",
-  "comuna": 1,
-  "descripcion": "Antártida Argentina: región del continente antártico limitada por el paralelo de 60 grados de latitud, el polo austral y los meridianos de 25 grados y 74 grados longitud oeste, donde la Argentina ejerce su soberanía desde principios de siglo.",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Argentine_Antarctica_in_Antarctica.svg/500px-Argentine_Antarctica_in_Antarctica.svg.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "titulo": "Antártida Argentina",
-  "termino_ok": "Antártida Argentina",
-  "nombre_esperado": "Antártida Argentina",
-  "qid": "Q646243",
-  "tipos": [
-   "departamento de Argentina",
-   "reclamaciones territoriales en la Antártida"
   ],
   "es_lugar": true,
   "banderas": [],
@@ -2355,26 +2269,6 @@
   "qid": "Q933355",
   "tipos": [
    "ciudad de Argentina"
-  ],
-  "es_lugar": true,
-  "banderas": [],
-  "sospecha": 0
- },
- {
-  "id": "cerro de los 7 colores|calle",
-  "clave": "cerro de los 7 colores",
-  "nombre": "Cerro de los 7 Colores",
-  "categoria": "LUGAR",
-  "barrio": "Retiro",
-  "comuna": 1,
-  "descripcion": "Cerro de los Siete Colores: maravilla geológica situada en Purmamarca, provincia de Jujuy, Argentina, destacada por sus franjas multicolores formadas hace 75 millones de años; ícono de la Quebrada de Humahuaca (Patrimonio de la Humanidad) y se aprecia mejor al amanecer o atardecer, ofreciendo un paisaje único con tonalidades de rojo, amarillo, verde y violeta.",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Relief_Map_of_Argentina.jpg/500px-Relief_Map_of_Argentina.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "titulo": "Cerro de los Siete Colores",
-  "termino_ok": "Cerro de los 7 Colores",
-  "nombre_esperado": "Cerro de los Siete Colores: maravilla geológica situada en Purmamarca, provincia de Jujuy, Argentina, destacada por sus franjas multicolores formadas hace 75 millones de años; ícono de la Quebrada de Humahuaca",
-  "qid": "Q1056078",
-  "tipos": [
-   "colina"
   ],
   "es_lugar": true,
   "banderas": [],
@@ -4403,31 +4297,6 @@
   "sospecha": 0
  },
  {
-  "id": "lima|calle",
-  "clave": "lima",
-  "nombre": "Lima",
-  "categoria": "LUGAR",
-  "barrio": "Constitucion",
-  "comuna": 1,
-  "descripcion": "Lima: ciudad capital del Perú.",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Bas%C3%ADlica_Catedral_Metropolitana_de_Lima_%28cropped%29.jpg/500px-Bas%C3%ADlica_Catedral_Metropolitana_de_Lima_%28cropped%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "titulo": "Lima",
-  "termino_ok": "Lima",
-  "nombre_esperado": "Lima",
-  "qid": "Q2868",
-  "tipos": [
-   "ciudad",
-   "gran ciudad",
-   "característica geográfica",
-   "megaciudad",
-   "ciudad más grande",
-   "entidad territorial administrativa"
-  ],
-  "es_lugar": true,
-  "banderas": [],
-  "sospecha": 0
- },
- {
   "id": "lisboa|calle",
   "clave": "lisboa",
   "nombre": "Lisboa",
@@ -4945,29 +4814,6 @@
   "qid": "Q5391987",
   "tipos": [
    "villa"
-  ],
-  "es_lugar": true,
-  "banderas": [],
-  "sospecha": 0
- },
- {
-  "id": "montevideo|calle",
-  "clave": "montevideo",
-  "nombre": "Montevideo",
-  "categoria": "LUGAR",
-  "barrio": "Retiro",
-  "comuna": 1,
-  "descripcion": "Montevideo: ciudad capital del Uruguay y del departamento de su nombre.",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Uruguay_adm_location_map.svg/500px-Uruguay_adm_location_map.svg.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "titulo": "Montevideo",
-  "termino_ok": "Montevideo",
-  "nombre_esperado": "Montevideo",
-  "qid": "Q1335",
-  "tipos": [
-   "capital nacional",
-   "ciudad más grande",
-   "ciudad principal",
-   "ciudad con más de un millón de habitantes"
   ],
   "es_lugar": true,
   "banderas": [],
@@ -5617,28 +5463,6 @@
   "tipos": [
    "museo",
    "asentamiento"
-  ],
-  "es_lugar": true,
-  "banderas": [],
-  "sospecha": 0
- },
- {
-  "id": "provincia de buenos aires|plazoleta",
-  "clave": "provincia de buenos aires",
-  "nombre": "Provincia de Buenos Aires",
-  "categoria": "LUGAR",
-  "barrio": "Constitucion",
-  "comuna": 1,
-  "descripcion": "Buenos Aires: provincia de la República Argentina. Capital: La Plata.",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Cnel_Suar%C3%A9z%2C_Buenos_Aires%2C_Argentina_-_panoramio_%283%29.jpg/500px-Cnel_Suar%C3%A9z%2C_Buenos_Aires%2C_Argentina_-_panoramio_%283%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "titulo": "Provincia de Buenos Aires",
-  "termino_ok": "Provincia de Buenos Aires",
-  "nombre_esperado": "Buenos Aires",
-  "qid": "Q44754",
-  "tipos": [
-   "provincia de Argentina",
-   "circunscripción electoral",
-   "estado soberano"
   ],
   "es_lugar": true,
   "banderas": [],
@@ -8728,26 +8552,6 @@
    "parque nacional de Argentina"
   ],
   "es_lugar": true,
-  "banderas": [],
-  "sospecha": 0
- },
- {
-  "id": "vicuna|calle",
-  "clave": "vicuna",
-  "nombre": "Vicuña",
-  "categoria": "NATURALEZA",
-  "barrio": "Retiro",
-  "comuna": 1,
-  "descripcion": "Vicuña: camélido sudamericano silvestre, el más pequeño de su familia, nativo de la Puna andina (más de 3000 msnm); se lo reconoce por su esbelta elegancia, pelaje color canela dorado con un \"chal\" blanco en el pecho, y por producir una de las fibras animales más finas y costosas del mundo. Vive en el altiplano de Perú, Bolivia, Argentina, norte de Chile y Ecuador, resistiendo el frío y la aridez.",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Lama_%281%29.png/500px-Lama_%281%29.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "titulo": "Lamini",
-  "termino_ok": "Vicuña: camélido sudamericano silvestre, el más pequeño de su familia, nativo de la Puna andina",
-  "nombre_esperado": "Vicuña: camélido sudamericano silvestre, el más pequeño de su familia, nativo de la Puna andina",
-  "qid": "Q867207",
-  "tipos": [
-   "taxón"
-  ],
-  "es_lugar": false,
   "banderas": [],
   "sospecha": 0
  },
@@ -17352,26 +17156,6 @@
   "sospecha": 0
  },
  {
-  "id": "gabriela gonzalez gass|calle",
-  "clave": "gabriela gonzalez gass",
-  "nombre": "Gabriela González Gass",
-  "categoria": "PERSONA",
-  "barrio": "Puerto Madero",
-  "comuna": 1,
-  "descripcion": "Gabriela González Gass (1955-2008), abogada, Diputada Nacional por la Capital Federal (1989-1993), Concejala Porteña en 1983. En 1987 fue designada en la Secretaría de Gobierno de la Capital Federal, convirtiéndose en la primera mujer en ocupar un cargo de este tipo en la Municipalidad porteña. También fue Secretaría de Desarrollo Social.",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Virginia_Gonz%C3%A1lez_Gass_Legisladora_de_la_Ciudad_de_Buenos_Aires.JPG/500px-Virginia_Gonz%C3%A1lez_Gass_Legisladora_de_la_Ciudad_de_Buenos_Aires.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "titulo": "Virginia González Gass",
-  "termino_ok": "Gabriela González Gass",
-  "nombre_esperado": "Gabriela González Gass",
-  "qid": "Q20022066",
-  "tipos": [
-   "ser humano"
-  ],
-  "es_lugar": false,
-  "banderas": [],
-  "sospecha": 0
- },
- {
   "id": "galeno|calle",
   "clave": "galeno",
   "nombre": "Galeno",
@@ -25094,26 +24878,6 @@
   "sospecha": 0
  },
  {
-  "id": "pierina dealessi|calle",
-  "clave": "pierina dealessi",
-  "nombre": "Pierina Dealessi",
-  "categoria": "PERSONA",
-  "barrio": "Puerto Madero",
-  "comuna": 1,
-  "descripcion": "Pierina Dealessi (1894-1983), actriz de origen italiano; debuta en 1906 con los hermanos Podestá; se une a la compañía de Enrique Muiño en el Teatro Olimpo y a los 18 años se convierte en primera figura actuando con Florencio Parravicini; en 1924 forma su propia compañía. Por sus actuaciones en el teatro se destaca en El tango en París, La gringa, La piel de la manzana y El conventillo de la paloma; en el cine, en Puente Alsina, El Morocho de Abasto y Mosquita muerta.",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Casa_del_Teatro_matrimoanio_Alvear.JPG/500px-Casa_del_Teatro_matrimoanio_Alvear.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "titulo": "Pierina Dealessi",
-  "termino_ok": "Pierina Dealessi",
-  "nombre_esperado": "Pierina Dealessi",
-  "qid": "Q6075434",
-  "tipos": [
-   "ser humano"
-  ],
-  "es_lugar": false,
-  "banderas": [],
-  "sospecha": 0
- },
- {
   "id": "pierre de coubertin|plazoleta",
   "clave": "pierre de coubertin",
   "nombre": "Pierre de Coubertin",
@@ -27055,26 +26819,6 @@
   "sospecha": 0
  },
  {
-  "id": "sargento cabral|calle",
-  "clave": "sargento cabral",
-  "nombre": "Sargento Cabral",
-  "categoria": "PERSONA",
-  "barrio": "Retiro",
-  "comuna": 1,
-  "descripcion": "Juan Bautista Cabral (?-1813), militar; sargento que en la batalla de San Lorenzo ayuda a San Martín cuando el General queda aprisionado por su caballo herido. En esa abnegada acción es herido de muerte.",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Monumento_del_Sargento_Cabral.jpg/500px-Monumento_del_Sargento_Cabral.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "titulo": "Juan Bautista Cabral",
-  "termino_ok": "Juan Bautista Cabral",
-  "nombre_esperado": "Juan Bautista Cabral",
-  "qid": "Q6298980",
-  "tipos": [
-   "ser humano"
-  ],
-  "es_lugar": false,
-  "banderas": [],
-  "sospecha": 0
- },
- {
   "id": "sargento cabral|plaza",
   "clave": "sargento cabral",
   "nombre": "Sargento Cabral",
@@ -28307,26 +28051,6 @@
   "termino_ok": "Benjamín Viel",
   "nombre_esperado": "Benjamín Viel",
   "qid": "Q5726181",
-  "tipos": [
-   "ser humano"
-  ],
-  "es_lugar": false,
-  "banderas": [],
-  "sospecha": 0
- },
- {
-  "id": "vieyra|calle",
-  "clave": "vieyra",
-  "nombre": "Vieyra",
-  "categoria": "PERSONA",
-  "barrio": "Constitucion",
-  "comuna": 1,
-  "descripcion": "Jaime Vieyra (¿-?), propietario que dona terrenos para la apertura de diversas calles de la zona.",
-  "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Victor_Hugo_Vieyra.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-  "titulo": "Víctor Hugo Vieyra",
-  "termino_ok": "Vieyra",
-  "nombre_esperado": "Jaime Vieyra",
-  "qid": "Q16647453",
   "tipos": [
    "ser humano"
   ],

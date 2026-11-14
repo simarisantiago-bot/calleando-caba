@@ -33,6 +33,7 @@ Despues de completarlas: python aplicar_planilla.py planillas/comuna_01.xlsx
 
 import argparse
 import json
+import os
 import re
 import time
 import urllib.parse
@@ -52,7 +53,12 @@ DATA = BASE / "data"
 SALIDA = BASE / "planillas"
 THUMBS = SALIDA / "_thumbs"
 
-UA = {"User-Agent": "calleando-caba/1.0 (simarisantiago@gmail.com) planillas"}
+# El contacto que Wikimedia pide en el User-Agent sale de la variable de
+# entorno CALLEANDO_CONTACTO, para no dejar una direccion personal escrita en
+# el repositorio. Sin ella va solo el nombre del cliente.
+_CONTACTO = os.environ.get("CALLEANDO_CONTACTO", "").strip()
+UA = {"User-Agent": (f"calleando-caba/1.0 ({_CONTACTO}) planillas" if _CONTACTO
+                     else "calleando-caba/1.0 planillas")}
 ANCHO_MINIATURA = 120          # px; mantiene los archivos en pocos MB
 ALTO_FILA = 96                 # puntos, para que la miniatura entre holgada
 
