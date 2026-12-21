@@ -113,6 +113,10 @@
     let capaBase = null;           // capa base: TODAS las calles clickeables (canvas)
     let capaCategoria = null;      // overlay con todas las calles de la categoría
     let capaHeatmap = null;        // heatmap de barrios por densidad de categoría
+    let rendererCategoria = null;  // canvas propio del heatmap + overlay de categoría
+    let lineasCategoria = [];      // líneas del overlay, para cambiarles el grosor con el zoom
+    let puntosCategoria = [];      // puntos del overlay (plazas...), ídem con el tamaño
+    let totalCategoria = 0;        // cuántas entidades dibuja el overlay
     let capaCercaMio = null;       // overlay con las calles cercanas al usuario
     let marcadorUsuario = null;    // marcador de la ubicación del usuario
     let mapa;                      // instancia Leaflet
@@ -169,6 +173,9 @@
     const $categoriaSelect = document.getElementById("categoria-select");
     const $categoriaFilterWrap = document.querySelector(".categoria-filter");
     const $categoriaFilterIcon = document.querySelector(".categoria-filter-icon");
+    const $filtroChip = document.getElementById("filtro-activo");
+    const $filtroChipTexto = document.getElementById("filtro-activo-texto");
+    const $filtroChipQuitar = document.getElementById("filtro-activo-quitar");
     const $btnTools = document.getElementById("tools-btn");
     const $toolsPanel = document.getElementById("tools-panel");
 
@@ -614,6 +621,7 @@
             $categoriaFilterWrap.classList.toggle("active-filter", !!categoriaActiva);
         }
         actualizarURLCategoria(categoriaActiva);
+        actualizarChipFiltro();
 
         // El círculo del filtro muestra el color de la categoría elegida
         const colorCat = COLORES_CATEGORIA[categoriaActiva];
@@ -645,6 +653,95 @@
     }
 
     /**
+     * Chip "Acción militar · 94 ✕" debajo del buscador: deja a la vista qué
+     * filtro está activo (el select queda escondido detrás del botón de
+     * herramientas) y permite quitarlo sin buscarlo.
+     */
+    function actualizarChipFiltro() {
+        if (!$filtroChip) return;
+        // En el celular el botón de herramientas cuelga debajo del buscador
+        // y tiene que bajar lo que crece la tarjeta (ver styles.css).
+        document.body.classList.toggle("con-filtro", !!categoriaActiva);
+        if (!categoriaActiva) {
+            $filtroChip.hidden = true;
+            return;
+        }
+        let n = 0;
+        for (const c of calles) {
+            if ((c.categoria || "").trim().toUpperCase() === categoriaActiva) n++;
+        }
+        const nombre = categoriaActiva.charAt(0) + categoriaActiva.slice(1).toLowerCase();
+        $filtroChipTexto.textContent = `${nombre} · ${n}`;
+        $filtroChip.style.setProperty("--chip-color", COLORES_CATEGORIA[categoriaActiva] || LINE_COLOR);
+        $filtroChipQuitar.setAttribute("aria-label", `Quitar el filtro "${nombre}"`);
+        $filtroChip.hidden = false;
+    }
+
+    function quitarFiltroCategoria() {
+        if ($categoriaSelect) $categoriaSelect.value = "";
+        aplicarFiltroCategoria("");
+    }
+
+    /**
+     * Canvas propio para el heatmap y el overlay de categoría, en un pane
+     * por encima de la capa base. Con ~1500 trazados (Persona) el SVG se
+     * arrastra al hacer zoom; canvas no. Va en el mismo canvas que el
+     * heatmap para que el hover funcione en los dos: un canvas tapa los
+     * eventos de lo que haya debajo, pero dentro del mismo canvas gana el
+     * trazado dibujado último (las calles, por encima de los barrios).
+     * limpiarCapa() lo saca del mapa para que no tape la capa base.
+     */
+    function obtenerRendererCategoria() {
+        if (!mapa.getPane("categoria")) {
+            mapa.createPane("categoria");
+            mapa.getPane("categoria").style.zIndex = 380;
+        }
+        if (!rendererCategoria) {
+            rendererCategoria = L.canvas({ pane: "categoria", tolerance: 4 });
+            mapa.on("zoomend", actualizarEstiloLineasCategoria);
+        }
+        return rendererCategoria;
+    }
+
+    // Zoom a partir del cual las líneas vuelven al grosor normal: de cerca
+    // ya no se amontonan y el trazo fino cuesta verlo y tocarlo.
+    const ZOOM_GROSOR_NORMAL = 15;
+
+    /**
+     * Estilo de las líneas del overlay según cuántas haya: con Persona
+     * (~2000) un trazo de 2-3 px tapa la ciudad entera. Con zoom >= 15
+     * recuperan el grosor normal (la opacidad se mantiene).
+     */
+    function estiloLineasCategoria(total, zoom) {
+        const est = total > 1000 ? { weight: 1.5, opacity: 0.5 }
+            : total > 300 ? { weight: 2, opacity: 0.7 }
+            : { weight: total > 120 ? 2.5 : 3, opacity: 0.8 };
+        if (zoom >= ZOOM_GROSOR_NORMAL) est.weight = 3;
+        return est;
+    }
+
+    /**
+     * Puntos de plazas, plazoletas y espacios: con más de 300 entidades
+     * (Persona tiene ~500 plazas) se achican para no tapar las líneas; con
+     * zoom >= 15 vuelven al tamaño normal.
+     */
+    function estiloPuntosCategoria(total, zoom) {
+        if (total > 300 && zoom < ZOOM_GROSOR_NORMAL) {
+            return { radius: 3, opacity: 0.7, fillOpacity: 0.7 };
+        }
+        return { radius: 4.5, opacity: 0.9, fillOpacity: 0.85 };
+    }
+
+    function actualizarEstiloLineasCategoria() {
+        if (!capaCategoria) return;
+        const zoom = mapa.getZoom();
+        const est = estiloLineasCategoria(totalCategoria, zoom);
+        for (const capa of lineasCategoria) capa.setStyle(est);
+        const estPunto = estiloPuntosCategoria(totalCategoria, zoom);
+        for (const marker of puntosCategoria) marker.setStyle(estPunto);
+    }
+
+    /**
      * Heatmap por barrio: pinta cada uno de los 48 barrios con un tono del
      * color de la categoría activa, según cuántas calles de esa categoría
      * existen en cada barrio. Más calles = más oscuro. Combinable con los
@@ -668,16 +765,20 @@
         const max = Math.max(...conteo.values());
         const color = COLORES_CATEGORIA[categoriaActiva] || LINE_COLOR;
 
+        const renderer = obtenerRendererCategoria();
         capaHeatmap = L.geoJSON(barriosGeo, {
+            renderer,
+            pane: "categoria",
             style: (feature) => {
                 const n = conteo.get(nombreBarrioFeature(feature)) || 0;
-                // Opacidad relativa al máximo (mínimo 0.05 para que siempre se vea
-                // que el barrio existe, máximo 0.55 para que no tape demasiado el mapa).
-                const alpha = n === 0 ? 0.02 : 0.05 + (n / max) * 0.50;
+                // Relleno muy tenue (tope 0.10): el heatmap es contexto, no
+                // puede tapar la ciudad ni competir con las calles de encima.
+                const alpha = n === 0 ? 0 : 0.02 + (n / max) * 0.08;
                 return {
                     color: color,
                     weight: 0.8,
-                    opacity: 0.5,
+                    opacity: 0.45,
+                    dashArray: "3 4",
                     fillColor: color,
                     fillOpacity: alpha,
                 };
@@ -778,67 +879,107 @@
 
     /**
      * Dibuja en el mapa el trazado completo de cada calle CACHEADA de la
-     * categoría activa (combinado con filtro de barrio/comuna si hay).
-     * Dibuja líneas para calles y puntos para plazas/espacios.
+     * categoría activa: líneas para calles, borde punteado sin relleno para
+     * áreas (barrios) y un punto chico para plazas y espacios.
+     *
+     * Persona tiene ~1500 entradas: el estilo se aligera según cuántas haya
+     * para que las líneas no formen una mancha. Al pasar el mouse por una se
+     * resalta y muestra el nombre; el click abre la ficha de siempre.
      */
     function dibujarOverlayCategoria() {
-        const elementos = [];
-        let cantidadCalles = 0;
-
+        const renderer = obtenerRendererCategoria();
+        const items = [];
         for (const c of calles) {
             if (!entradaCoincideFiltro(c)) continue;
-            const key = c.id || c.clave;
-            const geo = geoCache[key];
-            if (!geo) continue;
+            const geo = geoCache[c.id || c.clave];
+            if (geo) items.push([c, geo]);
+        }
+        const total = items.length;
+        totalCategoria = total;
+        lineasCategoria = [];
+        puntosCategoria = [];
 
+        // Más entidades, trazo más fino y puntos más chicos (ver
+        // estiloLineasCategoria y estiloPuntosCategoria).
+
+        const elementos = [];
+        const tooltip = (layer, c, sticky) => layer.bindTooltip(c.nombre_busqueda, {
+            sticky,
+            direction: "top",
+            offset: sticky ? [0, -6] : [0, -4],
+            className: "barrio-tooltip",
+        });
+
+        for (const [c, geo] of items) {
             const color = colorParaEntrada(c);
 
-            // Dibujar línea completa para calles/avenidas/pasajes
             if (geo.tipo === "line" && geo.geometry) {
-                const lineLayer = L.geoJSON(geo.geometry, {
+                const capa = L.geoJSON(geo.geometry, {
+                    renderer,
+                    pane: "categoria",
                     style: {
-                        color: color,
-                        weight: 2.5,
-                        opacity: 0.8,
+                        color,
+                        ...estiloLineasCategoria(total, mapa.getZoom()),
                         lineCap: "round",
                         lineJoin: "round",
                     },
                 });
-                lineLayer.bindTooltip(c.nombre_busqueda, {
-                    permanent: false,
-                    direction: "top",
-                    className: "barrio-tooltip",
+                tooltip(capa, c, true);
+                capa.on("mouseover", () => {
+                    const est = estiloLineasCategoria(total, mapa.getZoom());
+                    capa.setStyle({ weight: est.weight + 3, opacity: 1 });
+                    capa.bringToFront();
                 });
-                lineLayer.on("click", () => seleccionarEntrada(c));
-                elementos.push(lineLayer);
-                cantidadCalles++;
+                capa.on("mouseout", () => {
+                    capa.setStyle(estiloLineasCategoria(total, mapa.getZoom()));
+                });
+                capa.on("click", () => seleccionarEntrada(c));
+                lineasCategoria.push(capa);
+                elementos.push(capa);
+            } else if (geo.tipo === "area" && geo.geometry) {
+                // Áreas grandes (un barrio entero): solo el contorno
+                // punteado. Sin relleno el interior no capta el mouse, así que
+                // no tapa las calles que pasan por adentro.
+                const base = {
+                    color,
+                    weight: 1.5,
+                    opacity: 0.85,
+                    dashArray: "5 5",
+                    fill: false,
+                };
+                const capa = L.geoJSON(geo.geometry, { renderer, pane: "categoria", style: base });
+                tooltip(capa, c, true);
+                capa.on("mouseover", () => capa.setStyle({ weight: 3, opacity: 1 }));
+                capa.on("mouseout", () => capa.setStyle(base));
+                capa.on("click", () => seleccionarEntrada(c));
+                elementos.push(capa);
             } else {
-                // Para puntos (plazas, espacios verdes): marcador circular
-                let latlng;
-                if (geo.geometry && geo.geometry.type === "Point") {
+                // Plazas y espacios verdes: un punto chico en su centro.
+                let latlng = centroideDeGeo(geo);
+                if (!latlng && geo.geometry && geo.geometry.type === "Point") {
                     latlng = [geo.geometry.coordinates[1], geo.geometry.coordinates[0]];
-                } else if (geo.bbox && geo.bbox.length === 4) {
-                    const [latMin, latMax, lonMin, lonMax] = geo.bbox.map(parseFloat);
-                    latlng = [(latMin + latMax) / 2, (lonMin + lonMax) / 2];
-                } else {
-                    continue;
                 }
-
+                if (!latlng) continue;
                 const marker = L.circleMarker(latlng, {
-                    radius: 5,
-                    color: color,
-                    weight: 2,
+                    renderer,
+                    pane: "categoria",
+                    color: "#ffffff",
+                    weight: 1,
                     fillColor: color,
-                    fillOpacity: 0.7,
+                    ...estiloPuntosCategoria(total, mapa.getZoom()),
                 });
-                marker.bindTooltip(c.nombre_busqueda, {
-                    direction: "top",
-                    offset: [0, -4],
-                    className: "barrio-tooltip",
+                tooltip(marker, c, false);
+                marker.on("mouseover", () => {
+                    const est = estiloPuntosCategoria(total, mapa.getZoom());
+                    marker.setStyle({ weight: 2, opacity: 1, fillOpacity: 1, radius: est.radius + 2 });
+                    marker.bringToFront();
+                });
+                marker.on("mouseout", () => {
+                    marker.setStyle({ weight: 1, ...estiloPuntosCategoria(total, mapa.getZoom()) });
                 });
                 marker.on("click", () => seleccionarEntrada(c));
+                puntosCategoria.push(marker);
                 elementos.push(marker);
-                cantidadCalles++;
             }
         }
 
@@ -847,13 +988,11 @@
             return;
         }
 
-        capaCategoria = L.layerGroup(elementos).addTo(mapa);
-        mostrarToast(`${cantidadCalles} odónimos de "${categoriaActiva.toLowerCase()}"`, 2500);
+        capaCategoria = L.featureGroup(elementos).addTo(mapa);
 
         // Ajustar la vista para que se vean todos los elementos
-        const group = L.featureGroup(elementos);
         try {
-            mapa.flyToBounds(group.getBounds(), {
+            mapa.flyToBounds(capaCategoria.getBounds(), {
                 padding: [40, 40],
                 duration: 0.7,
                 maxZoom: 14,
@@ -1573,9 +1712,16 @@
             mapa.removeLayer(capaCategoria);
             capaCategoria = null;
         }
+        lineasCategoria = [];
+        puntosCategoria = [];
         if (capaHeatmap) {
             mapa.removeLayer(capaHeatmap);
             capaHeatmap = null;
+        }
+        // El canvas de categoría cubre todo el mapa aunque esté vacío y se
+        // comería los clicks de la capa base: sacarlo (vuelve solo al dibujar).
+        if (rendererCategoria && mapa.hasLayer(rendererCategoria)) {
+            mapa.removeLayer(rendererCategoria);
         }
         // closePopup() sin argumentos cierra cualquier popup abierto; evita
         // pasarle un objeto que podría ser un marker (no un popup) y crashear.
@@ -2884,6 +3030,15 @@
         if ($categoriaSelect) {
             $categoriaSelect.addEventListener("change", (e) => {
                 aplicarFiltroCategoria(e.target.value);
+            });
+        }
+        if ($filtroChipQuitar) {
+            $filtroChipQuitar.addEventListener("click", (e) => {
+                quitarFiltroCategoria();
+                // El botón desaparece: con teclado (detail 0) llevar el foco
+                // al buscador para no perderlo. Con el dedo no, que en el
+                // celular abriría el teclado.
+                if (e.detail === 0) $input.focus({ preventScroll: true });
             });
         }
 
