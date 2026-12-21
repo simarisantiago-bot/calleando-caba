@@ -104,7 +104,8 @@
     // ---------- Estado ----------
     let calles = [];               // array cargado desde calles.json
     let geoCache = {};             // {clave: {tipo, geometry, bbox, ...}} pre-geocodificado
-    let calleBarrios = {};         // {clave: nombreBarrio} mapping
+    let calleBarrios = {};         // {"clave|tipo": nombreBarrio} (con tildes)
+    let nombresBarrio = new Map(); // normalizar(nombre) -> nombre para mostrar
     let barriosGeo = null;         // FeatureCollection de los 48 barrios (heatmap)
     let curiosidades = null;       // datos de curiosidades.json (5 secciones temáticas)
     let fotosManual = {};          // {clave: {thumbUrl, pageUrl, autor, licencia}} precomputado
@@ -513,9 +514,25 @@
             } catch (_) { fotosManual = {}; }
         }
 
-        // Vincular cada entrada a su barrio para uso en autocomplete
+        // Nombres de barrio para mostrar: los de barrios.geojson vienen sin
+        // tildes ("Agronomia"); calle_barrios.json los trae con tildes y pisa.
+        // Para cruzar se usa siempre normalizar(), así da igual la grafía.
+        if (barriosGeo && Array.isArray(barriosGeo.features)) {
+            for (const f of barriosGeo.features) {
+                const nombre = f.properties && f.properties.nombre;
+                if (nombre) nombresBarrio.set(normalizar(nombre), nombre.trim());
+            }
+        }
+        for (const nombre of Object.values(calleBarrios)) {
+            if (nombre) nombresBarrio.set(normalizar(nombre), nombre);
+        }
+
+        // Vincular cada entrada a su barrio. calle_barrios.json va por id
+        // ("clave|tipo"): la calle y la avenida San Martín están en barrios
+        // distintos. Por clave queda solo como respaldo para un mapeo viejo.
         for (const c of calles) {
-            c.barrio = calleBarrios[c.clave] || null;
+            const barrio = (c.id && calleBarrios[c.id]) || calleBarrios[c.clave] || null;
+            c.barrio = barrio ? (nombresBarrio.get(normalizar(barrio)) || barrio) : null;
         }
 
         poblarDropdownCategorias();
@@ -616,7 +633,8 @@
             const cat = (c.categoria || "").trim().toUpperCase();
             if (cat !== categoriaActiva) continue;
             if (!c.barrio) continue;
-            conteo.set(c.barrio, (conteo.get(c.barrio) || 0) + 1);
+            const k = normalizar(c.barrio);
+            conteo.set(k, (conteo.get(k) || 0) + 1);
         }
 
         if (conteo.size === 0) return;
@@ -625,7 +643,7 @@
 
         capaHeatmap = L.geoJSON(barriosGeo, {
             style: (feature) => {
-                const n = conteo.get(feature.properties.nombre) || 0;
+                const n = conteo.get(normalizar(feature.properties.nombre)) || 0;
                 // Opacidad relativa al máximo (mínimo 0.05 para que siempre se vea
                 // que el barrio existe, máximo 0.55 para que no tape demasiado el mapa).
                 const alpha = n === 0 ? 0.02 : 0.05 + (n / max) * 0.50;
@@ -638,8 +656,9 @@
                 };
             },
             onEachFeature: (feature, layer) => {
-                const nombre = feature.properties.nombre;
-                const n = conteo.get(nombre) || 0;
+                const k = normalizar(feature.properties.nombre);
+                const nombre = nombresBarrio.get(k) || feature.properties.nombre;
+                const n = conteo.get(k) || 0;
                 const sufijo = n === 1 ? "calle" : "calles";
                 layer.bindTooltip(
                     `<strong>${nombre}</strong><br>${n} ${sufijo} de "${categoriaActiva.toLowerCase()}"`,
@@ -2507,18 +2526,23 @@
         if (barriosGeo && Array.isArray(barriosGeo.features)) {
             for (const f of barriosGeo.features) {
                 const nombre = f.properties && f.properties.nombre;
-                if (nombre) counts.set(nombre, 0);
+                if (nombre) counts.set(normalizar(nombre), 0);
             }
         }
 
+        // Se cuenta por nombre normalizado (el geojson no tiene tildes y
+        // calle_barrios.json sí) y se muestra con el nombre con tildes.
         let sinBarrio = 0;
         for (const c of calles) {
             if (filtro && (c.categoria || "").trim().toUpperCase() !== filtro) continue;
             if (!c.barrio) { sinBarrio++; continue; }
-            counts.set(c.barrio, (counts.get(c.barrio) || 0) + 1);
+            const k = normalizar(c.barrio);
+            counts.set(k, (counts.get(k) || 0) + 1);
         }
 
-        const ordenados = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+        const ordenados = [...counts.entries()]
+            .map(([k, n]) => [nombresBarrio.get(k) || k, n])
+            .sort((a, b) => b[1] - a[1]);
         $rankingBarrios.innerHTML = "";
 
         const max = ordenados.length > 0 ? ordenados[0][1] : 0;
