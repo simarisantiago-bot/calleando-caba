@@ -1,112 +1,168 @@
 """
-asignar_barrios.py — Asigna cada entrada del cache a un barrio de CABA.
+asignar_barrios.py — Asigna cada odónimo con geometría a un barrio de CABA.
 
-Para cada entrada en geo_cache.json:
-  - Si es 'point': el centro es el punto a testear.
-  - Si es 'line': calcula el centroide del bbox.
-Hace point-in-polygon contra los 48 polígonos de barrios.
+Para cada entrada de geo_cache.json cuyo id siga existiendo en calles.json:
+  - Si es un barrio ('barrio_oficial'), usa ese nombre directamente.
+  - Si tiene 'geometry', testea el punto DE LA GEOMETRÍA más cercano al centro
+    del bbox. El centro del bbox a secas no alcanza: en una calle curva o en L
+    cae en un barrio por el que la calle no pasa (Av. Corrientes daba Recoleta).
+  - Si no, testea 'center' ([lat, lon]) o el centro del bbox
+    ([latMin, latMax, lonMin, lonMax]).
+Hace point-in-polygon contra los 48 polígonos de barrios.geojson. Si el punto
+cae apenas afuera (bbox de una calle curva, borde del Riachuelo), toma el barrio
+más cercano siempre que esté a menos de ~500 m.
 
 Salida:
-  data/calle_barrios.json    { "clave": "Palermo", "otra clave": "Recoleta", ... }
+  data/calle_barrios.json  { "san martin|avenida": "San Nicolás", ... }
+
+La clave es el id "clave|tipo", igual que en geo_cache.json: dos odónimos con
+la misma clave y distinto tipo (la calle y la avenida San Martín) pueden estar
+en barrios distintos.
+
+Los nombres de barrio se cruzan SIN tildes (barrios.geojson viene sin ellas:
+"Agronomia", "Velez Sarsfield") pero se guardan CON tildes para mostrarlos.
+script.js cruza contra los polígonos con la misma normalización.
+
+Uso:
+    python asignar_barrios.py
 """
 
 import json
+import unicodedata
+from collections import Counter
 from pathlib import Path
 
-from shapely.geometry import shape, Point
+from shapely.geometry import Point, shape
+from shapely.ops import nearest_points
 
 BASE = Path(__file__).parent
+CALLES_JSON = BASE / "data" / "calles.json"
 GEO_CACHE = BASE / "data" / "geo_cache.json"
 BARRIOS_GEOJSON = BASE / "data" / "barrios.geojson"
 OUTPUT = BASE / "data" / "calle_barrios.json"
 
+# Distancia máxima (en grados, ~555 m) para aceptar el barrio más cercano
+# cuando el punto cae fuera de todos los polígonos.
+DIST_MAX = 0.005
+
+# Nombre para mostrar de los barrios que en barrios.geojson vienen sin tilde.
+# Se indexa por nombre normalizado; los que no están acá se muestran tal cual.
+NOMBRES_CON_TILDE = [
+    "Agronomía",
+    "Constitución",
+    "Núñez",
+    "San Cristóbal",
+    "San Nicolás",
+    "Vélez Sársfield",
+    "Villa Ortúzar",
+    "Villa Pueyrredón",
+]
+
+
+def normalizar(texto):
+    """Clave de cruce: sin tildes, minúsculas, espacios colapsados."""
+    s = unicodedata.normalize("NFKD", texto)
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return " ".join(s.lower().split())
+
 
 def centro_entrada(entry):
-    """Devuelve (lon, lat) del centro representativo de la entrada del cache."""
-    tipo = entry.get("tipo")
-    if tipo == "point" and "center" in entry:
-        # center está como [lat, lon]
+    """Devuelve (lon, lat) del punto a testear, o None si no hay coordenadas."""
+    if entry.get("geometry") and "bbox" in entry and len(entry["bbox"]) == 4:
+        lat_min, lat_max, lon_min, lon_max = entry["bbox"]
+        medio = Point((lon_min + lon_max) / 2, (lat_min + lat_max) / 2)
+        pt = nearest_points(shape(entry["geometry"]), medio)[0]
+        return pt.x, pt.y
+    if "center" in entry and len(entry["center"]) == 2:
         lat, lon = entry["center"]
         return lon, lat
-    if tipo == "line" and "bbox" in entry:
-        # bbox: [latMin, latMax, lonMin, lonMax]
-        latMin, latMax, lonMin, lonMax = entry["bbox"]
-        return (lonMin + lonMax) / 2, (latMin + latMax) / 2
-    # Fallback: intentar bbox
     if "bbox" in entry and len(entry["bbox"]) == 4:
-        a, b, c, d = entry["bbox"]
-        return (c + d) / 2, (a + b) / 2
+        lat_min, lat_max, lon_min, lon_max = entry["bbox"]
+        return (lon_min + lon_max) / 2, (lat_min + lat_max) / 2
     return None
 
 
 def main():
+    with CALLES_JSON.open(encoding="utf-8") as f:
+        ids_vigentes = {c["id"] for c in json.load(f)}
     with GEO_CACHE.open(encoding="utf-8") as f:
         cache = json.load(f)
     with BARRIOS_GEOJSON.open(encoding="utf-8") as f:
         barrios = json.load(f)
 
-    # Construir lista de (nombre_barrio, geometría_shapely)
+    tildes = {normalizar(n): n for n in NOMBRES_CON_TILDE}
+
+    # (nombre para mostrar, polígono), y normalizado -> nombre para mostrar
     polys = []
+    mostrar = {}
     for feat in barrios["features"]:
-        nombre = feat["properties"]["nombre"].strip()
-        poly = shape(feat["geometry"])
-        polys.append((nombre, poly))
+        crudo = feat["properties"]["nombre"].strip()
+        nombre = tildes.get(normalizar(crudo), crudo)
+        polys.append((nombre, shape(feat["geometry"])))
+        mostrar[normalizar(crudo)] = nombre
     print(f"Barrios cargados: {len(polys)}")
 
     asignaciones = {}
-    sin_match = 0
-    por_barrio = {}
+    sin_barrio = {}           # id -> motivo
+    por_barrio = Counter()
+    huerfanas = 0
+    por_cercania = 0
 
-    for clave, entry in cache.items():
-        cen = centro_entrada(entry)
-        if cen is None:
-            sin_match += 1
+    for id_, entry in cache.items():
+        if id_ not in ids_vigentes:
+            huerfanas += 1
             continue
-        lon, lat = cen
-        pt = Point(lon, lat)
 
         matched = None
-        for nombre, poly in polys:
-            if poly.contains(pt):
-                matched = nombre
-                break
+        oficial = entry.get("barrio_oficial")
+        if oficial:
+            matched = mostrar.get(normalizar(oficial))
 
         if matched is None:
-            # Fallback: barrio más cercano (por si el centroide cae afuera por bbox)
-            min_dist = float("inf")
+            cen = centro_entrada(entry)
+            if cen is None:
+                sin_barrio[id_] = "sin coordenadas en el cache"
+                continue
+            pt = Point(cen)
             for nombre, poly in polys:
-                d = poly.distance(pt)
-                if d < min_dist:
-                    min_dist = d
+                if poly.contains(pt):
                     matched = nombre
-            # Si el punto está a más de ~500m (0.005 grados ~ 555m) de cualquier barrio, descartar
-            if min_dist > 0.005:
-                matched = None
+                    break
+            if matched is None:
+                nombre, poly = min(polys, key=lambda np_: np_[1].distance(pt))
+                dist = poly.distance(pt)
+                if dist <= DIST_MAX:
+                    matched = nombre
+                    por_cercania += 1
+                else:
+                    sin_barrio[id_] = (
+                        f"centro a ~{dist * 111:.1f} km del barrio más cercano "
+                        f"({nombre}), fuera de CABA"
+                    )
+                    continue
 
-        if matched:
-            asignaciones[clave] = matched
-            por_barrio[matched] = por_barrio.get(matched, 0) + 1
-        else:
-            sin_match += 1
+        asignaciones[id_] = matched
+        por_barrio[matched] += 1
 
     OUTPUT.write_text(
-        json.dumps(asignaciones, ensure_ascii=False),
+        json.dumps(dict(sorted(asignaciones.items())), ensure_ascii=False, indent=1)
+        + "\n",
         encoding="utf-8",
     )
 
-    print(f"Entradas asignadas: {len(asignaciones)}")
-    print(f"Sin barrio (fuera de CABA): {sin_match}")
+    print(f"Asignadas: {len(asignaciones)} ({por_cercania} por cercanía)")
+    print(f"Ignoradas (id que ya no está en calles.json): {huerfanas}")
+    print(f"Con geometría pero sin barrio: {len(sin_barrio)}")
+    for id_, motivo in sorted(sin_barrio.items()):
+        print(f"  {id_}: {motivo}")
     print()
-    print("Top 10 barrios con más entradas:")
-    for n, c in sorted(por_barrio.items(), key=lambda x: -x[1])[:10]:
+    print("Top 10 barrios con más odónimos:")
+    for n, c in por_barrio.most_common(10):
         print(f"  {n:25s} {c}")
-
-    print()
-    print("Barrios sin entradas:")
-    todos_barrios = {n for n, _ in polys}
-    sin_entradas = todos_barrios - set(por_barrio.keys())
-    for n in sorted(sin_entradas):
-        print(f"  {n}")
+    vacios = sorted({n for n, _ in polys} - set(por_barrio))
+    if vacios:
+        print()
+        print("Barrios sin odónimos:", ", ".join(vacios))
 
 
 if __name__ == "__main__":

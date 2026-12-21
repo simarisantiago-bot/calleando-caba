@@ -78,6 +78,15 @@ atribución de Commons. Vale la pena aunque ya se vea bien: la búsqueda en vivo
 no es determinista —dos corridas del mismo día dan artículos distintos para un
 puñado de entradas— y además cada visitante la repite contra Wikipedia.
 
+### Reasignar barrios
+`data/calle_barrios.json` (barrio de cada odónimo, para el mapa de calor y el
+ranking) sale de `geo_cache.json`: hay que regenerarlo después de agregar o
+corregir geometrías. Va por id `clave|tipo` y con los nombres de barrio con
+tildes; `script.js` cruza contra `barrios.geojson` (sin tildes) normalizando.
+```powershell
+python asignar_barrios.py
+```
+
 ### Verificar integridad de los datos
 Chequea ids duplicados en `calles.json` y entradas huérfanas en `geo_cache.json`/
 `fotos.json` (restos de renombres o eliminaciones). No modifica nada, solo informa.
