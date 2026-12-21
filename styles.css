@@ -1594,6 +1594,12 @@ body.tema-oscuro .about-autor-handle {
     grid-template-columns: 22px 120px 1fr 46px;
 }
 
+/* Los nombres de barrio ya vienen bien escritos ("Villa del Parque");
+   el capitalize de .stats-bar-label los pasaría a "Villa Del Parque". */
+.ranking-barrio .stats-bar-label {
+    text-transform: none;
+}
+
 .ranking-barrio-puesto {
     font-size: 11.5px;
     font-weight: 700;

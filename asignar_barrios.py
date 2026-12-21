@@ -20,8 +20,11 @@ la misma clave y distinto tipo (la calle y la avenida San Martín) pueden estar
 en barrios distintos.
 
 Los nombres de barrio se cruzan SIN tildes (barrios.geojson viene sin ellas:
-"Agronomia", "Velez Sarsfield") pero se guardan CON tildes para mostrarlos.
-script.js cruza contra los polígonos con la misma normalización.
+"Agronomia", "Velez Sarsfield") pero se guardan con el nombre para mostrar
+(NOMBRES_PARA_MOSTRAR: tildes, "La Paternal", "Villa General Mitre").
+script.js cruza contra los polígonos normalizando, y para los que no son solo
+una cuestión de tildes tiene su propia tabla (ALIAS_BARRIOS): si se agrega uno
+de esos acá, hay que agregarlo también allá.
 
 Uso:
     python asignar_barrios.py
@@ -45,18 +48,25 @@ OUTPUT = BASE / "data" / "calle_barrios.json"
 # cuando el punto cae fuera de todos los polígonos.
 DIST_MAX = 0.005
 
-# Nombre para mostrar de los barrios que en barrios.geojson vienen sin tilde.
-# Se indexa por nombre normalizado; los que no están acá se muestran tal cual.
-NOMBRES_CON_TILDE = [
-    "Agronomía",
-    "Constitución",
-    "Núñez",
-    "San Cristóbal",
-    "San Nicolás",
-    "Vélez Sársfield",
-    "Villa Ortúzar",
-    "Villa Pueyrredón",
-]
+# Nombre para mostrar de los barrios cuyo nombre en barrios.geojson no sirve
+# tal cual. Se indexa por el nombre del geojson normalizado; los que no están
+# acá se muestran como vienen.
+NOMBRES_PARA_MOSTRAR = {
+    # tildes
+    "agronomia": "Agronomía",
+    "constitucion": "Constitución",
+    "nunez": "Núñez",
+    "san cristobal": "San Cristóbal",
+    "san nicolas": "San Nicolás",
+    "velez sarsfield": "Vélez Sársfield",
+    "villa ortuzar": "Villa Ortúzar",
+    "villa pueyrredon": "Villa Pueyrredón",
+    # mayúsculas
+    "villa del parque": "Villa del Parque",
+    # nombre distinto: script.js los cruza con ALIAS_BARRIOS
+    "paternal": "La Paternal",
+    "villa gral. mitre": "Villa General Mitre",
+}
 
 
 def normalizar(texto):
@@ -90,14 +100,13 @@ def main():
     with BARRIOS_GEOJSON.open(encoding="utf-8") as f:
         barrios = json.load(f)
 
-    tildes = {normalizar(n): n for n in NOMBRES_CON_TILDE}
 
     # (nombre para mostrar, polígono), y normalizado -> nombre para mostrar
     polys = []
     mostrar = {}
     for feat in barrios["features"]:
         crudo = feat["properties"]["nombre"].strip()
-        nombre = tildes.get(normalizar(crudo), crudo)
+        nombre = NOMBRES_PARA_MOSTRAR.get(normalizar(crudo), crudo)
         polys.append((nombre, shape(feat["geometry"])))
         mostrar[normalizar(crudo)] = nombre
     print(f"Barrios cargados: {len(polys)}")

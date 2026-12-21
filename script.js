@@ -105,7 +105,7 @@
     let calles = [];               // array cargado desde calles.json
     let geoCache = {};             // {clave: {tipo, geometry, bbox, ...}} pre-geocodificado
     let calleBarrios = {};         // {"clave|tipo": nombreBarrio} (con tildes)
-    let nombresBarrio = new Map(); // normalizar(nombre) -> nombre para mostrar
+    let nombresBarrio = new Map(); // claveBarrio(nombre) -> nombre para mostrar
     let barriosGeo = null;         // FeatureCollection de los 48 barrios (heatmap)
     let curiosidades = null;       // datos de curiosidades.json (5 secciones temáticas)
     let fotosManual = {};          // {clave: {thumbUrl, pageUrl, autor, licencia}} precomputado
@@ -186,6 +186,22 @@
             .replace(/[^\w\s]/g, " ")
             .replace(/\s+/g, " ")
             .trim();
+    }
+
+    /**
+     * Barrios cuyo nombre para mostrar (calle_barrios.json) no coincide con el
+     * de barrios.geojson ni sacando tildes. Debe acompañar a
+     * NOMBRES_PARA_MOSTRAR de asignar_barrios.py.
+     */
+    const ALIAS_BARRIOS = {
+        "la paternal": "paternal",
+        "villa general mitre": "villa gral mitre",
+    };
+
+    /** Clave para cruzar nombres de barrio entre el geojson y el mapeo. */
+    function claveBarrio(nombre) {
+        const k = normalizar(nombre);
+        return ALIAS_BARRIOS[k] || k;
     }
 
     function esTipoLinea(tipo) {
@@ -516,15 +532,15 @@
 
         // Nombres de barrio para mostrar: los de barrios.geojson vienen sin
         // tildes ("Agronomia"); calle_barrios.json los trae con tildes y pisa.
-        // Para cruzar se usa siempre normalizar(), así da igual la grafía.
+        // Para cruzar se usa siempre claveBarrio(), así da igual la grafía.
         if (barriosGeo && Array.isArray(barriosGeo.features)) {
             for (const f of barriosGeo.features) {
                 const nombre = f.properties && f.properties.nombre;
-                if (nombre) nombresBarrio.set(normalizar(nombre), nombre.trim());
+                if (nombre) nombresBarrio.set(claveBarrio(nombre), nombre.trim());
             }
         }
         for (const nombre of Object.values(calleBarrios)) {
-            if (nombre) nombresBarrio.set(normalizar(nombre), nombre);
+            if (nombre) nombresBarrio.set(claveBarrio(nombre), nombre);
         }
 
         // Vincular cada entrada a su barrio. calle_barrios.json va por id
@@ -532,7 +548,7 @@
         // distintos. Por clave queda solo como respaldo para un mapeo viejo.
         for (const c of calles) {
             const barrio = (c.id && calleBarrios[c.id]) || calleBarrios[c.clave] || null;
-            c.barrio = barrio ? (nombresBarrio.get(normalizar(barrio)) || barrio) : null;
+            c.barrio = barrio ? (nombresBarrio.get(claveBarrio(barrio)) || barrio) : null;
         }
 
         poblarDropdownCategorias();
@@ -633,7 +649,7 @@
             const cat = (c.categoria || "").trim().toUpperCase();
             if (cat !== categoriaActiva) continue;
             if (!c.barrio) continue;
-            const k = normalizar(c.barrio);
+            const k = claveBarrio(c.barrio);
             conteo.set(k, (conteo.get(k) || 0) + 1);
         }
 
@@ -643,7 +659,7 @@
 
         capaHeatmap = L.geoJSON(barriosGeo, {
             style: (feature) => {
-                const n = conteo.get(normalizar(feature.properties.nombre)) || 0;
+                const n = conteo.get(claveBarrio(feature.properties.nombre)) || 0;
                 // Opacidad relativa al máximo (mínimo 0.05 para que siempre se vea
                 // que el barrio existe, máximo 0.55 para que no tape demasiado el mapa).
                 const alpha = n === 0 ? 0.02 : 0.05 + (n / max) * 0.50;
@@ -656,7 +672,7 @@
                 };
             },
             onEachFeature: (feature, layer) => {
-                const k = normalizar(feature.properties.nombre);
+                const k = claveBarrio(feature.properties.nombre);
                 const nombre = nombresBarrio.get(k) || feature.properties.nombre;
                 const n = conteo.get(k) || 0;
                 const sufijo = n === 1 ? "calle" : "calles";
@@ -2526,7 +2542,7 @@
         if (barriosGeo && Array.isArray(barriosGeo.features)) {
             for (const f of barriosGeo.features) {
                 const nombre = f.properties && f.properties.nombre;
-                if (nombre) counts.set(normalizar(nombre), 0);
+                if (nombre) counts.set(claveBarrio(nombre), 0);
             }
         }
 
@@ -2536,7 +2552,7 @@
         for (const c of calles) {
             if (filtro && (c.categoria || "").trim().toUpperCase() !== filtro) continue;
             if (!c.barrio) { sinBarrio++; continue; }
-            const k = normalizar(c.barrio);
+            const k = claveBarrio(c.barrio);
             counts.set(k, (counts.get(k) || 0) + 1);
         }
 
