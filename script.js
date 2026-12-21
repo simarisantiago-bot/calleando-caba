@@ -104,8 +104,9 @@
     // ---------- Estado ----------
     let calles = [];               // array cargado desde calles.json
     let geoCache = {};             // {clave: {tipo, geometry, bbox, ...}} pre-geocodificado
-    let calleBarrios = {};         // {clave: nombreBarrio} mapping
+    let calleBarrios = {};         // {"clave|tipo": [barrio, ...]} (formato viejo: {clave: barrio})
     let barriosGeo = null;         // FeatureCollection de los 48 barrios (heatmap)
+    const nombreOficialBarrio = new Map(); // nombre crudo del geojson -> nombre_oficial
     let curiosidades = null;       // datos de curiosidades.json (5 secciones temáticas)
     let fotosManual = {};          // {clave: {thumbUrl, pageUrl, autor, licencia}} precomputado
     let categoriaActiva = "";      // filtro de categoría: "" = todas
@@ -185,6 +186,38 @@
             .replace(/[^\w\s]/g, " ")
             .replace(/\s+/g, " ")
             .trim();
+    }
+
+    /** Nombre del barrio tal como lo muestra la app ("La Paternal", con
+     *  tildes), a partir de una feature de barrios.geojson. */
+    function nombreBarrioFeature(feature) {
+        const p = (feature && feature.properties) || {};
+        return p.nombre_oficial || p.nombre || "";
+    }
+
+    /**
+     * Barrios de una entrada, de mayor a menor según cuánto de ella cae en
+     * cada uno. calle_barrios.json va por id ("clave|tipo") con una lista;
+     * se sigue aceptando el formato viejo, por clave y con un solo barrio
+     * como string con el nombre crudo del geojson ("Paternal").
+     */
+    function barriosDeEntrada(entrada) {
+        let v = calleBarrios[entrada.id];
+        if (v === undefined) v = calleBarrios[entrada.clave];
+        if (!v) return [];
+        const lista = Array.isArray(v) ? v : [v];
+        return lista.filter(Boolean).map((n) => nombreOficialBarrio.get(n) || n);
+    }
+
+    /** Lista de barrios para mostrar: "A", "A y B", "A, B y C",
+     *  "A, B y 3 más". */
+    function textoBarrios(barrios) {
+        if (!barrios || barrios.length === 0) return "";
+        if (barrios.length === 1) return barrios[0];
+        if (barrios.length <= 3) {
+            return barrios.slice(0, -1).join(", ") + " y " + barrios[barrios.length - 1];
+        }
+        return `${barrios[0]}, ${barrios[1]} y ${barrios.length - 2} más`;
     }
 
     function esTipoLinea(tipo) {
@@ -491,6 +524,11 @@
         if (respBarrios && respBarrios.ok) {
             try {
                 barriosGeo = await respBarrios.json();
+                for (const f of barriosGeo.features) {
+                    if (f.properties && f.properties.nombre) {
+                        nombreOficialBarrio.set(f.properties.nombre, nombreBarrioFeature(f));
+                    }
+                }
                 console.log(`Barrios cargados: ${barriosGeo.features.length}`);
             } catch (_) { barriosGeo = null; }
         }
@@ -513,9 +551,15 @@
             } catch (_) { fotosManual = {}; }
         }
 
-        // Vincular cada entrada a su barrio para uso en autocomplete
+        // Vincular cada entrada a sus barrios (ficha, buscador, ranking y
+        // mapa de calor). Ver barriosDeEntrada().
         for (const c of calles) {
-            c.barrio = calleBarrios[c.clave] || null;
+            c.barrios = barriosDeEntrada(c);
+            // El buscador compara contra la clave, que es estable (la usan
+            // links, favoritos y caches) y puede quedar atrás de un renombre
+            // del nombre visible: "paternal" -> "La Paternal".
+            const nom = normalizar(c.nombre_busqueda);
+            if (nom && nom !== c.clave) c.nombre_clave = nom;
         }
 
         poblarDropdownCategorias();
@@ -609,14 +653,15 @@
     function dibujarHeatmapBarrios() {
         if (!barriosGeo || !categoriaActiva) return;
 
-        // Conteo de calles por barrio para la categoría activa.
-        // Solo contamos las que tengan barrio asignado (mapeo previo).
+        // Conteo de calles por barrio para la categoría activa. Una calle
+        // cuenta en cada barrio que atraviesa (c.barrios).
         const conteo = new Map();
         for (const c of calles) {
             const cat = (c.categoria || "").trim().toUpperCase();
             if (cat !== categoriaActiva) continue;
-            if (!c.barrio) continue;
-            conteo.set(c.barrio, (conteo.get(c.barrio) || 0) + 1);
+            for (const b of c.barrios || []) {
+                conteo.set(b, (conteo.get(b) || 0) + 1);
+            }
         }
 
         if (conteo.size === 0) return;
@@ -625,7 +670,7 @@
 
         capaHeatmap = L.geoJSON(barriosGeo, {
             style: (feature) => {
-                const n = conteo.get(feature.properties.nombre) || 0;
+                const n = conteo.get(nombreBarrioFeature(feature)) || 0;
                 // Opacidad relativa al máximo (mínimo 0.05 para que siempre se vea
                 // que el barrio existe, máximo 0.55 para que no tape demasiado el mapa).
                 const alpha = n === 0 ? 0.02 : 0.05 + (n / max) * 0.50;
@@ -638,11 +683,11 @@
                 };
             },
             onEachFeature: (feature, layer) => {
-                const nombre = feature.properties.nombre;
+                const nombre = nombreBarrioFeature(feature);
                 const n = conteo.get(nombre) || 0;
                 const sufijo = n === 1 ? "calle" : "calles";
                 layer.bindTooltip(
-                    `<strong>${nombre}</strong><br>${n} ${sufijo} de "${categoriaActiva.toLowerCase()}"`,
+                    `<strong>${escapeHtml(nombre)}</strong><br>${n} ${sufijo} de "${categoriaActiva.toLowerCase()}"`,
                     {
                         sticky: true,
                         direction: "top",
@@ -830,9 +875,9 @@
         for (const c of calles) {
             if (!c.clave) continue;
             if (!entradaCoincideFiltro(c)) continue;
-            if (c.clave.startsWith(q)) {
+            if (c.clave.startsWith(q) || (c.nombre_clave && c.nombre_clave.startsWith(q))) {
                 empiezan.push(c);
-            } else if (c.clave.includes(q)) {
+            } else if (c.clave.includes(q) || (c.nombre_clave && c.nombre_clave.includes(q))) {
                 if (contienen.length < MAX_SUGGESTIONS) contienen.push(c);
             } else if (c.desc_clave && c.desc_clave.includes(q)) {
                 // Match en historia/descripción. Marcamos con flag para que
@@ -914,6 +959,7 @@
             li.innerHTML = `
                 <span class="suggestion-title">${escapeHtml(item.nombre_busqueda)}</span>
                 <span class="suggestion-sub">${escapeHtml(item.tipo || "")}${item.categoria ? " · " + escapeHtml(item.categoria.toLowerCase()) : ""}</span>
+                ${item.barrios && item.barrios.length ? `<span class="suggestion-barrios" title="${escapeHtml(item.barrios.join(", "))}">${escapeHtml(textoBarrios(item.barrios))}</span>` : ""}
                 ${snippet ? `<span class="suggestion-snippet">${snippet}</span>` : ""}
             `;
             li.addEventListener("click", () => seleccionarEntrada(item));
@@ -1969,6 +2015,8 @@
         const colorTexto = colorTextoParaEntrada(entrada);
         const cat = (entrada.categoria || "").trim();
         const enOscuro = document.body.classList.contains("tema-oscuro");
+        // En la ficha de un barrio la línea de barrios repetiría el propio nombre.
+        const esBarrio = subtitulo.toLowerCase() === "barrio";
 
         // Chip de categoría con su color. El fondo en tema Oscuro se fija a
         // un gris sólido (en vez de una mezcla alfa sobre el color "de mapa",
@@ -1987,7 +2035,7 @@
         // pierde. Medido: pintado en t+122ms, borrado en t+249ms.
         //
         // Por eso van acá los dos casos que se resuelven sin red: la marca
-        // "sinFoto" (va el isotipo) y la foto curada de data/fotos.json (va la
+        // "sinFoto" (va la franja de color) y la foto curada de data/fotos.json (va la
         // imagen). El caso de la foto no se notaba mientras eran pocas y la
         // imagen llegaba siempre por red —tardaba lo suficiente como para
         // llegar DESPUÉS del update y sobrevivir—, pero con la imagen en caché
@@ -1999,7 +2047,7 @@
         const media = !mediaId
             ? ""
             : curada && curada.sinFoto
-                ? `<div class="popup-media es-fallback" id="${mediaId}" style="--cat-color: ${color};"><div class="popup-media-fallback">${iconoFallback()}</div></div>`
+                ? `<div class="popup-media es-fallback" id="${mediaId}" style="--cat-color: ${color};"></div>`
                 : curada && curada.thumbUrl
                     ? `<div class="popup-media" id="${mediaId}">${imagenHtml(curada, entrada)}</div>`
                     : `<div class="popup-media" id="${mediaId}"><div class="popup-media-skeleton"></div></div>`;
@@ -2008,6 +2056,7 @@
             ${media}
             <div class="popup-title">${escapeHtml(entrada.nombre_busqueda)}</div>
             ${subtitulo ? `<div class="popup-sub">${escapeHtml(subtitulo)}</div>` : ""}
+            ${entrada.barrios && entrada.barrios.length && !esBarrio ? `<div class="popup-barrios" title="${escapeHtml(entrada.barrios.join(", "))}">${escapeHtml(textoBarrios(entrada.barrios))}</div>` : ""}
             ${chip}
             ${entrada.descripcion ? `<div class="popup-desc">${escapeHtml(entrada.descripcion)}</div>` : ""}
             <div class="popup-actions">
@@ -2062,7 +2111,7 @@
     }
 
     // La imagen curada ya está en el DOM (la puso construirPopup). Acá sólo se
-    // vigila que cargue: si el archivo desapareció de Commons, cae al isotipo.
+    // vigila que cargue: si el archivo desapareció de Commons, cae a la franja de color.
     // Contempla que el error haya ocurrido ANTES de llegar acá —imagen rota ya
     // cacheada—, caso en que la imagen figura "completa" pero con ancho 0.
     // Ese reemplazo se difiere un tick para que caiga después de los
@@ -2078,30 +2127,15 @@
         img.addEventListener("error", () => mostrarFallbackMedia(mediaId, color));
     }
 
-    // Mismo isotipo que favicon.svg y el logo del header: pin con grilla de
-    // manzanas en vez de un ícono genérico, para reforzar la marca cuando
-    // no hay foto en vez de mostrar algo neutro. El fondo del contenedor
-    // (.popup-media.es-fallback) sí sigue tiñéndose con --cat-color; el
-    // ícono en sí usa el degradé fijo de la marca.
-    function iconoFallback() {
-        return `<svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">
-            <defs><linearGradient id="fallback-logo-grad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#4285f4"/><stop offset="1" stop-color="#1a73e8"/>
-            </linearGradient></defs>
-            <path fill="url(#fallback-logo-grad)" d="M32 4C20.4 4 11 13.4 11 25c0 14 16 32 19.4 35.6a2.3 2.3 0 0 0 3.2 0C37 57 53 39 53 25 53 13.4 43.6 4 32 4z"/>
-            <rect x="27" y="20" width="4.5" height="4.5" rx="1" fill="#fff"/>
-            <rect x="32.7" y="20" width="4.5" height="4.5" rx="1" fill="#fff"/>
-            <rect x="27" y="25.7" width="4.5" height="4.5" rx="1" fill="#fff"/>
-            <rect x="32.7" y="25.7" width="4.5" height="4.5" rx="1" fill="#fff"/>
-        </svg>`;
-    }
-
+    // Sin foto no va un recuadro gris con un ícono (ocupaba 150 px para no
+    // decir nada): el bloque se achica a una franja fina con el color de la
+    // categoría, ver .popup-media.es-fallback en styles.css.
     function mostrarFallbackMedia(mediaId, color) {
         const c = document.getElementById(mediaId);
         if (!c) return;
         c.classList.add("es-fallback");
         c.style.setProperty("--cat-color", color);
-        c.innerHTML = `<div class="popup-media-fallback">${iconoFallback()}</div>`;
+        c.innerHTML = "";
     }
 
     // Overrides manuales del término de búsqueda, por id de entrada. Útil cuando
@@ -2506,16 +2540,20 @@
         const counts = new Map();
         if (barriosGeo && Array.isArray(barriosGeo.features)) {
             for (const f of barriosGeo.features) {
-                const nombre = f.properties && f.properties.nombre;
+                const nombre = nombreBarrioFeature(f);
                 if (nombre) counts.set(nombre, 0);
             }
         }
 
+        // Una calle cuenta en cada barrio que atraviesa: Rivadavia suma en
+        // diez. Por eso la suma del ranking supera el total de odónimos.
         let sinBarrio = 0;
         for (const c of calles) {
             if (filtro && (c.categoria || "").trim().toUpperCase() !== filtro) continue;
-            if (!c.barrio) { sinBarrio++; continue; }
-            counts.set(c.barrio, (counts.get(c.barrio) || 0) + 1);
+            if (!c.barrios || c.barrios.length === 0) { sinBarrio++; continue; }
+            for (const b of c.barrios) {
+                counts.set(b, (counts.get(b) || 0) + 1);
+            }
         }
 
         const ordenados = [...counts.entries()].sort((a, b) => b[1] - a[1]);
@@ -2539,14 +2577,13 @@
         });
 
         if ($rankingBarriosNota) {
+            let nota = "Cada calle cuenta en todos los barrios que atraviesa.";
             if (sinBarrio > 0) {
                 const plural = sinBarrio === 1 ? "" : "s";
-                $rankingBarriosNota.textContent =
-                    `${sinBarrio.toLocaleString("es-AR")} odónimo${plural} sin barrio asignado, no incluido${plural} en el ranking.`;
-                $rankingBarriosNota.hidden = false;
-            } else {
-                $rankingBarriosNota.hidden = true;
+                nota += ` ${sinBarrio.toLocaleString("es-AR")} odónimo${plural} sin barrio asignado, no incluido${plural} en el ranking.`;
             }
+            $rankingBarriosNota.textContent = nota;
+            $rankingBarriosNota.hidden = false;
         }
     }
 
