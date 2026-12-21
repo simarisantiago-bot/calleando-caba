@@ -78,6 +78,18 @@ atribución de Commons. Vale la pena aunque ya se vea bien: la búsqueda en vivo
 no es determinista —dos corridas del mismo día dan artículos distintos para un
 puñado de entradas— y además cada visitante la repite contra Wikipedia.
 
+### Imágenes para compartir (`og-image.png`, `apple-touch-icon.png`)
+Salen de las plantillas de `og/`, capturadas con Playwright (usa el Chrome o
+Edge instalado). El mapa de fondo se arma con `barrios.geojson`,
+`geo_cache.json` y `limite_caba.json`, así que conviene regenerarlas después
+de cambios grandes en las geometrías. Las metas `og:image`/`twitter:image` de
+`index.html` tienen que ser URLs absolutas a PNG: los scrapers no aceptan SVG
+ni rutas relativas.
+```powershell
+pip install playwright pillow   # una vez
+python generar_og.py
+```
+
 ### Verificar integridad de los datos
 Chequea ids duplicados en `calles.json` y entradas huérfanas en `geo_cache.json`/
 `fotos.json` (restos de renombres o eliminaciones). No modifica nada, solo informa.
@@ -175,3 +187,33 @@ python asignar_barrios.py --mostrar "rivadavia|avenida"   # detalle en metros
 - Algunos nombres del Excel no existen en OpenStreetMap o están con otro nombre.
   La tasa de aciertos esperada ronda 50-70%.
 - El cache de geocoding está por navegador; cada visitante reconstruye el suyo.
+
+## Pendiente: vista previa por calle al compartir
+
+Hoy todo link compartido, incluido `/?c=<id>`, muestra la misma `og-image.png`:
+los scrapers de WhatsApp, X y Facebook no ejecutan JS, así que solo ven el
+`index.html` estático. Propuesta (no implementada, decidir antes de empezar):
+
+1. **Metas por calle sin middleware.** Una regla en `vercel.json` que mande
+   `/` a una función solo cuando hay `c`:
+   `{"source": "/", "has": [{"type": "query", "key": "c"}], "destination": "/api/pagina"}`.
+   `api/pagina` lee `index.html`, busca la entrada en `calles.json` (por id y,
+   como hace `script.js`, también por clave) y reemplaza título, descripción,
+   `og:url` y `og:image` → `/api/og?c=<id>`. El resto del HTML no cambia, así
+   que la app funciona igual; las visitas sin `c` siguen siendo estáticas.
+   Edge Middleware también sirve, pero corre en todas las requests.
+2. **`api/og` con `@vercel/og`** (Satori): PNG 1200x630 con nombre, categoría
+   en su color y el inicio de la descripción. `geo_cache.json` (9 MB) es
+   demasiado para cargarlo por llamada: precomputar un JSON chico con
+   geometrías simplificadas, o marcar solo el centroide sobre la silueta de
+   CABA. Responder con `Cache-Control: public, s-maxage=31536000, immutable`
+   para que cada imagen se genere una vez y la sirva la CDN.
+3. **Cambios:** `package.json` con `@vercel/og` (el frontend sigue sin build;
+   Vercel solo compila `api/`), carpeta `api/`, Narnoor como `.ttf` en el repo
+   (Satori no lee Google Fonts por CSS) y la regla nueva en `vercel.json`.
+
+Plan Hobby: alcanza para un proyecto personal no comercial; con la caché larga
+el consumo es ~1 invocación por calle compartida. Revisar las cuotas vigentes
+en la página de precios de Vercel antes de decidir.
+Descartado: generar ~3139 páginas `/c/<id>.html` + PNG estáticos (>100 MB en el
+repo, regenerar con cada cambio de datos y otro formato de link).

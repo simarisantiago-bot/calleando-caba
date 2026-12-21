@@ -5,24 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Calleando CABA · Mapa interactivo</title>
 
-    <meta name="description" content="Mapa interactivo del callejero de Buenos Aires: calles, plazas y avenidas con la historia de a quién o qué homenajean. 3.129 odónimos, con búsqueda instantánea y filtro por categoría." />
+    <meta name="description" content="Mapa interactivo del callejero de Buenos Aires: más de 3.100 calles, plazas y avenidas con la historia de a quién o qué homenajean, con búsqueda instantánea y filtro por categoría." />
     <meta name="theme-color" content="#1a73e8" />
+    <link rel="canonical" href="https://calleando-caba.vercel.app/" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="alternate icon" href="favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
 
-    <!-- Open Graph (Facebook, WhatsApp, LinkedIn, etc.) -->
+    <!-- Open Graph (Facebook, WhatsApp, LinkedIn, etc.).
+         Las imágenes van con URL absoluta y en PNG: los scrapers no resuelven
+         rutas relativas ni leen SVG. og-image.png sale de generar_og.py. -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://calleando-caba.vercel.app/" />
     <meta property="og:title" content="Calleando CABA — Mapa interactivo del callejero porteño" />
     <meta property="og:description" content="Buscá cualquier calle, plaza o avenida de CABA y conocé a quién o qué homenajea. Con búsqueda instantánea y filtro por categoría." />
-    <meta property="og:image" content="favicon.svg" />
+    <meta property="og:image" content="https://calleando-caba.vercel.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Calleando CABA: el callejero porteño y su historia, sobre un mapa de las calles de la Ciudad de Buenos Aires" />
     <meta property="og:site_name" content="Calleando CABA" />
     <meta property="og:locale" content="es_AR" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Calleando CABA — Mapa interactivo" />
-    <meta name="twitter:description" content="Mapa del callejero porteño con la historia de cada calle. 3.129 odónimos, con búsqueda y filtro por categoría." />
-    <meta name="twitter:image" content="favicon.svg" />
+    <meta name="twitter:description" content="Mapa del callejero porteño con la historia de cada calle: más de 3.100 calles, plazas y avenidas, con búsqueda y filtro por categoría." />
+    <meta name="twitter:image" content="https://calleando-caba.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="Calleando CABA: el callejero porteño y su historia, sobre un mapa de las calles de la Ciudad de Buenos Aires" />
 
     <!-- Leaflet (mapa) -->
     <link
@@ -350,7 +360,7 @@
                     <strong>Calleando CABA</strong> es una herramienta digital de datos abiertos que centraliza y visualiza de forma accesible el <strong>nomenclátor oficial de la Ciudad de Buenos Aires</strong>. Incluye:
                 </p>
                 <ul class="about-lista">
-                    <li><strong>3.129 odónimos</strong> (calles, avenidas, plazas, pasajes, puentes y espacios públicos)</li>
+                    <li><strong>Más de 3.100 odónimos</strong> (calles, avenidas, plazas, pasajes, puentes y espacios públicos)</li>
                     <li><strong>Historia completa</strong> de a quién o qué homenajea cada lugar</li>
                     <li><strong>Clasificación por categoría</strong>: personas, lugares, fechas y otros</li>
                     <li><strong>Georreferenciación precisa</strong> en los 48 barrios y 15 comunas</li>

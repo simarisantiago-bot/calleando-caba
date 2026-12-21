@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- Plantilla del apple-touch-icon.png (180x180). La captura generar_og.py.
+     iOS rellena la transparencia con negro y redondea las esquinas solo,
+     así que va con fondo opaco y sin bordes redondeados propios. -->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<style>
+    * { margin: 0; padding: 0; }
+    html, body { width: 180px; height: 180px; overflow: hidden; background: #ffffff; }
+    svg { display: block; width: 180px; height: 180px; }
+</style>
+</head>
+<body>
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4285f4"/><stop offset="1" stop-color="#1a73e8"/>
+        </linearGradient></defs>
+        <!-- El mismo pin que favicon.svg, achicado un poco hacia el centro
+             para dejar aire alrededor. -->
+        <g transform="translate(32 32.5) scale(0.82) translate(-32 -32.3)">
+            <path fill="url(#g)" d="M32 4C20.4 4 11 13.4 11 25c0 14 16 32 19.4 35.6a2.3 2.3 0 0 0 3.2 0C37 57 53 39 53 25 53 13.4 43.6 4 32 4z"/>
+            <rect x="27" y="20" width="4.5" height="4.5" rx="1" fill="#fff"/>
+            <rect x="32.7" y="20" width="4.5" height="4.5" rx="1" fill="#fff"/>
+            <rect x="27" y="25.7" width="4.5" height="4.5" rx="1" fill="#fff"/>
+            <rect x="32.7" y="25.7" width="4.5" height="4.5" rx="1" fill="#fff"/>
+        </g>
+    </svg>
+</body>
+</html>
