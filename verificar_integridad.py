@@ -10,6 +10,12 @@ Detecta:
     - Entradas de fotos.json cuya clave (o id, para overrides puntuales
       tipo "clave|tipo") ya no existe en calles.json.
     - Entradas de calles.json sin campos obligatorios.
+    - Líneas de geo_cache.json demasiado largas para su tipo: casi siempre
+      un tramo de una calle homónima pegado por la descarga de Overpass
+      (ver auditar_lineas.py / limpiar_homonimas.py). Se mide la extensión
+      (diagonal del bbox de la geometría), que es lo que estira el zoom; el
+      largo sumado de las partes no sirve porque cuenta dos veces las avenidas
+      de doble mano.
 
 No modifica nada — solo informa. Pensado para correrse a mano después
 de una tanda grande de ediciones, o antes de un "commitea y pushea".
@@ -22,6 +28,7 @@ problemas, 1 si encontró alguno (útil para un hook o CI).
 """
 
 import json
+import math
 import sys
 from collections import Counter
 from pathlib import Path
@@ -29,10 +36,46 @@ from pathlib import Path
 DATA_DIR = Path(__file__).parent / "data"
 CAMPOS_OBLIGATORIOS = ("nombre_original", "nombre_busqueda", "clave", "id", "categoria", "tipo", "descripcion")
 
+# Extensión máxima (diagonal del bbox, en metros) de una línea según su tipo.
+# CABA mide ~20 km en diagonal; la calle común más larga ronda los 8,5 km.
+EXTENSION_MAX_M = {
+    "calle": 9_000,
+    "avenida": 10_000,
+    "autopista": 10_000,
+    "paseo": 3_000,
+}
+EXTENSION_MAX_OTROS_M = 2_000  # pasajes, senderos, puentes, túneles
+# Avenidas que de verdad cruzan media Ciudad: tope propio, no exención total,
+# para que un tramo homónimo pegado igual salte.
+EXCEPCIONES_EXTENSION_M = {
+    "general paz|avenida": 21_000,
+    "rivadavia|avenida": 16_000,
+    "juan b justo|avenida": 12_500,
+    "del libertador|avenida": 12_000,
+    # Recorre los cuatro diques de Puerto Madero (~2,5 km).
+    "juana manuela gorriti|sendero peatonal": 3_000,
+}
+
 
 def cargar(nombre):
     with open(DATA_DIR / nombre, encoding="utf-8") as f:
         return json.load(f)
+
+
+def extension_m(geometria):
+    """Diagonal en metros del bbox de una LineString/MultiLineString."""
+    coords = geometria.get("coordinates") or []
+    if geometria.get("type") == "LineString":
+        coords = [coords]
+    puntos = [c for parte in coords for c in parte]
+    if not puntos:
+        return 0.0
+    lons = [c[0] for c in puntos]
+    lats = [c[1] for c in puntos]
+    lat_media = (min(lats) + max(lats)) / 2
+    dx = (max(lons) - min(lons)) * 111_320 * math.cos(math.radians(lat_media))
+    dy = (max(lats) - min(lats)) * 110_950
+    return math.hypot(dx, dy)
 
 
 def main():
@@ -96,6 +139,27 @@ def main():
             print(f"    - {k}")
     else:
         print("[OK] Sin huérfanos en fotos.json.")
+
+    # ---- 5. líneas demasiado largas para su tipo ----
+    largas = []
+    for id_, entry in cache.items():
+        geo = entry.get("geometry") or {}
+        if entry.get("tipo") != "line" or geo.get("type") not in ("LineString", "MultiLineString"):
+            continue
+        tipo = id_.rsplit("|", 1)[-1]
+        tope = EXCEPCIONES_EXTENSION_M.get(id_, EXTENSION_MAX_M.get(tipo, EXTENSION_MAX_OTROS_M))
+        ext = extension_m(geo)
+        if ext > tope:
+            largas.append((id_, ext, tope, entry.get("source", "")))
+    if largas:
+        problemas += len(largas)
+        print(f"[FALLA] {len(largas)} línea(s) más extensas de lo razonable para su tipo "
+              f"(¿tramo de una calle homónima?):")
+        for id_, ext, tope, source in sorted(largas, key=lambda x: -x[1]):
+            print(f"    - {id_}: {ext / 1000:.1f} km (tope {tope / 1000:.1f} km) [{source}]")
+        print("      Revisar con: python auditar_lineas.py")
+    else:
+        print("[OK] Ninguna línea supera la extensión máxima de su tipo.")
 
     print()
     print(f"Total: {len(calles)} calles, {len(cache)} geometrías, {len(fotos)} fotos.")

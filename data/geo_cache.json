@@ -19906,7 +19906,7 @@
     "source": "overpass-bulk",
     "ways": 18
   },
-  "amigos de las artes|espacio público": {
+  "amigos de las artes|espacio p\u00fablico": {
     "tipo": "point",
     "center": [
       -34.63735384375,
@@ -75269,34 +75269,6 @@
         ],
         [
           [
-            -58.4566568,
-            -34.6709191
-          ],
-          [
-            -58.4569297,
-            -34.6711682
-          ],
-          [
-            -58.4569718,
-            -34.6712066
-          ]
-        ],
-        [
-          [
-            -58.4568663,
-            -34.6712817
-          ],
-          [
-            -58.4565942,
-            -34.6710297
-          ],
-          [
-            -58.4565545,
-            -34.6709929
-          ]
-        ],
-        [
-          [
             -58.3666948,
             -34.598317
           ],
@@ -75438,13 +75410,14 @@
       ]
     },
     "bbox": [
-      -34.6712817,
+      -34.5985126,
       -34.5980371,
-      -58.4569718,
+      -58.3695429,
       -58.3632568
     ],
     "source": "overpass-bulk",
-    "ways": 18
+    "ways": 18,
+    "recorte": "homonimas-recortadas"
   },
   "cedron|calle": {
     "tipo": "line",
@@ -154029,7 +154002,7 @@
     "source": "overpass-bulk",
     "ways": 1
   },
-  "francisco canaro|patio de recreación": {
+  "francisco canaro|patio de recreaci\u00f3n": {
     "tipo": "point",
     "center": [
       -34.62425634956711,
@@ -197421,7 +197394,7 @@
     "source": "overpass-bulk",
     "ways": 4
   },
-  "irene orlando|jardín": {
+  "irene orlando|jard\u00edn": {
     "tipo": "point",
     "center": [
       -34.623945479999996,
@@ -198915,16 +198888,6 @@
         ],
         [
           [
-            -58.527449,
-            -34.5267491
-          ],
-          [
-            -58.5282233,
-            -34.5271291
-          ]
-        ],
-        [
-          [
             -58.3736696,
             -34.6296858
           ],
@@ -198985,12 +198948,13 @@
     },
     "bbox": [
       -34.6330804,
-      -34.5267491,
-      -58.5282233,
+      -34.6290293,
+      -58.3812638,
       -58.3721014
     ],
     "source": "overpass-bulk",
-    "ways": 10
+    "ways": 10,
+    "recorte": "homonimas-recortadas"
   },
   "jacaranda|calle": {
     "tipo": "line",
@@ -275516,7 +275480,7 @@
       -58.46261468445454
     ],
     "source": "barrios-geojson",
-    "barrio_oficial": "Nuñez"
+    "barrio_oficial": "Nu\u00f1ez"
   },
   "obispo san alberto|calle": {
     "tipo": "line",
@@ -278827,116 +278791,6 @@
         ],
         [
           [
-            -58.4579882,
-            -34.6965172
-          ],
-          [
-            -58.4579215,
-            -34.6964929
-          ],
-          [
-            -58.4578636,
-            -34.6964671
-          ],
-          [
-            -58.4577908,
-            -34.6964117
-          ],
-          [
-            -58.4577339,
-            -34.696352
-          ],
-          [
-            -58.4576905,
-            -34.6962874
-          ],
-          [
-            -58.4576595,
-            -34.6962227
-          ],
-          [
-            -58.4576406,
-            -34.6961519
-          ],
-          [
-            -58.4576306,
-            -34.6960812
-          ],
-          [
-            -58.4576152,
-            -34.6958872
-          ],
-          [
-            -58.4575853,
-            -34.6955771
-          ],
-          [
-            -58.4575806,
-            -34.6955125
-          ],
-          [
-            -58.4575871,
-            -34.6954213
-          ],
-          [
-            -58.4576092,
-            -34.695341
-          ],
-          [
-            -58.457661,
-            -34.6952531
-          ],
-          [
-            -58.457688,
-            -34.6952186
-          ],
-          [
-            -58.4577232,
-            -34.6951862
-          ],
-          [
-            -58.457769,
-            -34.6951543
-          ],
-          [
-            -58.4578134,
-            -34.6951258
-          ],
-          [
-            -58.4578654,
-            -34.6951022
-          ],
-          [
-            -58.4579211,
-            -34.6950839
-          ],
-          [
-            -58.4579947,
-            -34.6950698
-          ],
-          [
-            -58.4580629,
-            -34.6950633
-          ],
-          [
-            -58.4581343,
-            -34.6950662
-          ],
-          [
-            -58.4582041,
-            -34.695078
-          ],
-          [
-            -58.4582956,
-            -34.6951032
-          ],
-          [
-            -58.458381,
-            -34.6951425
-          ]
-        ],
-        [
-          [
             -58.4009165,
             -34.5783576
           ],
@@ -279084,13 +278938,14 @@
       ]
     },
     "bbox": [
-      -34.6965172,
+      -34.5783793,
       -34.5771612,
-      -58.458381,
+      -58.4013171,
       -58.4004011
     ],
     "source": "overpass-bulk",
-    "ways": 3
+    "ways": 3,
+    "recorte": "homonimas-recortadas"
   },
   "oncativo|calle": {
     "tipo": "line",
@@ -288944,27 +288799,18 @@
             -58.5235929,
             -34.6313458
           ]
-        ],
-        [
-          [
-            -58.4745033,
-            -34.5920411
-          ],
-          [
-            -58.474896,
-            -34.5917041
-          ]
         ]
       ]
     },
     "bbox": [
       -34.6332564,
-      -34.5917041,
+      -34.6313458,
       -58.5235929,
-      -58.4745033
+      -58.5207022
     ],
     "source": "overpass-bulk",
-    "ways": 2
+    "ways": 2,
+    "recorte": "homonimas-recortadas"
   },
   "parker|calle": {
     "tipo": "line",
@@ -297405,32 +297251,6 @@
         ],
         [
           [
-            -58.473525,
-            -34.5995212
-          ],
-          [
-            -58.4728566,
-            -34.5992825
-          ],
-          [
-            -58.4727788,
-            -34.5992185
-          ],
-          [
-            -58.4721151,
-            -34.598981
-          ],
-          [
-            -58.4712107,
-            -34.5986437
-          ],
-          [
-            -58.469239,
-            -34.5979185
-          ]
-        ],
-        [
-          [
             -58.3738806,
             -34.6267378
           ],
@@ -297521,20 +297341,6 @@
         ],
         [
           [
-            -58.473525,
-            -34.5995212
-          ],
-          [
-            -58.4735754,
-            -34.5995254
-          ],
-          [
-            -58.4744324,
-            -34.5998024
-          ]
-        ],
-        [
-          [
             -58.3742278,
             -34.6207522
           ],
@@ -297583,12 +297389,13 @@
     },
     "bbox": [
       -34.6294665,
-      -34.5979185,
-      -58.4744324,
+      -34.6080372,
+      -58.3749854,
       -58.3732136
     ],
     "source": "overpass-bulk",
-    "ways": 16
+    "ways": 16,
+    "recorte": "homonimas-recortadas"
   },
   "pescadores|calle": {
     "tipo": "line",
@@ -297953,16 +297760,6 @@
         ],
         [
           [
-            -58.52519201278724,
-            -34.657329315872666
-          ],
-          [
-            -58.5251893,
-            -34.6573279
-          ]
-        ],
-        [
-          [
             -58.435081,
             -34.6364163
           ],
@@ -298014,13 +297811,14 @@
       ]
     },
     "bbox": [
-      -34.657329315872666,
+      -34.6430773,
       -34.6346294,
-      -58.52519201278724,
+      -58.4357386,
       -58.43269
     ],
     "source": "overpass-bulk",
-    "ways": 7
+    "ways": 7,
+    "recorte": "homonimas-recortadas"
   },
   "pichincha|calle": {
     "tipo": "line",
@@ -324322,7 +324120,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 5,
-    "match_osm": "Doctor René Favaloro"
+    "match_osm": "Doctor Ren\u00e9 Favaloro"
   },
   "renee slotopolsky de epelbaum|calle": {
     "tipo": "line",
@@ -341465,47 +341263,18 @@
             -58.5229424,
             -34.6239886
           ]
-        ],
-        [
-          [
-            -58.4741423,
-            -34.5911255
-          ],
-          [
-            -58.4741104,
-            -34.591101
-          ]
-        ],
-        [
-          [
-            -58.4741953,
-            -34.5911662
-          ],
-          [
-            -58.4741423,
-            -34.5911255
-          ]
-        ],
-        [
-          [
-            -58.4744288,
-            -34.591338
-          ],
-          [
-            -58.4741953,
-            -34.5911662
-          ]
         ]
       ]
     },
     "bbox": [
       -34.6327796,
-      -34.591101,
+      -34.6235858,
       -58.5230694,
-      -58.4741104
+      -58.5202401
     ],
     "source": "overpass-bulk",
-    "ways": 5
+    "ways": 5,
+    "recorte": "homonimas-recortadas"
   },
   "romero|calle": {
     "tipo": "line",
@@ -350531,31 +350300,18 @@
             -58.3716947,
             -34.6166515
           ]
-        ],
-        [
-          [
-            -58.4402199,
-            -34.6507394
-          ],
-          [
-            -58.4402549,
-            -34.6504849
-          ],
-          [
-            -58.4402626,
-            -34.6503826
-          ]
         ]
       ]
     },
     "bbox": [
-      -34.6507394,
+      -34.6166515,
       -34.6165687,
-      -58.4402626,
+      -58.3716947,
       -58.3694439
     ],
     "source": "overpass-bulk",
-    "ways": 4
+    "ways": 4,
+    "recorte": "homonimas-recortadas"
   },
   "san luis|calle": {
     "tipo": "line",
@@ -413687,7 +413443,7 @@
     ],
     "source": "manual"
   },
-  "carlos thays|jardín botánico": {
+  "carlos thays|jard\u00edn bot\u00e1nico": {
     "tipo": "point",
     "center": [
       -34.58266687792234,
@@ -414444,7 +414200,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 2,
-    "match_osm": "Cristóbal Hicken"
+    "match_osm": "Crist\u00f3bal Hicken"
   },
   "crucero general belgrano|plazoleta": {
     "tipo": "point",
@@ -415858,9 +415614,9 @@
     ],
     "source": "fix-calles-punto",
     "ways": 1,
-    "match_osm": "Plaza Declaración Universal de los Derechos Humanos"
+    "match_osm": "Plaza Declaraci\u00f3n Universal de los Derechos Humanos"
   },
-  "de los maestros|jardín": {
+  "de los maestros|jard\u00edn": {
     "tipo": "point",
     "center": [
       -34.59797083187631,
@@ -415916,7 +415672,7 @@
     ],
     "source": "manual"
   },
-  "de los poetas|jardín": {
+  "de los poetas|jard\u00edn": {
     "tipo": "point",
     "center": [
       -34.57205945360331,
@@ -416474,7 +416230,7 @@
     ],
     "source": "fix-manual",
     "ways": 19,
-    "match_osm": "Avenida Presidente Roque Sáenz Peña"
+    "match_osm": "Avenida Presidente Roque S\u00e1enz Pe\u00f1a"
   },
   "diagonal sur presidente julio a roca|avenida": {
     "tipo": "line",
@@ -417125,7 +416881,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 8,
-    "match_osm": "Doctor Rómulo Naón"
+    "match_osm": "Doctor R\u00f3mulo Na\u00f3n"
   },
   "doctor roque saenz pena|plaza": {
     "tipo": "point",
@@ -419934,7 +419690,7 @@
     ],
     "source": "manual"
   },
-  "guillermo enrique hudson|jardín": {
+  "guillermo enrique hudson|jard\u00edn": {
     "tipo": "point",
     "center": [
       -34.5775639,
@@ -423022,7 +422778,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 26,
-    "match_osm": "Joaquín Victor González"
+    "match_osm": "Joaqu\u00edn Victor Gonz\u00e1lez"
   },
   "john f kennedy|calle": {
     "tipo": "line",
@@ -428096,7 +427852,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 16,
-    "match_osm": "Julián Baltasar Álvarez"
+    "match_osm": "Juli\u00e1n Baltasar \u00c1lvarez"
   },
   "julian besteiro|plazoleta": {
     "tipo": "point",
@@ -431119,7 +430875,7 @@
     ],
     "source": "manual"
   },
-  "luis alberto spinetta|túnel": {
+  "luis alberto spinetta|t\u00fanel": {
     "tipo": "line",
     "geometry": {
       "type": "LineString",
@@ -431440,7 +431196,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 11,
-    "match_osm": "Pedro de Luján"
+    "match_osm": "Pedro de Luj\u00e1n"
   },
   "madres del panuelo blanco|plaza": {
     "tipo": "point",
@@ -437908,7 +437664,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 122,
-    "match_osm": "Paseo del Bajo - Presidente Dr. Raúl R. Alfonsín"
+    "match_osm": "Paseo del Bajo - Presidente Dr. Ra\u00fal R. Alfons\u00edn"
   },
   "paseo del cine|canteros centrales": {
     "tipo": "line",
@@ -445243,7 +444999,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 22,
-    "match_osm": "Sánchez de Bustamante"
+    "match_osm": "S\u00e1nchez de Bustamante"
   },
   "santa maria de los buenos aires|plazoleta": {
     "tipo": "point",
@@ -445847,7 +445603,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 11,
-    "match_osm": "Tomás Alberto Le Breton"
+    "match_osm": "Tom\u00e1s Alberto Le Breton"
   },
   "tomas katari|plazoleta": {
     "tipo": "point",
@@ -446744,7 +446500,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 14,
-    "match_osm": "Almirante Francisco José Seguí"
+    "match_osm": "Almirante Francisco Jos\u00e9 Segu\u00ed"
   },
   "benjamin j lavaysse|calle": {
     "tipo": "line",
@@ -447237,7 +446993,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 2,
-    "match_osm": "Cabo Primero Julio Omar Benítez"
+    "match_osm": "Cabo Primero Julio Omar Ben\u00edtez"
   },
   "cabo 2 jorge eduardo lopez|calle": {
     "tipo": "line",
@@ -447691,7 +447447,7 @@
       -58.4360096,
       -58.4328673
     ],
-    "source": "overpass-manual (Clemente Díaz de Medina)",
+    "source": "overpass-manual (Clemente D\u00edaz de Medina)",
     "ways": 1
   },
   "carlos e pellegrini|calle": {
@@ -457269,7 +457025,7 @@
     ],
     "source": "manual-line",
     "ways": 33,
-    "match_osm": "Coronel Ramón Lorenzo Falcón"
+    "match_osm": "Coronel Ram\u00f3n Lorenzo Falc\u00f3n"
   },
   "crisologo larralde|plazoleta": {
     "tipo": "point",
@@ -461179,7 +460935,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 24,
-    "match_osm": "Núñez"
+    "match_osm": "N\u00fa\u00f1ez"
   },
   "oliverio girondo|cantero central": {
     "tipo": "point",
@@ -466121,7 +465877,7 @@
     ],
     "source": "fix-calles-punto",
     "ways": 20,
-    "match_osm": "Hipólito Vieytes"
+    "match_osm": "Hip\u00f3lito Vieytes"
   },
   "villa ortuzar|plazoleta": {
     "tipo": "point",
@@ -481436,7 +481192,7 @@
     ],
     "source": "manual"
   },
-  "rosita quiroga|veredón": {
+  "rosita quiroga|vered\u00f3n": {
     "tipo": "point",
     "center": [
       -34.6058311,
@@ -481555,7 +481311,7 @@
     ],
     "source": "manual"
   },
-  "juvenilia|veredón": {
+  "juvenilia|vered\u00f3n": {
     "tipo": "point",
     "center": [
       -34.59635765617447,
@@ -482559,7 +482315,7 @@
     ],
     "source": "manual"
   },
-  "rosa h cirullo de carnaghi|jardín": {
+  "rosa h cirullo de carnaghi|jard\u00edn": {
     "tipo": "point",
     "center": [
       -34.6250314454082,

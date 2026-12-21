@@ -136,6 +136,26 @@ el JSON estaba minificado en una línea, el diff mostró `1 insertion(+),
 1 deletion(-)` y nadie lo vio. Por eso ahora va pretty-printed con una clave
 por línea: un borrado masivo salta a la vista en el diff.
 
+### Tramos de calles homónimas en las líneas
+La descarga masiva de Overpass (`source: "overpass-bulk"`) unió por nombre
+todos los ways que se llaman igual, y algunas calles cortas traían pegado un
+tramo de otra homónima (Ituzaingó con un pedazo en Vicente López, Ombú con uno
+en Villa Riachuelo): al buscarlas, el zoom se iba al Conurbano. **No regenerar
+`geo_cache.json` con `geocode_all.py` para arreglarlo**: ~1200 entradas son
+manual / fix-* / override y se perderían.
+```powershell
+python auditar_lineas.py                # data/auditoria_lineas.csv, top 20
+python limpiar_homonimas.py             # informe
+python limpiar_homonimas.py --aplicar   # solo toca overpass-bulk
+python asignar_barrios.py
+```
+Un grupo de partes (unidas si están a menos de 300 m) se descarta como homónimo
+solo si está a más de 4 km del grupo principal *y* a más de 3 km de su eje:
+muchas calles reales del sur están cortadas por parques o autopistas y sus
+tramos quedan alineados aunque el hueco sea grande. Las curadas solo se listan.
+`verificar_integridad.py` avisa si una línea supera la extensión razonable de
+su tipo (`EXTENSION_MAX_M`, con topes propios para General Paz, Rivadavia…).
+
 ### Barrios de cada odónimo (`data/calle_barrios.json`)
 `"clave|tipo": ["Barrio", ...]`, ordenado de mayor a menor según cuánto cae
 en cada barrio. Líneas: los barrios que atraviesa (se ignoran tramos de menos
