@@ -1,177 +1,190 @@
 """
-asignar_barrios.py — Asigna cada odónimo con geometría a un barrio de CABA.
+asignar_barrios.py — Asigna cada odónimo del cache a los barrios de CABA que ocupa.
 
-Para cada entrada de geo_cache.json cuyo id siga existiendo en calles.json:
-  - Si es un barrio ('barrio_oficial'), usa ese nombre directamente.
-  - Si tiene 'geometry', testea el punto DE LA GEOMETRÍA más cercano al centro
-    del bbox. El centro del bbox a secas no alcanza: en una calle curva o en L
-    cae en un barrio por el que la calle no pasa (Av. Corrientes daba Recoleta).
-  - Si no, testea 'center' ([lat, lon]) o el centro del bbox
-    ([latMin, latMax, lonMin, lonMax]).
-Hace point-in-polygon contra los 48 polígonos de barrios.geojson. Si el punto
-cae apenas afuera (bbox de una calle curva, borde del Riachuelo), toma el barrio
-más cercano siempre que esté a menos de ~500 m.
+Para cada entrada de geo_cache.json (clave "clave|tipo"):
+  - Líneas: todos los barrios que atraviesa. Se mide cuánto de la calle cae en
+    cada barrio y se descartan los barrios donde cae menos de MIN_TRAMO_M
+    metros (las que solo tocan el borde o lo cruzan en la esquina).
+  - Puntos: el barrio que contiene el punto.
+  - Áreas (plazas o parques con polígono, los propios barrios): los barrios
+    con los que se superpone al menos MIN_SUPERPOSICION de su superficie.
+Cada lista va ordenada de mayor a menor según cuánto cae en cada barrio.
+
+La medición de líneas se hace sobre la calle engrosada BUFFER_M metros a cada
+lado y no sobre la línea pura: las avenidas que hacen de límite entre dos
+barrios (Rivadavia, Juan B. Justo...) corren por el borde mismo de los
+polígonos, y con la línea pura un desfase de un par de metros entre OSM y el
+polígono oficial las tiraría al azar de un lado u otro. Engrosada, el ancho se
+reparte entre los dos barrios y cuenta en ambos, que es lo que corresponde.
+
+Los nombres salen de `nombre_oficial` en barrios.geojson (con tildes y el
+nombre completo: "La Paternal", "Villa General Mitre"), el mismo que muestra
+el ranking de script.js.
 
 Salida:
-  data/calle_barrios.json  { "san martin|avenida": "San Nicolás", ... }
-
-La clave es el id "clave|tipo", igual que en geo_cache.json: dos odónimos con
-la misma clave y distinto tipo (la calle y la avenida San Martín) pueden estar
-en barrios distintos.
-
-Los nombres de barrio se cruzan SIN tildes (barrios.geojson viene sin ellas:
-"Agronomia", "Velez Sarsfield") pero se guardan con el nombre para mostrar
-(NOMBRES_PARA_MOSTRAR: tildes, "La Paternal", "Villa General Mitre").
-script.js cruza contra los polígonos normalizando, y para los que no son solo
-una cuestión de tildes tiene su propia tabla (ALIAS_BARRIOS): si se agrega uno
-de esos acá, hay que agregarlo también allá.
+  data/calle_barrios.json   { "clave|tipo": ["Barrio con más", "otro", ...], ... }
 
 Uso:
-    python asignar_barrios.py
+  python asignar_barrios.py
+  python asignar_barrios.py --mostrar "san martin|avenida" "rivadavia|avenida"
 """
 
 import json
-import unicodedata
-from collections import Counter
+import math
+import sys
 from pathlib import Path
 
 from shapely.geometry import Point, shape
-from shapely.ops import nearest_points
+from shapely.ops import transform
+from shapely.strtree import STRtree
 
 BASE = Path(__file__).parent
-CALLES_JSON = BASE / "data" / "calles.json"
 GEO_CACHE = BASE / "data" / "geo_cache.json"
 BARRIOS_GEOJSON = BASE / "data" / "barrios.geojson"
 OUTPUT = BASE / "data" / "calle_barrios.json"
 
-# Distancia máxima (en grados, ~555 m) para aceptar el barrio más cercano
-# cuando el punto cae fuera de todos los polígonos.
-DIST_MAX = 0.005
+MIN_TRAMO_M = 50          # tramo mínimo de una línea dentro de un barrio
+BUFFER_M = 15             # engrosado de las líneas a cada lado
+MIN_SUPERPOSICION = 0.10  # fracción mínima de un área dentro de un barrio
+MAX_DIST_PUNTO_M = 500    # punto fuera de todo barrio: el más cercano hasta acá
 
-# Nombre para mostrar de los barrios cuyo nombre en barrios.geojson no sirve
-# tal cual. Se indexa por el nombre del geojson normalizado; los que no están
-# acá se muestran como vienen.
-NOMBRES_PARA_MOSTRAR = {
-    # tildes
-    "agronomia": "Agronomía",
-    "constitucion": "Constitución",
-    "nunez": "Núñez",
-    "san cristobal": "San Cristóbal",
-    "san nicolas": "San Nicolás",
-    "velez sarsfield": "Vélez Sársfield",
-    "villa ortuzar": "Villa Ortúzar",
-    "villa pueyrredon": "Villa Pueyrredón",
-    # mayúsculas
-    "villa del parque": "Villa del Parque",
-    # nombre distinto: script.js los cruza con ALIAS_BARRIOS
-    "paternal": "La Paternal",
-    "villa gral. mitre": "Villa General Mitre",
-}
+# Proyección local equirectangular centrada en CABA: grados -> metros.
+# En una ciudad de ~20 km el error es despreciable frente a los umbrales.
+LAT0 = -34.61
+M_POR_GRADO_LAT = 110_950
+M_POR_GRADO_LON = 111_320 * math.cos(math.radians(LAT0))
 
 
-def normalizar(texto):
-    """Clave de cruce: sin tildes, minúsculas, espacios colapsados."""
-    s = unicodedata.normalize("NFKD", texto)
-    s = "".join(c for c in s if not unicodedata.combining(c))
-    return " ".join(s.lower().split())
+def a_metros(geom):
+    return transform(lambda x, y, z=None: (x * M_POR_GRADO_LON, y * M_POR_GRADO_LAT), geom)
 
 
-def centro_entrada(entry):
-    """Devuelve (lon, lat) del punto a testear, o None si no hay coordenadas."""
-    if entry.get("geometry") and "bbox" in entry and len(entry["bbox"]) == 4:
-        lat_min, lat_max, lon_min, lon_max = entry["bbox"]
-        medio = Point((lon_min + lon_max) / 2, (lat_min + lat_max) / 2)
-        pt = nearest_points(shape(entry["geometry"]), medio)[0]
-        return pt.x, pt.y
-    if "center" in entry and len(entry["center"]) == 2:
-        lat, lon = entry["center"]
-        return lon, lat
-    if "bbox" in entry and len(entry["bbox"]) == 4:
-        lat_min, lat_max, lon_min, lon_max = entry["bbox"]
-        return (lon_min + lon_max) / 2, (lat_min + lat_max) / 2
-    return None
+def geometria_entrada(entry):
+    """Devuelve (modo, geometría en metros) con modo 'linea', 'area' o 'punto'."""
+    geo = entry.get("geometry")
+    if geo and geo.get("type") in ("LineString", "MultiLineString"):
+        return "linea", a_metros(shape(geo))
+    if geo and geo.get("type") in ("Polygon", "MultiPolygon"):
+        g = shape(geo)
+        if not g.is_valid:
+            g = g.buffer(0)
+        return "area", a_metros(g)
+    if geo and geo.get("type") == "Point":
+        return "punto", a_metros(shape(geo))
+    if "center" in entry:
+        lat, lon = entry["center"]  # center está como [lat, lon]
+        return "punto", a_metros(Point(lon, lat))
+    if len(entry.get("bbox") or []) == 4:
+        latMin, latMax, lonMin, lonMax = entry["bbox"]
+        return "punto", a_metros(Point((lonMin + lonMax) / 2, (latMin + latMax) / 2))
+    return None, None
+
+
+def asignar(modo, geom, polys, arbol):
+    """Lista de (barrio, medida) ordenada de mayor a menor."""
+    if modo == "punto":
+        for i in arbol.query(geom):
+            nombre, poly = polys[i]
+            if poly.contains(geom):
+                return [(nombre, 1.0)]
+        # Fuera de todo polígono (costanera, borde con la Provincia): el más cercano.
+        i = arbol.nearest(geom)
+        nombre, poly = polys[i]
+        if poly.distance(geom) <= MAX_DIST_PUNTO_M:
+            return [(nombre, 1.0)]
+        return []
+
+    if modo == "linea":
+        figura = geom.buffer(BUFFER_M, cap_style="flat")
+        minimo = MIN_TRAMO_M * 2 * BUFFER_M  # área equivalente a 50 m de calle
+        medida = lambda inter: inter.area / (2 * BUFFER_M)  # en metros de calle
+    else:  # area
+        figura = geom
+        minimo = MIN_SUPERPOSICION * geom.area
+        medida = lambda inter: inter.area / geom.area if geom.area else 0
+
+    partes = []
+    for i in arbol.query(figura):
+        nombre, poly = polys[i]
+        inter = figura.intersection(poly)
+        if inter.is_empty:
+            continue
+        a = inter.area
+        if a > 0:
+            partes.append((nombre, a, medida(inter)))
+    if not partes:
+        return []
+    partes.sort(key=lambda p: -p[1])
+    elegidas = [(n, m) for n, a, m in partes if a >= minimo]
+    # Una calle de menos de 50 m (o una plaza repartida en muchos barrios)
+    # no pasa el umbral en ninguno: queda en el que más tiene.
+    return elegidas or [(partes[0][0], partes[0][2])]
 
 
 def main():
-    with CALLES_JSON.open(encoding="utf-8") as f:
-        ids_vigentes = {c["id"] for c in json.load(f)}
     with GEO_CACHE.open(encoding="utf-8") as f:
         cache = json.load(f)
     with BARRIOS_GEOJSON.open(encoding="utf-8") as f:
         barrios = json.load(f)
 
-
-    # (nombre para mostrar, polígono), y normalizado -> nombre para mostrar
     polys = []
-    mostrar = {}
     for feat in barrios["features"]:
-        crudo = feat["properties"]["nombre"].strip()
-        nombre = NOMBRES_PARA_MOSTRAR.get(normalizar(crudo), crudo)
-        polys.append((nombre, shape(feat["geometry"])))
-        mostrar[normalizar(crudo)] = nombre
+        props = feat["properties"]
+        nombre = (props.get("nombre_oficial") or props["nombre"]).strip()
+        polys.append((nombre, a_metros(shape(feat["geometry"]))))
+    arbol = STRtree([p for _, p in polys])
     print(f"Barrios cargados: {len(polys)}")
 
+    mostrar = sys.argv[sys.argv.index("--mostrar") + 1:] if "--mostrar" in sys.argv else None
+
     asignaciones = {}
-    sin_barrio = {}           # id -> motivo
-    por_barrio = Counter()
-    huerfanas = 0
-    por_cercania = 0
+    detalle = {}
+    sin_barrio = []
+    for clave, entry in cache.items():
+        modo, geom = geometria_entrada(entry)
+        lista = asignar(modo, geom, polys, arbol) if geom is not None else []
+        if lista:
+            asignaciones[clave] = [n for n, _ in lista]
+            detalle[clave] = (modo, lista)
+        else:
+            sin_barrio.append(clave)
 
-    for id_, entry in cache.items():
-        if id_ not in ids_vigentes:
-            huerfanas += 1
-            continue
+    if mostrar:
+        for k in mostrar:
+            modo, lista = detalle.get(k, ("?", []))
+            unidad = "m" if modo == "linea" else ("%" if modo == "area" else "")
+            partes = ", ".join(
+                f"{n} ({m:.0f} m)" if unidad == "m" else f"{n} ({m:.0%})" if unidad == "%" else n
+                for n, m in lista
+            )
+            print(f"{k} [{modo}]: {partes or 'sin barrio'}")
+        return
 
-        matched = None
-        oficial = entry.get("barrio_oficial")
-        if oficial:
-            matched = mostrar.get(normalizar(oficial))
+    # Una clave por línea: un borrado masivo salta a la vista en el diff.
+    lineas = [
+        f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}"
+        for k, v in sorted(asignaciones.items())
+    ]
+    OUTPUT.write_text("{\n" + ",\n".join(lineas) + "\n}\n", encoding="utf-8")
 
-        if matched is None:
-            cen = centro_entrada(entry)
-            if cen is None:
-                sin_barrio[id_] = "sin coordenadas en el cache"
-                continue
-            pt = Point(cen)
-            for nombre, poly in polys:
-                if poly.contains(pt):
-                    matched = nombre
-                    break
-            if matched is None:
-                nombre, poly = min(polys, key=lambda np_: np_[1].distance(pt))
-                dist = poly.distance(pt)
-                if dist <= DIST_MAX:
-                    matched = nombre
-                    por_cercania += 1
-                else:
-                    sin_barrio[id_] = (
-                        f"centro a ~{dist * 111:.1f} km del barrio más cercano "
-                        f"({nombre}), fuera de CABA"
-                    )
-                    continue
+    por_barrio = {}
+    for lista in asignaciones.values():
+        for n in lista:
+            por_barrio[n] = por_barrio.get(n, 0) + 1
+    multi = sum(1 for v in asignaciones.values() if len(v) > 1)
 
-        asignaciones[id_] = matched
-        por_barrio[matched] += 1
-
-    OUTPUT.write_text(
-        json.dumps(dict(sorted(asignaciones.items())), ensure_ascii=False, indent=1)
-        + "\n",
-        encoding="utf-8",
-    )
-
-    print(f"Asignadas: {len(asignaciones)} ({por_cercania} por cercanía)")
-    print(f"Ignoradas (id que ya no está en calles.json): {huerfanas}")
-    print(f"Con geometría pero sin barrio: {len(sin_barrio)}")
-    for id_, motivo in sorted(sin_barrio.items()):
-        print(f"  {id_}: {motivo}")
+    print(f"Entradas asignadas: {len(asignaciones)} ({multi} en más de un barrio)")
+    print(f"Pertenencias en total: {sum(por_barrio.values())}")
+    print(f"Sin barrio: {len(sin_barrio)}")
+    for k in sin_barrio:
+        print(f"  {k}")
     print()
-    print("Top 10 barrios con más odónimos:")
-    for n, c in por_barrio.most_common(10):
+    print("Top 10 barrios con más entradas:")
+    for n, c in sorted(por_barrio.items(), key=lambda x: -x[1])[:10]:
         print(f"  {n:25s} {c}")
     vacios = sorted({n for n, _ in polys} - set(por_barrio))
     if vacios:
-        print()
-        print("Barrios sin odónimos:", ", ".join(vacios))
+        print("\nBarrios sin entradas:", ", ".join(vacios))
 
 
 if __name__ == "__main__":

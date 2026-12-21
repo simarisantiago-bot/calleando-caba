@@ -305,7 +305,8 @@ body.tema-oscuro .suggestions li.active {
     background: #3c4043;
 }
 
-body.tema-oscuro .suggestions .suggestion-sub {
+body.tema-oscuro .suggestions .suggestion-sub,
+body.tema-oscuro .suggestions .suggestion-barrios {
     color: #9aa0a6;
 }
 
@@ -860,6 +861,12 @@ body.tema-oscuro .efemeride-dot {
 }
 
 .suggestions .suggestion-sub {
+    font-size: 12px;
+    color: #5f6368;
+}
+
+.suggestions .suggestion-barrios {
+    display: block;
     font-size: 12px;
     color: #5f6368;
 }
@@ -1761,6 +1768,13 @@ path.leaflet-interactive:focus {
     margin-bottom: 6px;
 }
 
+/* Barrios que atraviesa: va entre el tipo y el chip de categoría */
+.popup-barrios {
+    font-size: 12px;
+    color: #5f6368;
+    margin: -4px 0 6px;
+}
+
 .popup-cat {
     display: inline-block;
     font-size: 11px;
@@ -1872,19 +1886,13 @@ path.leaflet-interactive:focus {
     to   { opacity: 1; }
 }
 
-/* Fallback elegante cuando no hay imagen: ícono teñido con el color de la categoría */
-.popup-media.es-fallback {
-    background: color-mix(in srgb, var(--cat-color, #6b7280) 10%, #eceff1);
-}
-
-.popup-media-fallback {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    color: var(--cat-color, #9aa0a6);
-    opacity: 0.7;
+/* Sin foto: en vez del recuadro gris, una franja fina con el color de la
+   categoría. Gana también al alto fijo de mobile y al fondo del tema oscuro. */
+.popup-media.es-fallback,
+body.tema-oscuro .popup-media.es-fallback {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--cat-color, #6b7280);
 }
 
 /* Modo oscuro del popup: por defecto quedaba blanco puro (Leaflet no lo
@@ -1902,7 +1910,8 @@ body.tema-oscuro .popup-title {
     color: #f1f3f4;
 }
 
-body.tema-oscuro .popup-sub {
+body.tema-oscuro .popup-sub,
+body.tema-oscuro .popup-barrios {
     color: #9aa0a6;
 }
 
