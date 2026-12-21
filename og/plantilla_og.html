@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- Plantilla de la vista previa para redes (og-image.png, 1200x630).
+     No se sirve como página: la usa generar_og.py, que reemplaza el
+     comentario MAPA por el SVG de barrios y calles y la captura con
+     Playwright. Para cambiar el diseño, editar acá y volver a correr
+     `python generar_og.py`. -->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<link href="https://fonts.googleapis.com/css2?family=Narnoor:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1200px; height: 630px; overflow: hidden; }
+    body {
+        position: relative;
+        background: #f3f5f8;
+        font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        color: #202124;
+    }
+    .mapa {
+        position: absolute;
+        right: -30px;
+        top: -40px;
+        width: 720px;
+        height: 710px;
+    }
+    .mapa svg { width: 100%; height: 100%; display: block; }
+    .barrio { fill: #ffffff; stroke: #c9d3e0; stroke-width: 1.4; }
+    .calle  { fill: none; stroke: #d5dce6; stroke-width: 0.7; stroke-linecap: round; }
+    .avenida { fill: none; stroke: #1a73e8; stroke-opacity: 0.45; stroke-width: 1.5; stroke-linecap: round; }
+    .limite { fill: none; stroke: #1a73e8; stroke-width: 2.2; stroke-linejoin: round; }
+
+    /* Fundido para que el texto se lea sobre el mapa */
+    .fundido {
+        position: absolute; inset: 0;
+        background: linear-gradient(90deg, #f3f5f8 0%, #f3f5f8 38%, rgba(243,245,248,0.85) 50%, rgba(243,245,248,0) 66%);
+    }
+    .texto {
+        position: absolute;
+        left: 80px;
+        top: 0; bottom: 0;
+        width: 600px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .pin { width: 92px; height: 92px; margin-bottom: 26px; margin-left: -10px; }
+    h1 {
+        font-family: "Narnoor", sans-serif;
+        font-weight: 700;
+        font-size: 86px;
+        line-height: 1;
+        letter-spacing: -2px;
+        word-spacing: -10px;
+        color: #111827;
+    }
+    h1 strong { color: #1a73e8; font-weight: 700; }
+    p.sub {
+        margin-top: 22px;
+        font-size: 32px;
+        line-height: 1.25;
+        color: #3c4043;
+        max-width: 560px;
+    }
+    p.url {
+        margin-top: 40px;
+        font-size: 22px;
+        font-weight: 600;
+        color: #1a73e8;
+        letter-spacing: 0.2px;
+    }
+    .franja { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: #1a73e8; }
+</style>
+</head>
+<body>
+    <div class="mapa"><!--MAPA--></div>
+    <div class="fundido"></div>
+    <div class="texto">
+        <svg class="pin" viewBox="0 0 64 64" aria-hidden="true">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#4285f4"/><stop offset="1" stop-color="#1a73e8"/>
+            </linearGradient></defs>
+            <path fill="url(#g)" d="M32 4C20.4 4 11 13.4 11 25c0 14 16 32 19.4 35.6a2.3 2.3 0 0 0 3.2 0C37 57 53 39 53 25 53 13.4 43.6 4 32 4z"/>
+            <rect x="27" y="20" width="4.5" height="4.5" rx="1" fill="#fff"/>
+            <rect x="32.7" y="20" width="4.5" height="4.5" rx="1" fill="#fff"/>
+            <rect x="27" y="25.7" width="4.5" height="4.5" rx="1" fill="#fff"/>
+            <rect x="32.7" y="25.7" width="4.5" height="4.5" rx="1" fill="#fff"/>
+        </svg>
+        <h1>Calleando <strong>CABA</strong></h1>
+        <p class="sub">El callejero porteño y su historia</p>
+        <p class="url">calleando-caba.vercel.app</p>
+    </div>
+    <div class="franja"></div>
+</body>
+</html>
