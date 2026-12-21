@@ -122,8 +122,8 @@ forma completa. Los conteos exactos los imprime `verificar_integridad.py`.
   `el pampero|cantero` = el globo aerostático). `script.js` busca primero por
   id completo y después por clave.
 - `{"sinFoto": true}` significa "esta entrada no tiene retrato adecuado y la
-  búsqueda en vivo traía una imagen equivocada": se muestra el isotipo de
-  marca. Borrarlas no es neutro: hace reaparecer fotos de personas que no
+  búsqueda en vivo traía una imagen equivocada": en vez de foto va una
+  franja fina con el color de la categoría. Borrarlas no es neutro: hace reaparecer fotos de personas que no
   son (el detector `detectar_fotos_no_persona.py` encontró 305 casos así).
 - Las entradas que no están en el archivo (~1665) caen en la búsqueda en vivo
   de Wikipedia, con los overrides de `BUSQUEDA_OVERRIDES` en `script.js`.
@@ -135,6 +135,18 @@ armar un diccionario nuevo desde cero. En septiembre de 2026 se perdieron
 el JSON estaba minificado en una línea, el diff mostró `1 insertion(+),
 1 deletion(-)` y nadie lo vio. Por eso ahora va pretty-printed con una clave
 por línea: un borrado masivo salta a la vista en el diff.
+
+### Barrios de cada odónimo (`data/calle_barrios.json`)
+`"clave|tipo": ["Barrio", ...]`, ordenado de mayor a menor según cuánto cae
+en cada barrio. Líneas: los barrios que atraviesa (se ignoran tramos de menos
+de 50 m); puntos: el que lo contiene; áreas: superposición de al menos 10 %.
+Los nombres salen de `nombre_oficial` en `barrios.geojson` ("La Paternal"),
+el mismo que muestran el ranking y el mapa de calor. Regenerarlo después de
+tocar `geo_cache.json`:
+```powershell
+python asignar_barrios.py
+python asignar_barrios.py --mostrar "rivadavia|avenida"   # detalle en metros
+```
 
 ## Limitaciones conocidas
 

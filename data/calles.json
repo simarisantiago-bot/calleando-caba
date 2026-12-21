@@ -634,7 +634,7 @@
     "nombre_busqueda": "Agronomía",
     "clave": "agronomia",
     "id": "agronomia|barrio",
-    "categoria": "CONCEPTO",
+    "categoria": "INSTITUCIÓN",
     "tipo": "barrio",
     "descripcion": "Agronomía: denominación usual con la que comienza a identificarse a esta zona desde 1904, cuando se instala allí el Instituto Superior de Agronomía y Veterinaria, más tarde Facultad del mismo nombre.",
     "letra": "A"
@@ -3314,7 +3314,7 @@
     "nombre_busqueda": "Barracas",
     "clave": "barracas",
     "id": "barracas|barrio",
-    "categoria": "OTROS",
+    "categoria": "LUGAR",
     "tipo": "barrio",
     "descripcion": "Barracas: denominación usual con la que se identifica a esta zona de la ciudad desde el siglo XVII, cuando comenzaron a instalarse en el lugar las rudimentarias construcciones llamadas barracas, que almacenaban cueros y otros productos que entraban o salían de la ciudad.",
     "letra": "B"
@@ -4634,7 +4634,7 @@
     "nombre_busqueda": "Caballito",
     "clave": "caballito",
     "id": "caballito|barrio",
-    "categoria": "CONCEPTO",
+    "categoria": "LUGAR",
     "tipo": "barrio",
     "descripcion": "Caballito: denominación usual con la que se identifica a esta zona de la ciudad desde 1804, cuando don Nicolás Vila instala en la esquina de Rivadavia y Emilio Mitre su célebre pulpería, reconocida por su típica veleta con forma de caballo. Una réplica de la misma, obra de Luis Perlotti, se observa hoy en el mástil de la plaza Primera Junta.",
     "letra": "C"
@@ -6244,7 +6244,7 @@
     "nombre_busqueda": "Chacarita",
     "clave": "chacarita",
     "id": "chacarita|barrio",
-    "categoria": "OTROS",
+    "categoria": "LUGAR",
     "tipo": "barrio",
     "descripcion": "Chacarita de los Colegiales: chacarita es el diminutivo de la voz quechua chácara o chacra. Los orígenes de este nombre en Buenos Aires se remontan al siglo XVIII, cuando el Real Colegio Convictorio Carolino, luego de la expulsión de los jesuitas en 1767, toma posesión de este lugar y lo utiliza para las vacaciones de sus estudiantes, proviniendo de allí el agregado de “Colegiales”. Este Colegio de San Carlos se denominará más tarde Colegio de la Unión del Sud, de Ciencias Morales, y finalmente Colegio Nacional de Buenos Aires.",
     "letra": "C"
@@ -6774,7 +6774,7 @@
     "nombre_busqueda": "Colegiales",
     "clave": "colegiales",
     "id": "colegiales|barrio",
-    "categoria": "CONCEPTO",
+    "categoria": "LUGAR",
     "tipo": "barrio",
     "descripcion": "Colegiales: originariamente conformaba, junto con Chacarita, una única denominación (Chacarita de los Colegiales). Tal nombre proviene de los colegiales o alumnos que allí iban a disfrutar sus vacaciones, como explicamos al referirnos a Chacarita. Se conoce así a esta zona desde fines del siglo XVIII.",
     "letra": "C"
@@ -12744,7 +12744,7 @@
     "nombre_busqueda": "Floresta",
     "clave": "floresta",
     "id": "floresta|barrio",
-    "categoria": "OTROS",
+    "categoria": "LUGAR",
     "tipo": "barrio",
     "descripcion": "Floresta: si bien aún existen dudas con respecto al origen de este nombre, se estima que proviene de un local de recreo allí existente y que quizás aludiera a las características del lugar en lo que hace a su vegetación. El nombre recibe su oficialización cuando el 29 de agosto de 1857 el Ferrocarril del Oeste, en su viaje inaugural, transforma la estación La Floresta en el punto final de su recorrido.",
     "letra": "F"
@@ -20984,7 +20984,7 @@
     "nombre_busqueda": "Mataderos",
     "clave": "mataderos",
     "id": "mataderos|barrio",
-    "categoria": "OTROS",
+    "categoria": "LUGAR",
     "tipo": "barrio",
     "descripcion": "Mataderos: el barrio comienza a denominarse así desde 1889 cuando el 14 de abril se coloca la piedra fundamental de los nuevos mataderos que se inauguran en 1901. La plaza perpetúa también este nombre tradicional.",
     "letra": "M"
@@ -21930,8 +21930,8 @@
     "letra": "M"
   },
   {
-    "nombre_original": "MONTSERRAT",
-    "nombre_busqueda": "Montserrat",
+    "nombre_original": "MONSERRAT",
+    "nombre_busqueda": "Monserrat",
     "clave": "montserrat",
     "id": "montserrat|barrio",
     "categoria": "RELIGIÓN",
@@ -23680,11 +23680,11 @@
     "letra": "P"
   },
   {
-    "nombre_original": "PATERNAL",
-    "nombre_busqueda": "Paternal",
+    "nombre_original": "LA PATERNAL",
+    "nombre_busqueda": "La Paternal",
     "clave": "paternal",
     "id": "paternal|barrio",
-    "categoria": "OTROS",
+    "categoria": "INSTITUCIÓN",
     "tipo": "barrio",
     "descripcion": "La Paternal: nombre de una Sociedad de Seguros, propietaria de terrenos en este barrio, que construye en el mismo casas para obreros y que gestiona se le otorgue su nombre a la estación Chacarita, cosa que se materializa en 1904, momento desde el cual comienza a identificarse a esta zona con esta denominación.",
     "letra": "P"
@@ -24760,8 +24760,8 @@
     "letra": "S"
   },
   {
-    "nombre_original": "AVELLANEDA, PRESIDENTE NICOLÁS",
-    "nombre_busqueda": "Presidente Nicolás Avellaneda",
+    "nombre_original": "AVELLANEDA, PARQUE",
+    "nombre_busqueda": "Parque Avellaneda",
     "clave": "presidente nicolas avellaneda",
     "id": "presidente nicolas avellaneda|barrio",
     "categoria": "PERSONA",
@@ -30184,7 +30184,7 @@
     "nombre_busqueda": "Villa Riachuelo",
     "clave": "villa riachuelo",
     "id": "villa riachuelo|barrio",
-    "categoria": "OTROS",
+    "categoria": "RÍO",
     "tipo": "barrio",
     "descripcion": "Riachuelo: esta villa nace con este nombre en 1888, cuando la Sociedad de Tierras General Pobladora obtiene terrenos en la zona para rectificar el cauce del Riachuelo.",
     "letra": "R"
