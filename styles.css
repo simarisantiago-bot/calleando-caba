@@ -813,6 +813,84 @@ body.tema-oscuro .efemeride-dot {
     border-top-color: rgba(32, 33, 36, 0.9) !important;
 }
 
+/* -------- Chip del filtro temático activo (debajo del buscador) -------- */
+.filtro-activo {
+    --chip-color: #1a73e8; /* script.js la pisa con el color de la categoría */
+    display: flex;
+    padding: 0 12px 8px;
+}
+
+.filtro-activo[hidden] {
+    display: none;
+}
+
+.filtro-activo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 1px 1px 1px 10px;
+    border: 1px solid color-mix(in srgb, var(--chip-color) 45%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--chip-color) 10%, #ffffff);
+    color: #202124;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.filtro-activo-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--chip-color);
+}
+
+.filtro-activo-texto {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.filtro-activo-quitar {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+
+.filtro-activo-quitar svg {
+    width: 16px;
+    height: 16px;
+    fill: #5f6368;
+}
+
+.filtro-activo-quitar:hover {
+    background: color-mix(in srgb, var(--chip-color) 18%, transparent);
+}
+
+.filtro-activo-quitar:focus-visible {
+    outline: 2px solid var(--chip-color);
+    outline-offset: 1px;
+}
+
+body.tema-oscuro .filtro-activo-chip {
+    background: color-mix(in srgb, var(--chip-color) 22%, #2a2d34);
+    color: #e8eaed;
+}
+
+body.tema-oscuro .filtro-activo-quitar svg {
+    fill: #bdc1c6;
+}
+
 /* -------- Autocomplete dropdown -------- */
 .suggestions {
     list-style: none;
@@ -2146,6 +2224,13 @@ body.tema-oscuro .tour-replay-btn:hover {
         top: 157px;
         right: 8px;
     }
+
+    /* Con un filtro activo el buscador crece 38px (la fila del chip): bajar
+       lo que cuelga debajo para que no se monte sobre la tarjeta. */
+    body.con-filtro .tools-btn { top: 143px; }
+    body.con-filtro .tools-panel,
+    body.con-filtro .theme-menu,
+    body.con-filtro .favoritos-panel { top: 195px; }
 
     .theme-menu,
     .favoritos-panel {
