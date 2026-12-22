@@ -2378,8 +2378,16 @@ body.tema-oscuro .tour-replay-btn:hover {
     .tour-card {
         top: auto !important;
         left: 8px !important;
+        right: 8px;
         bottom: 16px;
         width: auto;
         max-width: none;
+    }
+
+    /* Paso "Calle del día": lo resaltado es la tarjeta de abajo, así que
+       la del tutorial sube para no taparla. */
+    .tour-card.tour-card-arriba {
+        top: 8px !important;
+        bottom: auto;
     }
 }

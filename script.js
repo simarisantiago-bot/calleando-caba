@@ -126,6 +126,7 @@
     let redibujandoPorZoom = false; // true mientras dibujarConMenosZoomSiHaceFalta() está probando distintos alejamientos (ver más abajo): evita que el "popupclose" de los cierres intermedios despinte la calle antes de tiempo
     let tourPasos = [];             // pasos del tutorial de bienvenida, armados en construirPasosTour()
     let tourPasoActual = 0;
+    let tourFocoPrevio = null;      // elemento con foco antes de abrir el tutorial
 
     // ---------- DOM ----------
     const $input = document.getElementById("search-input");
@@ -1405,6 +1406,8 @@
     const $diaCard = document.getElementById("dia-card");
     let tarjetaDiaPendiente = false; // armada y todavía no cerrada ni usada
     let tourAutomaticoPendiente = false; // el tutorial de primera visita está por abrirse
+    let tourMuestraTarjetaDia = false; // el paso "Calle del día" del tutorial la está mostrando
+    let tarjetaDiaRellena = false; // contenido y listeners ya puestos (se hace una sola vez)
 
     function leerStorage(clave) {
         try { return localStorage.getItem(clave); } catch (_) { return null; }
@@ -1426,8 +1429,22 @@
     function inicializarTarjetaDia() {
         if (!$diaCard || urlAbreAlgo()) return;
         if (leerStorage(DIA_CARD_KEY) === fechaDeHoyBA()) return;
+        if (!rellenarTarjetaDia()) return;
+
+        tarjetaDiaPendiente = true;
+        mostrarTarjetaDiaSiCorresponde();
+    }
+
+    /** Pone en la tarjeta el odónimo del día y conecta sus botones. Es
+     *  aparte de inicializarTarjetaDia() porque el tutorial también la
+     *  muestra en su paso 4, aunque hoy ya se haya cerrado o se haya
+     *  entrado por un link compartido. Devuelve false si no hay calle. */
+    function rellenarTarjetaDia() {
+        if (tarjetaDiaRellena) return true;
+        if (!$diaCard) return false;
         const entrada = calleDelDia();
-        if (!entrada) return;
+        if (!entrada) return false;
+        tarjetaDiaRellena = true;
 
         const cat = (entrada.categoria || "").trim().toUpperCase();
         const color = colorParaEntrada(entrada);
@@ -1448,17 +1465,21 @@
             ocultarTarjetaDia();
             seleccionarEntrada(entrada);
         });
-
-        tarjetaDiaPendiente = true;
-        mostrarTarjetaDiaSiCorresponde();
+        return true;
     }
 
     // No se pisa con el tutorial: mientras esté abierto (o por abrirse en
     // la primera visita) la tarjeta espera, y cerrarTour() la vuelve a pedir.
+    // La única excepción es el paso "Calle del día" del tutorial, que la
+    // muestra para resaltarla; al salir de ese paso vuelve a esconderse.
     function mostrarTarjetaDiaSiCorresponde() {
-        if (!$diaCard || !tarjetaDiaPendiente) return;
+        if (!$diaCard) return;
         const tourAbierto = $tourOverlay && !$tourOverlay.hidden;
-        $diaCard.hidden = tourAbierto || tourAutomaticoPendiente;
+        if (tourAbierto && tourMuestraTarjetaDia && tarjetaDiaRellena) {
+            $diaCard.hidden = false;
+            return;
+        }
+        $diaCard.hidden = !tarjetaDiaPendiente || tourAbierto || tourAutomaticoPendiente;
     }
 
     // Se usa también al elegir cualquier otra calle: la tarjeta es solo la
@@ -3221,88 +3242,50 @@
     // botón "Volver a ver el tutorial" del modal "Acerca de".
 
     /**
-     * Arma la lista de pasos del tutorial. El paso de la efeméride ("Un
-     * día como hoy") solo se agrega si ese botón está visible hoy, porque
-     * no tiene sentido resaltar un elemento que no está en pantalla.
+     * Arma los 5 pasos del tutorial. El paso 2 menciona "Un día como hoy"
+     * solo si ese botón está visible hoy: aparece únicamente los días que
+     * tienen efeméride (unos 36 al año), y no tiene sentido nombrar algo
+     * que no está en el panel.
      */
     function construirPasosTour() {
-        const pasos = [
-            {
-                target: null,
-                titulo: "¡Bienvenido a Calleando CABA!",
-                texto: "Te mostramos rápido cómo explorar el callejero porteño.",
-            },
+        const hayEfemeride = !!($btnEfemeride && !$btnEfemeride.hidden);
+        const herramientas =
+            "la calle del día, datos y estadísticas, el estilo del mapa, " +
+            "los filtros, tus favoritas, tu ubicación" +
+            (hayEfemeride ? ", la efeméride de hoy (\"Un día como hoy\")" : "") +
+            " y \"Acerca de\".";
+
+        return [
             {
                 target: ".search-box",
-                titulo: "Buscador",
-                texto: "Buscá cualquier calle, plaza o avenida por nombre, tema o parte de su historia (ej: \"tango\", \"Malvinas\").",
+                titulo: "¡Bienvenido a Calleando CABA!",
+                texto: "Buscá cualquier calle, plaza o avenida por su nombre, por un tema o por algo de su historia (por ejemplo \"tango\" o \"Malvinas\").",
             },
             {
-                target: "#tools-btn",
+                target: "#tools-panel",
                 titulo: "Herramientas",
-                texto: "Acá están agrupados todos los accesos rápidos del mapa.",
-            },
-            {
-                target: "#random-btn",
-                titulo: "Odónimo del día",
-                texto: "Te muestra una calle distinta cada día, la misma para todos los visitantes.",
-                abrirPanel: true,
-            },
-            {
-                target: "#stats-btn",
-                titulo: "Datos y curiosidades",
-                texto: "Estadísticas del callejero y datos curiosos sobre Buenos Aires.",
-                abrirPanel: true,
-            },
-            {
-                target: "#theme-toggle-btn",
-                titulo: "Estilo del mapa",
-                texto: "Cambiá entre los mapas Voyager, Claro y Oscuro.",
+                texto: "En este menú está todo lo demás: " + herramientas,
                 abrirPanel: true,
             },
             {
                 target: ".categoria-filter",
-                titulo: "Filtros temáticos",
-                texto: "Filtrá el mapa por categoría: personas, lugares, fechas, naturaleza…",
+                titulo: "Filtros por categoría",
+                texto: "Mostrá en el mapa solo una categoría: personas, lugares, fechas, naturaleza… El filtro activo aparece como un chip debajo del buscador; se quita con la ✕.",
                 abrirPanel: true,
             },
             {
-                target: "#favoritos-btn",
-                titulo: "Mis favoritas",
-                texto: "Guardá las calles que más te interesen para volver a verlas después.",
-                abrirPanel: true,
+                target: "#dia-card",
+                titulo: "Calle del día",
+                texto: "Esta tarjeta de abajo muestra una calle distinta cada día, la misma para todos. Con \"Ver en el mapa\" se abre su historia.",
+                mostrarTarjetaDia: true,
             },
             {
-                target: "#nearme-btn",
-                titulo: "Ubicación",
-                texto: "Mostrá las calles con historia más cercanas a donde estás parado.",
+                target: "#about-btn",
+                titulo: "¡Listo para explorar!",
+                texto: "Si querés volver a ver este tutorial, está en \"Acerca de\".",
                 abrirPanel: true,
             },
         ];
-
-        if ($btnEfemeride && !$btnEfemeride.hidden) {
-            pasos.push({
-                target: "#efemeride-btn",
-                titulo: "Un día como hoy",
-                texto: "Hoy hay una efeméride para contar: tocá acá para verla.",
-                abrirPanel: true,
-            });
-        }
-
-        pasos.push({
-            target: "#about-btn",
-            titulo: "Acerca de",
-            texto: "Info del proyecto, fuentes de datos y este mismo tutorial, para volver a verlo cuando quieras.",
-            abrirPanel: true,
-        });
-
-        pasos.push({
-            target: null,
-            titulo: "¡Listo para explorar!",
-            texto: "¡A explorar el callejero porteño!",
-        });
-
-        return pasos;
     }
 
     /** Ubica el spotlight y la tarjeta según el elemento del paso actual
@@ -3381,6 +3364,14 @@
             $btnTools.setAttribute("aria-expanded", String(!!paso.abrirPanel));
         }
 
+        // Paso "Calle del día": la tarjeta se muestra aunque todavía esté
+        // esperando a que termine el tutorial (o ya se haya cerrado hoy).
+        // Si no hay calle del día para mostrar, el paso queda centrado.
+        tourMuestraTarjetaDia = !!paso.mostrarTarjetaDia && rellenarTarjetaDia();
+        mostrarTarjetaDiaSiCorresponde();
+        const target = paso.mostrarTarjetaDia && !tourMuestraTarjetaDia ? null : paso.target;
+        if ($tourCard) $tourCard.classList.toggle("tour-card-arriba", tourMuestraTarjetaDia);
+
         if ($tourStepCount) $tourStepCount.textContent = `${indice + 1} / ${tourPasos.length}`;
         if ($tourTitle) $tourTitle.textContent = paso.titulo;
         if ($tourText) $tourText.textContent = paso.texto;
@@ -3392,7 +3383,8 @@
         // vuelo, así que no hace falta requestAnimationFrame (que además
         // no se dispara si la pestaña queda en segundo plano, dejando la
         // tarjeta clavada en top:0;left:0 hasta que vuelva a primer plano).
-        posicionarTour(paso.target);
+        posicionarTour(target);
+        asegurarFocoEnTour();
     }
 
     function avanzarTour() {
@@ -3408,24 +3400,57 @@
         mostrarPasoTour(tourPasoActual - 1);
     }
 
+    /** Botones de la tarjeta que pueden recibir foco ahora mismo, en orden. */
+    function focusablesTour() {
+        if (!$tourCard) return [];
+        return Array.from($tourCard.querySelectorAll("button"))
+            .filter((b) => !b.disabled && b.offsetParent !== null);
+    }
+
+    /** Si el foco quedó fuera de la tarjeta (o en un botón que se acaba
+     *  de deshabilitar, como "Anterior" al volver al primer paso), lo
+     *  lleva a "Siguiente". */
+    function asegurarFocoEnTour() {
+        const activo = document.activeElement;
+        if ($tourCard && $tourCard.contains(activo) && !activo.disabled) return;
+        if ($tourNext) $tourNext.focus();
+    }
+
     function cerrarTour() {
         if ($tourOverlay) $tourOverlay.hidden = true;
         if ($toolsPanel) $toolsPanel.hidden = true;
         if ($btnTools) $btnTools.setAttribute("aria-expanded", "false");
         localStorage.setItem(TOUR_KEY, "1");
+        // Devolver el foco a donde estaba antes de abrir el tutorial. Si
+        // ese elemento ya no se ve (el botón "Volver a ver el tutorial"
+        // del modal "Acerca de", que se cerró), va al botón de
+        // herramientas, que es por donde se llega a "Acerca de".
+        const previo = tourFocoPrevio;
+        tourFocoPrevio = null;
+        if (previo && previo.isConnected && previo !== document.body && previo.offsetParent !== null) {
+            previo.focus();
+        } else if (previo && previo !== document.body && $btnTools) {
+            $btnTools.focus();
+        } else if (document.activeElement && $tourCard && $tourCard.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
+
+        tourMuestraTarjetaDia = false;
         mostrarTarjetaDiaSiCorresponde();
     }
 
-    function iniciarTour() {
+    function iniciarTour(focoPrevio) {
         tourAutomaticoPendiente = false;
         tourPasos = construirPasosTour();
         if (tourPasos.length === 0 || !$tourOverlay) {
             mostrarTarjetaDiaSiCorresponde();
             return;
         }
+        tourFocoPrevio = focoPrevio || document.activeElement;
         $tourOverlay.hidden = false;
         mostrarTarjetaDiaSiCorresponde(); // la esconde mientras dure el tutorial
         mostrarPasoTour(0);
+        if ($tourNext) $tourNext.focus();
     }
 
     function inicializarTour() {
@@ -3435,19 +3460,34 @@
         if ($tourReplayBtn) {
             $tourReplayBtn.addEventListener("click", () => {
                 if ($aboutModal) $aboutModal.hidden = true;
-                setTimeout(iniciarTour, 150);
+                setTimeout(() => iniciarTour($tourReplayBtn), 150);
             });
         }
         document.addEventListener("keydown", (e) => {
             if (!$tourOverlay || $tourOverlay.hidden) return;
-            if (e.key === "Escape") cerrarTour();
-            else if (e.key === "ArrowRight") avanzarTour();
-            else if (e.key === "ArrowLeft") retrocederTour();
+            if (e.key === "Escape") {
+                e.preventDefault();
+                cerrarTour();
+            } else if (e.key === "ArrowRight") {
+                avanzarTour();
+            } else if (e.key === "ArrowLeft") {
+                retrocederTour();
+            } else if (e.key === "Tab") {
+                // Trampa de foco: Tab y Shift+Tab giran dentro de la tarjeta.
+                const items = focusablesTour();
+                if (!items.length) return;
+                const i = items.indexOf(document.activeElement);
+                e.preventDefault();
+                const sig = e.shiftKey
+                    ? (i <= 0 ? items.length - 1 : i - 1)
+                    : (i === -1 || i === items.length - 1 ? 0 : i + 1);
+                items[sig].focus();
+            }
         });
         window.addEventListener("resize", () => {
             if (!$tourOverlay || $tourOverlay.hidden) return;
             const paso = tourPasos[tourPasoActual];
-            if (paso) posicionarTour(paso.target);
+            if (paso) posicionarTour(paso.mostrarTarjetaDia && !tourMuestraTarjetaDia ? null : paso.target);
         });
 
         // Primera visita real: sin flag guardado y sin ?c=/?cat= en la URL
