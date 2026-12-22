@@ -1,0 +1,8 @@
+# Finales de línea fijos, sin depender del core.autocrlf de cada máquina.
+# En el repo se guardan siempre con LF; en disco se escriben con CRLF,
+# como ya los dejaba el checkout en Windows (y como escriben los scripts
+# de Python del proyecto por defecto).
+*.js   text eol=crlf
+*.css  text eol=crlf
+*.html text eol=crlf
+*.json text eol=crlf
