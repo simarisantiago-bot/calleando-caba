@@ -1,6 +1,6 @@
 /* =============================================================
    Calleando CABA — lógica principal
-   - Inicializa Leaflet con CartoDB Positron
+   - Inicializa Leaflet con los mapas base raster de CARTO (Positron por defecto)
    - Carga data/calles.json (generado por build_data.py)
    - Autocomplete contra ese dataset
    - Geocoding en vivo contra Nominatim + cache localStorage
@@ -11,6 +11,15 @@
     "use strict";
 
     // ---------- Configuración ----------
+    // API keys de los mapas base de CARTO (carto.com/basemaps). Viajan en la
+    // URL de cada tile, así que son públicas por naturaleza: lo que las protege
+    // es la lista de sitios autorizados en CARTO, no esconderlas. Son dos
+    // porque CARTO no deja que una misma clave liste localhost y sitios públicos.
+    const CARTO_API_KEY_PRODUCCION = "cb1_5u3g_1_6de2f4a55dec3970453476c7"; // calleando-caba.vercel.app
+    const CARTO_API_KEY_DESARROLLO = "cb1_5u3g_2_e6d03d09b67e891437248e1d"; // localhost y 127.0.0.1
+    const CARTO_API_KEY = ["localhost", "127.0.0.1"].includes(location.hostname)
+        ? CARTO_API_KEY_DESARROLLO
+        : CARTO_API_KEY_PRODUCCION;
     const CABA_CENTER = [-34.6037, -58.3816];
     const CABA_BOUNDS = [
         [-34.706, -58.531],   // SW
@@ -25,9 +34,9 @@
     const LINE_COLOR = "#1a73e8";
     const MIN_ZOOM_CABA = 12;      // zoom que muestra CABA entera en escritorio
 
-    // Paleta de colores por categoría del Excel. Los colores fueron elegidos
-    // para que sean distinguibles entre sí y mantengan buen contraste sobre
-    // el mapa Voyager (claro) y Dark Matter (oscuro).
+    // Paleta de colores por categoría del Excel, elegida para que sean
+    // distinguibles entre sí. Sobre el mapa no se usa directo sino a través de
+    // colorSegunTema(), que la oscurece o aclara según el fondo.
     const COLORES_CATEGORIA = {
         "PERSONA":            "#1a73e8", // azul (default Google)
         "LUGAR":              "#0d9488", // verde turquesa
@@ -52,11 +61,11 @@
         return COLORES_CATEGORIA[cat] || LINE_COLOR;
     }
 
-    // Versión oscurecida de algunos colores de COLORES_CATEGORIA, solo para
-    // usar como color de TEXTO sobre fondo blanco (chip .popup-cat, tema
-    // claro/Voyager). El color original de esas 5 categorías no llega al
-    // contraste mínimo de WCAG AA (4.5:1) en texto chico; el resto de la
-    // paleta ya lo cumple tal cual.
+    // Versión oscurecida de algunos colores de COLORES_CATEGORIA, para usar
+    // como TEXTO sobre fondo blanco (chip .popup-cat) y como trazo sobre los
+    // mapas claros. El color original de esas 5 categorías no llega al
+    // contraste mínimo de WCAG AA (4.5:1) en texto chico, y sobre el gris
+    // casi blanco de Positron (#fafaf8) FECHA quedaba en 2.8:1.
     const COLORES_CATEGORIA_TEXTO = {
         "FECHA":      "#9d6b03",
         "NATURALEZA": "#12883e",
@@ -65,9 +74,9 @@
         "LUGAR":      "#0b8177",
     };
 
-    // Versión aclarada de TODA la paleta, para usar como color de texto del
-    // mismo chip cuando el tema es Oscuro: sobre fondo oscuro los colores
-    // "de mapa" (pensados para líneas sobre un tile claro) no alcanzan 4.5:1.
+    // Versión aclarada de TODA la paleta, para el chip y los trazos cuando el
+    // tema es Oscuro: sobre Dark Matter (#090909) los originales no alcanzan
+    // (BARCO quedaba en 1.9:1); estos dan más de 8:1.
     const COLORES_CATEGORIA_TEXTO_OSCURO = {
         "PERSONA":             "#7baef2",
         "LUGAR":               "#11c3b3",
@@ -86,13 +95,13 @@
         "LITERATURA":          "#ec90b9",
     };
 
-    function colorTextoParaEntrada(entrada) {
-        if (!entrada) return LINE_COLOR;
-        const cat = (entrada.categoria || "").trim().toUpperCase();
-        if (document.body.classList.contains("tema-oscuro")) {
-            return COLORES_CATEGORIA_TEXTO_OSCURO[cat] || COLORES_CATEGORIA[cat] || LINE_COLOR;
-        }
-        return COLORES_CATEGORIA_TEXTO[cat] || COLORES_CATEGORIA[cat] || LINE_COLOR;
+    /** Color de una categoría con contraste suficiente sobre el mapa actual. */
+    function colorSegunTema(categoria) {
+        const cat = (categoria || "").trim().toUpperCase();
+        const variante = document.body.classList.contains("tema-oscuro")
+            ? COLORES_CATEGORIA_TEXTO_OSCURO
+            : COLORES_CATEGORIA_TEXTO;
+        return variante[cat] || COLORES_CATEGORIA[cat] || LINE_COLOR;
     }
 
     // Tipos que se dibujan como línea (calles); el resto como marcador.
@@ -129,6 +138,7 @@
     let marcadorUsuario = null;    // marcador de la ubicación del usuario
     let mapa;                      // instancia Leaflet
     let capaActual = null;         // polyline o marker dibujado por la última búsqueda
+    let entradaActual = null;      // entrada a la que corresponde capaActual
     let popupActual = null;        // popup actual
     let indiceActivo = -1;         // sugerencia resaltada con teclado
     let redibujandoPorZoom = false; // true mientras dibujarConMenosZoomSiHaceFalta() está probando distintos alejamientos (ver más abajo): evita que el "popupclose" de los cierres intermedios despinte la calle antes de tiempo
@@ -406,6 +416,7 @@
             center: CABA_CENTER,
             zoom: 13,
             zoomControl: true,
+            attributionControl: false, // la atribución va en #credits; el de Leaflet la tapaba
             maxBounds: [
                 [-34.720, -58.545],   // SW (Riachuelo + Gral. Paz, con padding)
                 [-34.515, -58.320],   // NE (Núñez + Río de la Plata, con padding)
@@ -415,9 +426,9 @@
             maxZoom: 19,
         });
 
-        // Capa de tiles: Voyager (default), Positron (claro), Dark Matter (oscuro).
-        // El tema se guarda en localStorage para persistir entre visitas.
-        aplicarTema(localStorage.getItem("calleando_tema") || "voyager");
+        // Capa de tiles: Positron (claro, default), Voyager (estándar) o Dark
+        // Matter (oscuro). El tema se guarda en localStorage entre visitas.
+        aplicarTema(temaInicial());
 
         // Reposicionar el control de zoom para no chocar con la caja de búsqueda
         mapa.zoomControl.setPosition("bottomright");
@@ -438,43 +449,69 @@
         });
     }
 
-    // Capas de tiles disponibles (OpenStreetMap, sin API key requerida)
+    // Mapas base raster de CARTO. {r} es "@2x" en pantallas de alta densidad
+    // y vacío en el resto: lo completa Leaflet.
+    const urlCarto = (estilo) =>
+        `https://basemaps.cartocdn.com/${estilo}/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`;
     const TEMAS = {
-        voyager: {
-            url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-            subdomains: "abc",
-            label: "Estándar",
-        },
-        claro: {
-            url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-            subdomains: "abc",
-            label: "Claro",
-        },
-        oscuro: {
-            url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-            subdomains: "abc",
-            label: "Oscuro",
-        },
+        claro:   { url: urlCarto("light_all") },          // Positron
+        voyager: { url: urlCarto("rastertiles/voyager") }, // "Estándar" en el menú
+        oscuro:  { url: urlCarto("dark_all") },           // Dark Matter
     };
+    const TEMA_DEFAULT = "claro";
+    const TEMA_KEY = "calleando_tema";
+    const TEMA_MIGRADO_KEY = "calleando_tema_migrado_v1";
+
+    /**
+     * Tema con el que arranca la visita. "voyager" era el default viejo y se
+     * guardaba solo, sin que nadie lo eligiera: a quien lo tenga se lo pasa a
+     * Positron UNA vez. Si después elige Estándar a mano, se respeta.
+     */
+    function temaInicial() {
+        let guardado = leerStorage(TEMA_KEY);
+        if (!leerStorage(TEMA_MIGRADO_KEY)) {
+            if (guardado === "voyager") guardado = TEMA_DEFAULT;
+            escribirStorage(TEMA_MIGRADO_KEY, "1");
+        }
+        return guardado || TEMA_DEFAULT;
+    }
 
     let capaTiles = null;
-    let temaActual = "voyager";
+    let temaActual = TEMA_DEFAULT;
 
     function aplicarTema(nombre) {
-        if (!TEMAS[nombre]) nombre = "voyager";
+        if (!TEMAS[nombre]) nombre = TEMA_DEFAULT;
         if (capaTiles) {
             mapa.removeLayer(capaTiles);
         }
-        const tema = TEMAS[nombre];
-        capaTiles = L.tileLayer(tema.url, {
-            attribution: "",
-            subdomains: tema.subdomains,
+        capaTiles = L.tileLayer(TEMAS[nombre].url, {
+            attribution: "",   // va en el pie (#credits)
+            maxNativeZoom: 18, // CARTO no sirve raster más allá: el 19 se amplía
             maxZoom: 19,
         }).addTo(mapa);
         temaActual = nombre;
-        localStorage.setItem("calleando_tema", nombre);
+        escribirStorage(TEMA_KEY, nombre);
         document.body.classList.toggle("tema-oscuro", nombre === "oscuro");
         marcarTemaActivo();
+        repintarSegunTema();
+    }
+
+    /** Pasa lo que ya está dibujado a los colores del tema recién elegido. */
+    function repintarSegunTema() {
+        if (capaActual && capaActual.setStyle) { // un marker (pin) no tiene
+            const color = colorSegunTema(entradaActual && entradaActual.categoria);
+            capaActual.setStyle({ color, fillColor: color });
+        }
+        if (!categoriaActiva) return;
+        pintarControlesFiltro();
+        if (capaHeatmap) {
+            mapa.removeLayer(capaHeatmap);
+            dibujarHeatmapBarrios();
+        }
+        if (capaCategoria) {
+            mapa.removeLayer(capaCategoria);
+            dibujarOverlayCategoria(false);
+        }
     }
 
     function marcarTemaActivo() {
@@ -633,15 +670,7 @@
         actualizarChipFiltro();
         ajustarMinZoom();
 
-        // El círculo del filtro muestra el color de la categoría elegida
-        const colorCat = COLORES_CATEGORIA[categoriaActiva];
-        if (colorCat) {
-            if ($categoriaFilterWrap) $categoriaFilterWrap.style.backgroundColor = colorCat + "1a";
-            if ($categoriaFilterIcon) $categoriaFilterIcon.style.fill = colorCat;
-        } else {
-            if ($categoriaFilterWrap) $categoriaFilterWrap.style.backgroundColor = "";
-            if ($categoriaFilterIcon) $categoriaFilterIcon.style.fill = "";
-        }
+        pintarControlesFiltro();
 
         if (!categoriaActiva) {
             // Volver a vista general
@@ -660,6 +689,14 @@
         if ($input.value.length >= 2) {
             renderSugerencias(buscarSugerencias($input.value));
         }
+    }
+
+    /** Círculo del filtro y chip con el color de la categoría elegida. */
+    function pintarControlesFiltro() {
+        const color = categoriaActiva ? colorSegunTema(categoriaActiva) : "";
+        if ($categoriaFilterWrap) $categoriaFilterWrap.style.backgroundColor = color && color + "1a";
+        if ($categoriaFilterIcon) $categoriaFilterIcon.style.fill = color;
+        if ($filtroChip && color) $filtroChip.style.setProperty("--chip-color", color);
     }
 
     /**
@@ -682,7 +719,6 @@
         }
         const nombre = categoriaActiva.charAt(0) + categoriaActiva.slice(1).toLowerCase();
         $filtroChipTexto.textContent = `${nombre} · ${n}`;
-        $filtroChip.style.setProperty("--chip-color", COLORES_CATEGORIA[categoriaActiva] || LINE_COLOR);
         $filtroChipQuitar.setAttribute("aria-label", `Quitar el filtro "${nombre}"`);
         $filtroChip.hidden = false;
     }
@@ -720,10 +756,11 @@
     /**
      * Estilo de las líneas del overlay según cuántas haya: con Persona
      * (~2000) un trazo de 2-3 px tapa la ciudad entera. Con zoom >= 15
-     * recuperan el grosor normal (la opacidad se mantiene).
+     * recuperan el grosor normal (la opacidad se mantiene). Menos de 0.65
+     * de opacidad se lava sobre el fondo casi blanco de Positron.
      */
     function estiloLineasCategoria(total, zoom) {
-        const est = total > 1000 ? { weight: 1.5, opacity: 0.5 }
+        const est = total > 1000 ? { weight: 1.5, opacity: 0.65 }
             : total > 300 ? { weight: 2, opacity: 0.7 }
             : { weight: total > 120 ? 2.5 : 3, opacity: 0.8 };
         if (zoom >= ZOOM_GROSOR_NORMAL) est.weight = 3;
@@ -737,7 +774,7 @@
      */
     function estiloPuntosCategoria(total, zoom) {
         if (total > 300 && zoom < ZOOM_GROSOR_NORMAL) {
-            return { radius: 3, opacity: 0.7, fillOpacity: 0.7 };
+            return { radius: 3, opacity: 0.85, fillOpacity: 0.85 };
         }
         return { radius: 4.5, opacity: 0.9, fillOpacity: 0.85 };
     }
@@ -773,7 +810,7 @@
 
         if (conteo.size === 0) return;
         const max = Math.max(...conteo.values());
-        const color = COLORES_CATEGORIA[categoriaActiva] || LINE_COLOR;
+        const color = colorSegunTema(categoriaActiva);
 
         const renderer = obtenerRendererCategoria();
         capaHeatmap = L.geoJSON(barriosGeo, {
@@ -895,8 +932,9 @@
      * Persona tiene ~1500 entradas: el estilo se aligera según cuántas haya
      * para que las líneas no formen una mancha. Al pasar el mouse por una se
      * resalta y muestra el nombre; el click abre la ficha de siempre.
+     * Con encuadrar = false no mueve el mapa (al repintar por cambio de tema).
      */
-    function dibujarOverlayCategoria() {
+    function dibujarOverlayCategoria(encuadrar = true) {
         const renderer = obtenerRendererCategoria();
         const items = [];
         for (const c of calles) {
@@ -920,8 +958,11 @@
             className: "barrio-tooltip",
         });
 
+        // Borde que separa cada punto de lo que tiene abajo: del tono del mapa.
+        const bordePunto = temaActual === "oscuro" ? "#090909" : "#ffffff";
+
         for (const [c, geo] of items) {
-            const color = colorParaEntrada(c);
+            const color = colorSegunTema(c.categoria);
 
             if (geo.tipo === "line" && geo.geometry) {
                 const capa = L.geoJSON(geo.geometry, {
@@ -973,7 +1014,7 @@
                 const marker = L.circleMarker(latlng, {
                     renderer,
                     pane: "categoria",
-                    color: "#ffffff",
+                    color: bordePunto,
                     weight: 1,
                     fillColor: color,
                     ...estiloPuntosCategoria(total, mapa.getZoom()),
@@ -999,6 +1040,7 @@
         }
 
         capaCategoria = L.featureGroup(elementos).addTo(mapa);
+        if (!encuadrar) return;
 
         // Ajustar la vista para que se vean todos los elementos, sin que
         // queden debajo del buscador, del chip del filtro o del botón de
@@ -2263,7 +2305,8 @@
     function dibujarResultado(entrada, resultado) {
         const mediaId = "popup-media-" + (++mediaSeq);
         const popupHtml = construirPopup(entrada, mediaId);
-        const color = colorParaEntrada(entrada);
+        const color = colorSegunTema(entrada.categoria);
+        entradaActual = entrada;
 
         if (resultado.tipo === "area") {
             // Polígono (barrio entero, plaza grande)
@@ -2390,18 +2433,16 @@
     function construirPopup(entrada, mediaId) {
         const subtitulo = (entrada.tipo || "").trim();
         const color = colorParaEntrada(entrada);
-        const colorTexto = colorTextoParaEntrada(entrada);
         const cat = (entrada.categoria || "").trim();
-        const enOscuro = document.body.classList.contains("tema-oscuro");
         // En la ficha de un barrio la línea de barrios repetiría el propio nombre.
         const esBarrio = subtitulo.toLowerCase() === "barrio";
 
-        // Chip de categoría con su color. El fondo en tema Oscuro se fija a
-        // un gris sólido (en vez de una mezcla alfa sobre el color "de mapa",
-        // cuyo contraste real es impredecible); el texto usa la variante
-        // aclarada/oscurecida con contraste AA calculada arriba.
+        // Chip de categoría con su color. Van las dos variantes de texto y
+        // styles.css elige según el tema, así una ficha abierta sigue
+        // legible si se cambia de tema.
+        const catClave = cat.toUpperCase();
         const chip = cat
-            ? `<span class="popup-cat" style="background-color: ${enOscuro ? "#3c4043" : color + "1a"}; color: ${colorTexto};">${escapeHtml(cat.toLowerCase())}</span>`
+            ? `<span class="popup-cat" style="--cat-fondo: ${color}1a; --cat-texto: ${COLORES_CATEGORIA_TEXTO[catClave] || color}; --cat-texto-oscuro: ${COLORES_CATEGORIA_TEXTO_OSCURO[catClave] || color};">${escapeHtml(cat.toLowerCase())}</span>`
             : "";
 
         // Contenedor de imagen. Todo lo que ya se sabe al armar el popup va en
