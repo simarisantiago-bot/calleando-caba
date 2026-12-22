@@ -1557,6 +1557,10 @@ body.tema-oscuro .curiosidad-card-texto {
     cursor: pointer;
 }
 
+body.tema-oscuro #credits a {
+    color: #8ab4f8;
+}
+
 body.tema-oscuro .about-parrafo,
 body.tema-oscuro .about-lista {
     color: #e8eaed;
@@ -1913,6 +1917,11 @@ body.tema-oscuro .dia-card-cat {
     text-decoration: underline;
 }
 
+/* Que el pie no tape el botón "-" del zoom */
+.leaflet-bottom.leaflet-right {
+    margin-bottom: 18px;
+}
+
 /* -------- Quitar el rectángulo de foco del navegador sobre los SVG -------- */
 /* Al hacer click en un barrio/comuna (un <path> SVG de Leaflet), el navegador
    dibuja un outline rectangular alrededor del bounding box del elemento. Eso
@@ -1984,6 +1993,14 @@ path.leaflet-interactive:focus {
     padding: 2px 8px;
     border-radius: 10px;
     margin-bottom: 8px;
+    /* script.js pone las variables con el color de la categoría */
+    background: var(--cat-fondo, #1a73e81a);
+    color: var(--cat-texto, #1a73e8);
+}
+
+body.tema-oscuro .popup-cat {
+    background: #3c4043;
+    color: var(--cat-texto-oscuro, #7baef2);
 }
 
 .popup-desc {

@@ -6,7 +6,8 @@ de la Ciudad de Buenos Aires con su historia y descripción.
 ## Arquitectura
 
 - **Frontend estático**: `index.html` + `styles.css` + `script.js`. Sin build step.
-- **Mapa**: Leaflet 1.9.4 vía CDN, tiles de CartoDB Positron (estilo claro).
+- **Mapa**: Leaflet 1.9.4 vía CDN, mapas base raster de CARTO (Positron por
+  defecto; ver "Mapa base y temas").
 - **Datos**: `data/calles.json` (generado desde `calleando.xlsx` con `build_data.py`).
 - **Datos para producción**: el sitio carga `data/min/`, versiones livianas de los
   fuentes de `data/` que arma `generar_min.py`. Los fuentes no se tocan.
@@ -216,6 +217,36 @@ tocar `geo_cache.json`:
 python asignar_barrios.py
 python asignar_barrios.py --mostrar "rivadavia|avenida"   # detalle en metros
 ```
+
+### Mapa base y temas
+Los tres temas de `TEMAS` en `script.js` son mapas base raster de CARTO, con
+`CARTO_API_KEY` (al principio del archivo) como `?key=`: "Claro" → Positron
+(`light_all`), "Estándar" → Voyager (`rastertiles/voyager`, clave interna
+`voyager`), "Oscuro" → Dark Matter (`dark_all`). `{r}` pide los `@2x` en pantallas
+retina. CARTO sirve raster hasta zoom 18; el 19 se amplía (`maxNativeZoom`).
+
+- **Hay dos claves**, porque CARTO no permite que una misma liste localhost y
+  sitios públicos: `CARTO_API_KEY_PRODUCCION` (solo `calleando-caba.vercel.app`)
+  y `CARTO_API_KEY_DESARROLLO` (solo `localhost` y `127.0.0.1`). `CARTO_API_KEY`
+  elige según `location.hostname`. Son públicas (viajan en cada URL): las protege
+  la lista de sitios autorizados en CARTO. Desde otro dominio o sin Referer
+  responde 403 y el mapa queda sin fondo.
+- **Los deploys de preview de Vercel muestran los tiles en blanco, y es
+  esperado**: usan la clave de producción, pero su dominio
+  (`calleando-caba-git-….vercel.app`) no está en la lista. El resto de la app
+  funciona igual; el mapa base se revisa en local o en producción. Si algún día
+  cambia el dominio del sitio, hay que sumarlo en CARTO antes de publicar.
+- **La atribución del pie es obligatoria**: "© OpenStreetMap contributors
+  © CARTO", con links. No sacarla ni taparla.
+- **Migración de `voyager` a `claro`**: hasta diciembre de 2026 el default era
+  `voyager` y `aplicarTema()` lo guardaba en `localStorage` en la primera visita,
+  sin que nadie lo eligiera; no hay forma de distinguirlo de una elección. Por
+  eso `temaInicial()` lo pasa a Positron una sola vez y deja la marca
+  `calleando_tema_migrado_v1`: si después alguien elige Estándar, se respeta.
+- **Colores sobre el mapa**: usar `colorSegunTema(categoria)`, no
+  `COLORES_CATEGORIA` directo. Los originales no se leen sobre Dark Matter
+  (BARCO da 1,9:1) ni todos sobre Positron (FECHA, 2,8:1). `repintarSegunTema()`
+  actualiza lo ya dibujado al cambiar de tema.
 
 ## Limitaciones conocidas
 
