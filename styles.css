@@ -2011,6 +2011,46 @@ body.tema-oscuro .popup-cat {
     padding-right: 4px;
 }
 
+/* -------- Ficha compacta (celulares) --------
+   script.js pone .popup-compacto cuando la ficha completa taparía la calle, y
+   .popup-expandido al tocar "Ver más". En escritorio no aparece ninguna. */
+.popup-vermas-btn {
+    display: none;
+    margin-top: 2px;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: #1a73e8;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.popup-compacto .popup-vermas-btn,
+.popup-expandido .popup-vermas-btn {
+    display: block;
+}
+.popup-compacto .popup-media,
+.popup-compacto .popup-actions {
+    display: none;
+}
+.popup-compacto .popup-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    padding-right: 22px; /* no quedar debajo de los botones +/- del mapa */
+}
+.popup-compacto .popup-barrios {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+body.tema-oscuro .popup-vermas-btn {
+    color: #8ab4f8;
+}
+
 /* -------- Acciones del popup: compartir / reportar error -------- */
 .popup-actions {
     display: flex;

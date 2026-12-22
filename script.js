@@ -1990,6 +1990,17 @@
         return Math.min(520, window.innerWidth - 20 - 36);
     }
 
+    // Mismo corte que el @media de celulares de styles.css.
+    function esPantallaAngosta() {
+        return window.matchMedia("(max-width: 480px)").matches;
+    }
+
+    // "popup-compacto" (solo pantallas angostas): sin foto ni acciones y con la
+    // descripción recortada, para que se vea la calle. "Ver más" la expande.
+    function clasePopup(compacto) {
+        return "calleando-popup popup-sin-flecha" + (compacto ? " popup-compacto" : "");
+    }
+
     // Tamaño del ícono default de Leaflet (25x41, anclado en la punta
     // inferior): el cuerpo del pin sobresale esto por ENCIMA del punto
     // geográfico, aunque el bbox del lugar sea chico o no haya bbox. Si el
@@ -2057,11 +2068,51 @@
             case "izquierda":
                 return L.point(-(ext + g + ancho / 2), alto / 2);
             case "abajo":
-                return L.point(0, ext + g + alto);
+                // Leaflet deja 20 px bajo la caja para la flechita, aunque esté
+                // oculta: "abajo" el hueco real es de 2 px y el popup pisaba la
+                // punta de las calles norte-sur, que en el celular van así.
+                return L.point(0, ext + g + alto + (esPantallaAngosta() ? 12 : 0));
             case "arriba":
             default:
                 return L.point(0, -(ext + g));
         }
+    }
+
+    // El límite superior solo hace falta respetarlo si el popup cae
+    // horizontalmente sobre la caja de búsqueda; si termina más a la
+    // derecha, no hay conflicto y puede usar hasta el borde real de la
+    // pantalla (más alto disponible = menos casos de tener que achicar).
+    function limitesPopup(rect) {
+        const cajaBusqueda = document.querySelector(".search-box");
+        let arriba = 10;
+        if (cajaBusqueda) {
+            const cb = cajaBusqueda.getBoundingClientRect();
+            const solapa = !rect || (rect.left < cb.right && rect.right > cb.left);
+            if (solapa) arriba = cb.bottom + 10;
+        }
+        // En el celular el popup llega hasta el borde derecho y el botón de
+        // herramientas le tapaba la X. Al trazado (rect null) no le molesta.
+        if (rect && $btnTools && esPantallaAngosta()) {
+            const bt = $btnTools.getBoundingClientRect();
+            if (rect.right > bt.left) arriba = Math.max(arriba, bt.bottom + 10);
+        }
+        return { arriba, abajo: window.innerHeight - 10, izq: 10, der: window.innerWidth - 10 };
+    }
+
+    // Cuánto de un panBy([0, y]) respeta maxBounds. Lo que se pase, Leaflet lo
+    // deshace enseguida con una animación, y en calles muy largas (poco zoom,
+    // CABA apenas más alta que la pantalla) la ficha terminaba fuera de cuadro.
+    function limitarPanVertical(y) {
+        const borde = mapa.options.maxBounds;
+        if (!borde) return y;
+        const max = L.latLngBounds(borde);
+        const vista = mapa.getPixelBounds();
+        const haciaArriba = Math.min(0, mapa.project(max.getNorthWest()).y - vista.min.y);
+        const haciaAbajo = Math.max(0, mapa.project(max.getSouthEast()).y - vista.max.y);
+        // panBy() redondea: el pedido va al entero de afuera (si no, faltaría una
+        // fracción de píxel y contaría como que no entra) y el tope, al de adentro.
+        const pedido = y < 0 ? Math.floor(y) : Math.ceil(y);
+        return Math.max(Math.ceil(haciaArriba), Math.min(Math.floor(haciaAbajo), pedido));
     }
 
     /**
@@ -2090,26 +2141,15 @@
             contenido.style.maxHeight = "";
             contenido.style.overflowY = "";
         }
+        // En un celular el popup ocupa casi todo el ancho: al costado de una
+        // calle no entra nunca y, corrido hacia adentro, la tapaba. Va siempre
+        // arriba o abajo, también en las calles norte-sur.
+        if (esPantallaAngosta()) orientacion = "horizontal";
 
         function extensionPara(dir) {
             let ext = extensionFormaPx(bounds, dir);
             if (dir === "arriba" && extensionMinArriba) ext = Math.max(ext, extensionMinArriba);
             return ext;
-        }
-
-        // El límite superior solo hace falta respetarlo si el popup cae
-        // horizontalmente sobre la caja de búsqueda; si termina más a la
-        // derecha, no hay conflicto y puede usar hasta el borde real de la
-        // pantalla (más alto disponible = menos casos de tener que achicar).
-        function limites(rect) {
-            const cajaBusqueda = document.querySelector(".search-box");
-            let arriba = 10;
-            if (cajaBusqueda) {
-                const cb = cajaBusqueda.getBoundingClientRect();
-                const solapa = !rect || (rect.left < cb.right && rect.right > cb.left);
-                if (solapa) arriba = cb.bottom + 10;
-            }
-            return { arriba, abajo: window.innerHeight - 10, izq: 10, der: window.innerWidth - 10 };
         }
 
         function correccionPara(dir) {
@@ -2119,7 +2159,7 @@
             popup.options.offset = offsetParaDireccion(dir, rect0.width, rect0.height, ext);
             popup.update();
             const rect = wrapper.getBoundingClientRect();
-            const lim = limites(rect);
+            const lim = limitesPopup(rect);
             let dx = 0;
             let dy = 0;
             if (rect.left < lim.izq) dx = lim.izq - rect.left;
@@ -2181,11 +2221,12 @@
         // el centro de la pantalla y abajo solo queda la mitad del alto, que
         // no alcanza para la ficha; subiéndolo hasta el buscador, sí.
         if (dy !== 0) {
-            const lim = limites(null);
+            const lim = limitesPopup(null);
             const caja = cajaFormaPx(popup, bounds, extensionMinArriba);
-            const mover = dy < 0
+            let mover = dy < 0
                 ? -Math.min(-dy, Math.max(0, caja.arriba - lim.arriba))
                 : Math.min(dy, Math.max(0, lim.abajo - caja.abajo));
+            if (esPantallaAngosta()) mover = -limitarPanVertical(-mover);
             if (mover !== 0) {
                 mapa.panBy([0, -mover], { animate: false });
                 ({ dx, dy } = correccionPara(final));
@@ -2237,15 +2278,65 @@
     // Abre el popup en una posición inicial cualquiera (se recalcula del
     // todo en posicionarPopup, una vez que hay tamaño real para medir).
     // Común a los tres casos (área, línea, marker).
-    function abrirPopupPosicionado(latlng, popupHtml, direccionInicial) {
+    function abrirPopupPosicionado(latlng, popupHtml, direccionInicial, compacto) {
         return L.popup({
             offset: offsetParaDireccion(direccionInicial, POPUP_ANCHO_ESTIMADO, POPUP_ALTO_ESTIMADO, 0),
             autoPan: false, // la posición final la calcula posicionarPopup()
-            className: "calleando-popup popup-sin-flecha",
+            className: clasePopup(compacto),
         })
             .setLatLng(latlng)
             .setContent(popupHtml)
             .openOn(mapa);
+    }
+
+    /**
+     * "Ver más" / "Ver menos" de la ficha compacta. Expandida puede tapar la
+     * calle (lo eligió el usuario), pero no salirse de la pantalla: se corre lo
+     * justo y, si ni así entra, scrollea por dentro. No mueve el mapa.
+     */
+    function alternarFichaExpandida(btn) {
+        const popup = popupActual;
+        const el = popup && popup.getElement();
+        if (!el || !el.contains(btn)) return;
+        const wrapper = el.querySelector(".leaflet-popup-content-wrapper");
+        const contenido = el.querySelector(".leaflet-popup-content");
+
+        // popup.update() vuelve a escribir el contenido cuando es un string, y
+        // borraría la foto buscada en vivo y el estado de "Favorita". Con un
+        // nodo, en cambio, reinserta el mismo.
+        if (typeof popup.getContent() === "string") {
+            const nodo = document.createElement("div");
+            nodo.append(...contenido.childNodes);
+            popup.setContent(nodo);
+        }
+
+        const expandir = el.classList.contains("popup-compacto");
+        el.classList.toggle("popup-compacto", !expandir);
+        el.classList.toggle("popup-expandido", expandir);
+        btn.textContent = expandir ? "Ver menos" : "Ver más";
+        btn.setAttribute("aria-expanded", String(expandir));
+        contenido.style.maxHeight = "";
+        contenido.style.overflowY = "";
+        contenido.scrollTop = 0;
+
+        if (expandir) {
+            popup.offsetCompacto = popup.options.offset;
+            popup.update();
+            const lim = limitesPopup(wrapper.getBoundingClientRect());
+            const sobra = wrapper.getBoundingClientRect().height - (lim.abajo - lim.arriba);
+            if (sobra > 0) {
+                contenido.style.maxHeight = (contenido.getBoundingClientRect().height - sobra) + "px";
+                contenido.style.overflowY = "auto";
+            }
+            const rect = wrapper.getBoundingClientRect();
+            const dy = rect.top < lim.arriba ? lim.arriba - rect.top
+                : Math.min(0, lim.abajo - rect.bottom);
+            popup.options.offset = L.point(popup.options.offset).add([0, dy]);
+        } else {
+            popup.options.offset = popup.offsetCompacto;
+        }
+        popup.update();
+        btn.focus({ preventScroll: true });
     }
 
     const MAX_INTENTOS_ZOOM = 5;
@@ -2270,7 +2361,7 @@
     }
 
     /**
-     * Repite `intento(alejamiento)` alejando el mapa un nivel de zoom por
+     * Repite `intento(alejamiento, compacto)` alejando el mapa un nivel de zoom por
      * vuelta mientras posicionarPopup() siga necesitando achicar el contenido
      * para entrar en pantalla. Así, en vez de resignarse al scroll interno
      * apenas no entra, primero se prueba dejar más lugar en pantalla alejando
@@ -2288,16 +2379,22 @@
      * mapa, lo que pase primero; ahí sí queda el achique con scroll interno
      * del último intento como último recurso.
      *
+     * En pantallas angostas la prioridad es que se vea la calle de cerca: si la
+     * ficha completa no entra al zoom ideal, antes de alejar se pasa a la
+     * compacta, y recién si esa tampoco entra se baja el zoom.
+     *
      * Reabrir el popup en cada vuelta cierra el anterior (dispara
      * "popupclose"); redibujandoPorZoom evita que ese cierre intermedio
      * despinte la capa antes de que termine el bucle.
      */
     function dibujarConMenosZoomSiHaceFalta(intento) {
         redibujandoPorZoom = true;
-        for (let alejamiento = 0; alejamiento < MAX_INTENTOS_ZOOM; alejamiento++) {
-            const huboAchique = intento(alejamiento);
+        const angosta = esPantallaAngosta();
+        let entro = angosta && !intento(0, false);
+        for (let alejamiento = 0; !entro && alejamiento < MAX_INTENTOS_ZOOM; alejamiento++) {
+            entro = !intento(alejamiento, angosta);
             const enElPiso = mapa.getZoom() <= mapa.getMinZoom();
-            if (!huboAchique || enElPiso) break;
+            if (enElPiso) break;
         }
         redibujandoPorZoom = false;
     }
@@ -2323,9 +2420,9 @@
             const bounds = capaActual.getBounds();
             const centro = bounds.getCenter();
             const orientacion = orientacionForma(bounds);
-            dibujarConMenosZoomSiHaceFalta((alejamiento) => {
+            dibujarConMenosZoomSiHaceFalta((alejamiento, compacto) => {
                 encuadrarForma(bounds, 40, 15, alejamiento);
-                popupActual = abrirPopupPosicionado(centro, popupHtml, orientacion === "vertical" ? "derecha" : "abajo");
+                popupActual = abrirPopupPosicionado(centro, popupHtml, orientacion === "vertical" ? "derecha" : "abajo", compacto);
                 return posicionarPopup(popupActual, bounds, orientacion);
             });
         } else if (resultado.tipo === "line") {
@@ -2345,9 +2442,9 @@
             const bounds = capaActual.getBounds();
             const centro = bounds.getCenter();
             const orientacion = orientacionForma(bounds);
-            dibujarConMenosZoomSiHaceFalta((alejamiento) => {
+            dibujarConMenosZoomSiHaceFalta((alejamiento, compacto) => {
                 encuadrarForma(bounds, 80, 17, alejamiento);
-                popupActual = abrirPopupPosicionado(centro, popupHtml, orientacion === "vertical" ? "derecha" : "abajo");
+                popupActual = abrirPopupPosicionado(centro, popupHtml, orientacion === "vertical" ? "derecha" : "abajo", compacto);
                 return posicionarPopup(popupActual, bounds, orientacion);
             });
         } else {
@@ -2373,12 +2470,12 @@
             if (resultado.bbox) {
                 const [latMin, latMax, lonMin, lonMax] = resultado.bbox.map(parseFloat);
                 boundsMarker = L.latLngBounds([[latMin, lonMin], [latMax, lonMax]]);
-                dibujarConMenosZoomSiHaceFalta((alejamiento) => {
+                dibujarConMenosZoomSiHaceFalta((alejamiento, compacto) => {
                     encuadrarForma(boundsMarker, 80, 17, alejamiento);
                     capaActual.bindPopup(popupHtml, {
                         offset: offsetParaDireccion("abajo", POPUP_ANCHO_ESTIMADO, POPUP_ALTO_ESTIMADO, 0),
                         autoPan: false,
-                        className: "calleando-popup popup-sin-flecha",
+                        className: clasePopup(compacto),
                     }).openPopup();
                     // bindPopup()/openPopup() devuelven el marker (para
                     // encadenar), no el popup: hay que pedirlo aparte para
@@ -2390,15 +2487,21 @@
                 // Sin bbox no hay ninguna extensión geográfica que "encoger"
                 // al alejar el zoom: el pin ocupa el mismo tamaño en
                 // píxeles a cualquier zoom, así que reintentar con más zoom
-                // out no cambiaría nada — se resuelve en un solo intento.
+                // out no cambiaría nada. Solo se prueba, en pantallas
+                // angostas, con la ficha compacta.
                 mapa.setView(resultado.center, 17, { animate: false });
-                capaActual.bindPopup(popupHtml, {
-                    offset: offsetParaDireccion("abajo", POPUP_ANCHO_ESTIMADO, POPUP_ALTO_ESTIMADO, 0),
-                    autoPan: false,
-                    className: "calleando-popup popup-sin-flecha",
-                }).openPopup();
-                popupActual = capaActual.getPopup();
-                posicionarPopup(popupActual, boundsMarker, "horizontal", MARKER_ICON_ALTO);
+                const abrir = (compacto) => {
+                    capaActual.bindPopup(popupHtml, {
+                        offset: offsetParaDireccion("abajo", POPUP_ANCHO_ESTIMADO, POPUP_ALTO_ESTIMADO, 0),
+                        autoPan: false,
+                        className: clasePopup(compacto),
+                    }).openPopup();
+                    popupActual = capaActual.getPopup();
+                    return posicionarPopup(popupActual, boundsMarker, "horizontal", MARKER_ICON_ALTO);
+                };
+                redibujandoPorZoom = true;
+                if (abrir(false) && esPantallaAngosta()) abrir(true);
+                redibujandoPorZoom = false;
             }
         }
 
@@ -2478,6 +2581,7 @@
             ${entrada.barrios && entrada.barrios.length && !esBarrio ? `<div class="popup-barrios" title="${escapeHtml(entrada.barrios.join(", "))}">${escapeHtml(textoBarrios(entrada.barrios))}</div>` : ""}
             ${chip}
             ${entrada.descripcion ? `<div class="popup-desc">${escapeHtml(entrada.descripcion)}</div>` : ""}
+            <button class="popup-vermas-btn" type="button" aria-expanded="false">Ver más</button>
             <div class="popup-actions">
                 <button class="popup-fav-btn${esFavorito(entrada.id) ? " es-favorito" : ""}" type="button" data-id="${escapeHtml(entrada.id)}" aria-pressed="${esFavorito(entrada.id)}">
                     <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
@@ -3219,6 +3323,12 @@
             } else {
                 mostrarToast("Copiá el link: " + url, 6000);
             }
+        });
+
+        // Botón "Ver más" / "Ver menos" de la ficha compacta (celulares).
+        document.addEventListener("click", (e) => {
+            const btn = e.target.closest(".popup-vermas-btn");
+            if (btn) alternarFichaExpandida(btn);
         });
 
         // Botón "★ favorita" del popup: marca/desmarca en localStorage.
