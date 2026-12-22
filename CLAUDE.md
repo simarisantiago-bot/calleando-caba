@@ -30,7 +30,7 @@ calleando.xlsx  ──build_data.py──>  data/calles.json
 # Editar calleando.xlsx
 python build_data.py
 python generar_min.py
-git add data/calles.json data/min script.js calleando.xlsx
+git add data/calles.json data/min script.js index.html calleando.xlsx
 git commit -m "actualizar datos"
 git push
 ```
@@ -41,7 +41,8 @@ decimales, líneas y polígonos simplificados con Douglas-Peucker (0,00002°, ~2
 sin que ninguna parte quede en un punto), sin campos que el frontend no usa
 (`source`, `ways`, `letra`…) y JSON compacto. **Correrlo cada vez que cambie
 `calles.json`, `geo_cache.json`, `barrios.geojson`, `calle_barrios.json`,
-`curiosidades.json` o `fotos.json`**, y commitear `data/min/` junto con `script.js`:
+`curiosidades.json` o `fotos.json`**, y commitear `data/min/` junto con `script.js`
+e `index.html`:
 ```powershell
 python generar_min.py
 ```
@@ -51,6 +52,22 @@ de cada archivo, que va como `?v=` en las URLs: así la caché larga de
 `verificar_integridad.py` falla si `data/min/` o `DATA_VERSION` quedaron atrás de
 los fuentes. Si se agrega un campo nuevo que el frontend tiene que leer, sumarlo a
 `CAMPOS_CALLE` / `CAMPOS_GEO` / `PROPS_BARRIO` en `generar_min.py`.
+
+### Versionado de `script.js` y `styles.css` (`?v=` en `index.html`)
+`index.html` carga `styles.css?v=<hash>` y `script.js?v=<hash>`, con un hash
+corto del contenido de cada archivo. Los pone `generar_min.py` al final, después
+de escribir `DATA_VERSION` (el hash de `script.js` la incluye: si cambian los
+datos, cambia también el `?v=` del script). **Correrlo también después de
+editar `script.js` o `styles.css`**, aunque no se hayan tocado datos, y commitear
+`index.html` junto con ellos; si `data/` no cambió, `data/min/` queda igual.
+El hash se calcula con finales de línea LF (como están en el repo y como los
+sirve Vercel), así da lo mismo en cualquier checkout aunque en disco sean CRLF.
+`verificar_integridad.py` falla si algún `?v=` no corresponde al contenido actual.
+
+En `vercel.json`, `/` e `/index.html` van con `Cache-Control: no-cache`: el
+navegador revalida el HTML en cada visita (un 304 si no cambió) y así siempre
+ve los `?v=` nuevos después de un deploy. Si se agrega otro estático cargado
+desde `index.html` que convenga versionar, sumarlo a `ASSETS` en `generar_min.py`.
 
 ### Desarrollo local
 ```powershell

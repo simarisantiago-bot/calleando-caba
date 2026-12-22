@@ -11,11 +11,15 @@ tiene arreglos manuales. Este script los lee y escribe copias para producción:
   - JSON compacto, sin espacios ni saltos de línea.
 
 Además escribe en script.js la constante DATA_VERSION con un hash corto de
-cada archivo, que va como ?v= en las URLs para invalidar la caché.
+cada archivo, que va como ?v= en las URLs para invalidar la caché, y después
+pone en index.html el ?v=<hash> de script.js y styles.css (en ese orden: el
+hash de script.js incluye la línea DATA_VERSION recién escrita).
 
 Correrlo después de cualquier cambio en data/:
     python generar_min.py
-verificar_integridad.py avisa si data/min/ quedó desactualizado.
+verificar_integridad.py avisa si data/min/ o los ?v= de index.html quedaron
+desactualizados. Para refrescar solo los ?v= después de editar script.js o
+styles.css sin tocar datos, alcanza con correrlo igual (data/min/ no cambia).
 """
 
 import hashlib
@@ -29,6 +33,10 @@ RAIZ = Path(__file__).resolve().parent
 DATA = RAIZ / "data"
 MIN = DATA / "min"
 SCRIPT_JS = RAIZ / "script.js"
+INDEX_HTML = RAIZ / "index.html"
+
+# Archivos estáticos que index.html carga con ?v=<hash del contenido>.
+ASSETS = ("styles.css", "script.js")
 
 DECIMALES = 5
 TOLERANCIA = 0.00002  # grados (~2 m en CABA)
@@ -52,6 +60,11 @@ ARCHIVOS = {
 }
 
 RE_VERSION = re.compile(r"const DATA_VERSION = \{[^\n]*?\};")
+
+
+def _re_asset(nombre):
+    """El atributo href/src que carga `nombre` en index.html, con o sin ?v=."""
+    return re.compile(r'((?:href|src)=")' + re.escape(nombre) + r'(?:\?v=[0-9a-f]*)?(")')
 
 
 # ---------------------------------------------------------------------------
@@ -244,6 +257,36 @@ def version_en_script():
     return m.group(0) if m else None
 
 
+def hash_asset(nombre):
+    """Hash del contenido de un estático, con finales de línea LF.
+
+    En el repo se guardan con LF y en disco con CRLF (.gitattributes); Vercel
+    sirve lo del repo. Normalizar da el mismo hash en cualquier checkout."""
+    return hash_corto((RAIZ / nombre).read_bytes().replace(b"\r\n", b"\n"))
+
+
+def index_con_versiones(texto):
+    """index.html con el ?v= de cada estático al día con su contenido actual."""
+    for nombre in ASSETS:
+        patron = _re_asset(nombre)
+        n = len(patron.findall(texto))
+        if n != 1:
+            sys.exit(f"ERROR: esperaba una referencia a {nombre} en index.html y hay {n}")
+        v = hash_asset(nombre)
+        texto = patron.sub(lambda m: f"{m.group(1)}{nombre}?v={v}{m.group(2)}", texto)
+    return texto
+
+
+def actualizar_index():
+    texto = INDEX_HTML.read_bytes().decode("utf-8")
+    nuevo = index_con_versiones(texto)
+    if nuevo != texto:
+        INDEX_HTML.write_bytes(nuevo.encode("utf-8"))
+        print("  index.html: ?v= de " + " y ".join(ASSETS) + " actualizado")
+    else:
+        print("  index.html: ?v= ya estaba al día")
+
+
 def main():
     salidas = construir()
     MIN.mkdir(exist_ok=True)
@@ -267,6 +310,9 @@ def main():
         print("  script.js: DATA_VERSION actualizado")
     else:
         print("  script.js: DATA_VERSION ya estaba al día")
+
+    # Después de DATA_VERSION: el hash de script.js tiene que incluirla.
+    actualizar_index()
 
 
 if __name__ == "__main__":
