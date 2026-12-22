@@ -1805,6 +1805,20 @@
         return 0;
     }
 
+    // Borde de arriba y de abajo EN PÍXELES de lo que el popup no tiene que
+    // tapar: la forma (si hay bounds) y el ancla, más lo que sobresale el
+    // ícono del marker por encima del ancla.
+    function cajaFormaPx(popup, bounds, extensionMinArriba) {
+        const ancla = mapa.latLngToContainerPoint(popup.getLatLng());
+        let arriba = ancla.y - (extensionMinArriba || 0);
+        let abajo = ancla.y;
+        if (bounds) {
+            arriba = Math.min(arriba, mapa.latLngToContainerPoint(bounds.getNorthWest()).y);
+            abajo = Math.max(abajo, mapa.latLngToContainerPoint(bounds.getSouthEast()).y);
+        }
+        return { arriba, abajo };
+    }
+
     // Leaflet siempre centra la caja horizontalmente en (ancla.x + offset.x)
     // y la hace crecer HACIA ARRIBA desde (ancla.y + offset.y) — esa es la
     // convención interna de L.Popup. A partir de eso, estas son las cuentas
@@ -1937,6 +1951,24 @@
         // Reaplicar: el último intento del bucle puede haber dejado el
         // offset puesto en otro lado distinto al elegido.
         let { dx, dy } = correccionPara(final);
+
+        // Si se sale verticalmente, antes de correr el popup (que lo haría
+        // tapar el trazado) o achicarlo, se corre el MAPA: popup y trazado
+        // se mueven juntos, hasta donde el trazado siga sin meterse bajo el
+        // buscador ni salirse por abajo. En el celular el trazado arranca en
+        // el centro de la pantalla y abajo solo queda la mitad del alto, que
+        // no alcanza para la ficha; subiéndolo hasta el buscador, sí.
+        if (dy !== 0) {
+            const lim = limites(null);
+            const caja = cajaFormaPx(popup, bounds, extensionMinArriba);
+            const mover = dy < 0
+                ? -Math.min(-dy, Math.max(0, caja.arriba - lim.arriba))
+                : Math.min(dy, Math.max(0, lim.abajo - caja.abajo));
+            if (mover !== 0) {
+                mapa.panBy([0, -mover], { animate: false });
+                ({ dx, dy } = correccionPara(final));
+            }
+        }
         // Si hace falta achicar es porque, al zoom actual, el trazado/punto
         // + el popup no entran los dos completos en la pantalla. El llamador
         // (dibujarResultado) usa este dato para, en vez de resignarse acá,
@@ -1995,15 +2027,37 @@
     }
 
     const MAX_INTENTOS_ZOOM = 5;
-    const INCREMENTO_PADDING_ZOOM = 55;
+    // Lo mínimo que tiene que quedar libre entre los dos paddings de un eje
+    // para que el trazado tenga dónde dibujarse.
+    const ESPACIO_MIN_FORMA_PX = 60;
 
     /**
-     * Repite `intento(padding)` con un padding cada vez mayor —lo que fuerza
-     * un zoom más alejado en el fitBounds interno— mientras posicionarPopup()
-     * siga necesitando achicar el contenido para entrar en pantalla. Así, en
-     * vez de resignarse al scroll interno apenas no entra, primero se prueba
-     * dejar más lugar en pantalla alejando el mapa (el trazado/punto ocupa
-     * menos píxeles, y con maxWidth el popup no cambia de tamaño real).
+     * Equivalente a fitBounds(bounds, {padding, maxZoom}) pero alejado
+     * `alejamiento` niveles de zoom más. El padding se recorta a lo que el
+     * mapa puede ceder: si los dos paddings de un eje suman más que el ancho
+     * (pasaba en celulares, 375 px), getBoundsZoom() no encuentra zoom que
+     * entre y devuelve el máximo, y la calle quedaba cortada a zoom 17.
+     */
+    function encuadrarForma(bounds, padding, maxZoom, alejamiento) {
+        const size = mapa.getSize();
+        const px = Math.max(0, Math.min(padding, (size.x - ESPACIO_MIN_FORMA_PX) / 2));
+        const py = Math.max(0, Math.min(padding, (size.y - ESPACIO_MIN_FORMA_PX) / 2));
+        const zoomQueEntra = mapa.getBoundsZoom(bounds, false, L.point(2 * px, 2 * py));
+        const zoom = Math.max(mapa.getMinZoom(), Math.min(zoomQueEntra, maxZoom) - alejamiento);
+        mapa.setView(bounds.getCenter(), zoom, { animate: false });
+    }
+
+    /**
+     * Repite `intento(alejamiento)` alejando el mapa un nivel de zoom por
+     * vuelta mientras posicionarPopup() siga necesitando achicar el contenido
+     * para entrar en pantalla. Así, en vez de resignarse al scroll interno
+     * apenas no entra, primero se prueba dejar más lugar en pantalla alejando
+     * el mapa (el trazado/punto ocupa menos píxeles, y con maxWidth el popup
+     * no cambia de tamaño real).
+     *
+     * Antes se alejaba agrandando el padding de fitBounds, pero en pantallas
+     * angostas el padding superaba el ancho del mapa y el zoom, en vez de
+     * bajar, saltaba al máximo (ver encuadrarForma).
      *
      * `intento` debe devolver lo mismo que posicionarPopup(): true si hizo
      * falta achicar (seguir probando), false si entró limpio.
@@ -2016,14 +2070,12 @@
      * "popupclose"); redibujandoPorZoom evita que ese cierre intermedio
      * despinte la capa antes de que termine el bucle.
      */
-    function dibujarConMenosZoomSiHaceFalta(paddingInicial, intento) {
+    function dibujarConMenosZoomSiHaceFalta(intento) {
         redibujandoPorZoom = true;
-        let padding = paddingInicial;
-        for (let i = 0; i < MAX_INTENTOS_ZOOM; i++) {
-            const huboAchique = intento(padding);
+        for (let alejamiento = 0; alejamiento < MAX_INTENTOS_ZOOM; alejamiento++) {
+            const huboAchique = intento(alejamiento);
             const enElPiso = mapa.getZoom() <= mapa.getMinZoom();
             if (!huboAchique || enElPiso) break;
-            padding += INCREMENTO_PADDING_ZOOM;
         }
         redibujandoPorZoom = false;
     }
@@ -2048,8 +2100,8 @@
             const bounds = capaActual.getBounds();
             const centro = bounds.getCenter();
             const orientacion = orientacionForma(bounds);
-            dibujarConMenosZoomSiHaceFalta(40, (padding) => {
-                mapa.fitBounds(bounds, { padding: [padding, padding], maxZoom: 15, animate: false });
+            dibujarConMenosZoomSiHaceFalta((alejamiento) => {
+                encuadrarForma(bounds, 40, 15, alejamiento);
                 popupActual = abrirPopupPosicionado(centro, popupHtml, orientacion === "vertical" ? "derecha" : "abajo");
                 return posicionarPopup(popupActual, bounds, orientacion);
             });
@@ -2070,8 +2122,8 @@
             const bounds = capaActual.getBounds();
             const centro = bounds.getCenter();
             const orientacion = orientacionForma(bounds);
-            dibujarConMenosZoomSiHaceFalta(80, (padding) => {
-                mapa.fitBounds(bounds, { padding: [padding, padding], maxZoom: 17, animate: false });
+            dibujarConMenosZoomSiHaceFalta((alejamiento) => {
+                encuadrarForma(bounds, 80, 17, alejamiento);
                 popupActual = abrirPopupPosicionado(centro, popupHtml, orientacion === "vertical" ? "derecha" : "abajo");
                 return posicionarPopup(popupActual, bounds, orientacion);
             });
@@ -2098,8 +2150,8 @@
             if (resultado.bbox) {
                 const [latMin, latMax, lonMin, lonMax] = resultado.bbox.map(parseFloat);
                 boundsMarker = L.latLngBounds([[latMin, lonMin], [latMax, lonMax]]);
-                dibujarConMenosZoomSiHaceFalta(80, (padding) => {
-                    mapa.fitBounds(boundsMarker, { padding: [padding, padding], maxZoom: 17, animate: false });
+                dibujarConMenosZoomSiHaceFalta((alejamiento) => {
+                    encuadrarForma(boundsMarker, 80, 17, alejamiento);
                     capaActual.bindPopup(popupHtml, {
                         offset: offsetParaDireccion("abajo", POPUP_ANCHO_ESTIMADO, POPUP_ALTO_ESTIMADO, 0),
                         autoPan: false,
