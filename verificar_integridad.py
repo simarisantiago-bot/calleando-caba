@@ -16,6 +16,9 @@ Detecta:
       (diagonal del bbox de la geometría), que es lo que estira el zoom; el
       largo sumado de las partes no sirve porque cuenta dos veces las avenidas
       de doble mano.
+    - data/min/ desactualizado: las versiones livianas que carga el sitio
+      no coinciden con lo que generaría hoy generar_min.py a partir de los
+      fuentes, o el DATA_VERSION de script.js no es el de esos archivos.
 
 No modifica nada — solo informa. Pensado para correrse a mano después
 de una tanda grande de ediciones, o antes de un "commitea y pushea".
@@ -160,6 +163,26 @@ def main():
         print("      Revisar con: python auditar_lineas.py")
     else:
         print("[OK] Ninguna línea supera la extensión máxima de su tipo.")
+
+    # ---- 6. data/min/ al día con los fuentes ----
+    import generar_min
+    esperado = generar_min.construir()
+    viejos = []
+    for clave, contenido in esperado.items():
+        ruta = generar_min.MIN / generar_min.ARCHIVOS[clave]
+        if not ruta.exists() or ruta.read_bytes() != contenido:
+            viejos.append(f"data/min/{generar_min.ARCHIVOS[clave]}")
+    versiones = {k: generar_min.hash_corto(v) for k, v in esperado.items()}
+    if generar_min.version_en_script() != generar_min.linea_version(versiones):
+        viejos.append("script.js (DATA_VERSION)")
+    if viejos:
+        problemas += len(viejos)
+        print(f"[FALLA] data/min/ desactualizado respecto de los fuentes de data/:")
+        for v in viejos:
+            print(f"    - {v}")
+        print("      Regenerar con: python generar_min.py")
+    else:
+        print("[OK] data/min/ y DATA_VERSION al día con los fuentes.")
 
     print()
     print(f"Total: {len(calles)} calles, {len(cache)} geometrías, {len(fotos)} fotos.")

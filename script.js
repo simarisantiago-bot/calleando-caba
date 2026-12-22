@@ -101,6 +101,13 @@
         "sendero peatonal", "puente peatonal",
     ]);
 
+    // Los datos salen de data/min/, versiones livianas que arma generar_min.py
+    // a partir de los fuentes de data/. El ?v= es un hash del contenido de cada
+    // archivo: cambia solo cuando cambian los datos, y así la caché larga de
+    // vercel.json no sirve versiones viejas. La línea la escribe generar_min.py.
+    const DATA_VERSION = {"calles":"263f75031f","geo":"3e66cf8e8a","barrios":"7dfae23b5a","calle_barrios":"ec0cb4fb1a","curiosidades":"e089924367","fotos":"11d951c30e"};
+    const urlDatos = (clave, archivo) => `data/min/${archivo}?v=${DATA_VERSION[clave] || "0"}`;
+
     // ---------- Estado ----------
     let calles = [];               // array cargado desde calles.json
     let geoCache = {};             // {clave: {tipo, geometry, bbox, ...}} pre-geocodificado
@@ -491,12 +498,12 @@
             // (no solo un 404/500, que ya maneja el "!respCalles.ok" de
             // abajo) tire un unhandled rejection y deje todo roto en
             // silencio, sin ningún aviso para quien está usando la página.
-            fetch("data/calles.json").catch(() => null),
-            fetch("data/geo_cache.json").catch(() => null),
-            fetch("data/barrios.geojson").catch(() => null),
-            fetch("data/calle_barrios.json").catch(() => null),
-            fetch("data/curiosidades.json").catch(() => null),
-            fetch("data/fotos.json").catch(() => null),
+            fetch(urlDatos("calles", "calles.json")).catch(() => null),
+            fetch(urlDatos("geo", "geo_cache.json")).catch(() => null),
+            fetch(urlDatos("barrios", "barrios.geojson")).catch(() => null),
+            fetch(urlDatos("calle_barrios", "calle_barrios.json")).catch(() => null),
+            fetch(urlDatos("curiosidades", "curiosidades.json")).catch(() => null),
+            fetch(urlDatos("fotos", "fotos.json")).catch(() => null),
         ]);
 
         if (!respCalles || !respCalles.ok) {
@@ -2397,10 +2404,24 @@
     // como string, para que sobreviva a los popup.update() de posicionarPopup().
     function imagenHtml(datos, entrada) {
         const url = escapeHtml(datos.thumbUrl);
-        const alt = escapeHtml(datos.titulo || entrada.nombre_busqueda || "");
+        const alt = escapeHtml(altFoto(datos, entrada));
         return `<div class="popup-media-bg" style="background-image: url(&quot;${url}&quot;)"></div>` +
-               `<img class="popup-media-img" src="${url}" alt="${alt}" referrerpolicy="no-referrer">`;
+               `<img class="popup-media-img" src="${url}" alt="${alt}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
     }
+
+    // Texto alternativo de la foto de una ficha: qué muestra y de qué odónimo
+    // es ("Constitución Argentina de 1853, imagen de la calle 1° de Mayo").
+    function altFoto(datos, entrada) {
+        const nombre = (entrada.nombre_busqueda || entrada.nombre_original || "").trim();
+        const tipo = (entrada.tipo || "").trim().toLowerCase();
+        const art = !tipo ? "" : / /.test(tipo) && tipo.split(" ")[0].endsWith("s") ? "los "
+            : TIPOS_FEMENINOS.has(tipo.split(" ")[0]) ? "la " : "el ";
+        const deQue = tipo ? `${art}${tipo} ${nombre}` : nombre;
+        const titulo = ((datos && datos.titulo) || "").trim();
+        if (!titulo || normalizar(titulo) === normalizar(nombre)) return `Imagen de ${deQue}`;
+        return `${titulo}, imagen de ${deQue}`;
+    }
+    const TIPOS_FEMENINOS = new Set(["calle", "plaza", "plazoleta", "avenida", "autopista", "vereda", "esquina"]);
 
     // La imagen curada ya está en el DOM (la puso construirPopup). Acá sólo se
     // vigila que cargue: si el archivo desapareció de Commons, cae a la franja de color.
@@ -2530,7 +2551,9 @@
         if (data && data.thumbUrl) {
             const img = new Image();
             img.className = "popup-media-img";
-            img.alt = data.titulo || entrada.nombre_busqueda || "";
+            img.alt = altFoto(data, entrada);
+            // Sin loading="lazy" acá: es una precarga que todavía no está en el
+            // DOM, y con lazy el navegador no la bajaría nunca.
             img.referrerPolicy = "no-referrer";
             img.onload = () => {
                 const c = document.getElementById(mediaId);

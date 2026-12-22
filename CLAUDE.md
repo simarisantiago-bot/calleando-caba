@@ -8,6 +8,8 @@ de la Ciudad de Buenos Aires con su historia y descripción.
 - **Frontend estático**: `index.html` + `styles.css` + `script.js`. Sin build step.
 - **Mapa**: Leaflet 1.9.4 vía CDN, tiles de CartoDB Positron (estilo claro).
 - **Datos**: `data/calles.json` (generado desde `calleando.xlsx` con `build_data.py`).
+- **Datos para producción**: el sitio carga `data/min/`, versiones livianas de los
+  fuentes de `data/` que arma `generar_min.py`. Los fuentes no se tocan.
 - **Geocoding**: Nominatim de OpenStreetMap en vivo, con cache en `localStorage`.
 
 ## Flujo de datos
@@ -27,10 +29,28 @@ calleando.xlsx  ──build_data.py──>  data/calles.json
 ```powershell
 # Editar calleando.xlsx
 python build_data.py
-git add data/calles.json calleando.xlsx
+python generar_min.py
+git add data/calles.json data/min script.js calleando.xlsx
 git commit -m "actualizar datos"
 git push
 ```
+
+### Regenerar `data/min/` (después de cualquier cambio en `data/`)
+El sitio no lee los fuentes de `data/` sino `data/min/`: coordenadas a 5
+decimales, líneas y polígonos simplificados con Douglas-Peucker (0,00002°, ~2 m,
+sin que ninguna parte quede en un punto), sin campos que el frontend no usa
+(`source`, `ways`, `letra`…) y JSON compacto. **Correrlo cada vez que cambie
+`calles.json`, `geo_cache.json`, `barrios.geojson`, `calle_barrios.json`,
+`curiosidades.json` o `fotos.json`**, y commitear `data/min/` junto con `script.js`:
+```powershell
+python generar_min.py
+```
+También reescribe la línea `const DATA_VERSION = {...}` de `script.js` con un hash
+de cada archivo, que va como `?v=` en las URLs: así la caché larga de
+`/data/min/*` (`vercel.json`) se invalida sola cuando cambian los datos.
+`verificar_integridad.py` falla si `data/min/` o `DATA_VERSION` quedaron atrás de
+los fuentes. Si se agrega un campo nuevo que el frontend tiene que leer, sumarlo a
+`CAMPOS_CALLE` / `CAMPOS_GEO` / `PROPS_BARRIO` en `generar_min.py`.
 
 ### Desarrollo local
 ```powershell
@@ -217,3 +237,38 @@ el consumo es ~1 invocación por calle compartida. Revisar las cuotas vigentes
 en la página de precios de Vercel antes de decidir.
 Descartado: generar ~3139 páginas `/c/<id>.html` + PNG estáticos (>100 MB en el
 repo, regenerar con cada cambio de datos y otro formato de link).
+
+## Pendiente: carga en dos etapas (buscador antes que las geometrías)
+
+Hoy `cargarDatos()` espera los seis archivos de `data/min/` antes de que
+funcione nada. Propuesta (no implementada):
+
+1. **Primera etapa, bloquea el arranque**: `calles`, `calle_barrios` y
+   `barrios` (~337 KB con gzip). Con eso andan el buscador, incluida la
+   búsqueda por descripción, y el ranking de barrios.
+2. **Segunda etapa, en segundo plano**: `geo_cache` (~329 KB), `fotos` y
+   `curiosidades`. `cargarDatos()` deja una promesa `geoListo` que se
+   resuelve cuando llega `geo_cache`.
+
+No conviene un índice aparte (id, nombre, tipo, categoría): el buscador
+también busca en la descripción, y sin ella esas búsquedas fallarían hasta
+que llegue el archivo completo.
+
+Puntos de `script.js` que leen `geoCache` de forma síncrona y habría que
+hacer esperar (o redibujar) cuando llegue `geoListo`:
+
+1. `obtenerGeometria()`: **el riesgo principal.** Si se la llama antes de
+   que llegue `geo_cache`, no encuentra la entrada y cae a Nominatim en vivo
+   (rate limit de ~1 req/seg, y resultados peores que los curados). Tiene
+   que hacer `await geoListo` antes de mirar el caché.
+2. `dibujarCapaBase()`: se llama en `main()` justo después de `cargarDatos()`.
+3. `dibujarOverlayCategoria()`: el filtro de categoría (también `?cat=`).
+4. `manejarUbicacionUsuario()`: "Cerca mío" busca centroides en `geoCache`.
+5. `calleDelDia()`: el pool son las entradas con geometría, así que
+   `inicializarTarjetaDia()` tiene que esperar o elegiría de un pool vacío.
+6. `construirEstadisticas()`: el porcentaje de entradas con geometría.
+7. `seleccionarDesdeURL()` (`?c=`): abre la ficha vía `obtenerGeometria()`;
+   la ficha puede mostrarse enseguida y la línea dibujarse al llegar.
+
+Ganancia esperada: el buscador queda listo con más o menos la mitad de lo
+que se baja hoy (~337 KB contra ~725 KB con gzip).
