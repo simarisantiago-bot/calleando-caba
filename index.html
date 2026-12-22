@@ -334,6 +334,24 @@
     <!-- Mensaje de estado (cargando, error, no encontrado) -->
     <div id="status-toast" class="status-toast" hidden></div>
 
+    <!-- Tarjeta "Calle del día": primera impresión al entrar a la home sin
+         parámetros. La arma y la muestra script.js (inicializarTarjetaDia). -->
+    <section id="dia-card" class="dia-card" aria-labelledby="dia-card-nombre" hidden>
+        <button id="dia-card-cerrar" class="dia-card-cerrar" type="button" aria-label="Cerrar la calle del día">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/>
+            </svg>
+        </button>
+        <p class="dia-card-eyebrow">Calle del día</p>
+        <h2 id="dia-card-nombre" class="dia-card-nombre"></h2>
+        <p class="dia-card-meta">
+            <span id="dia-card-tipo" class="dia-card-tipo"></span>
+            <span id="dia-card-cat" class="dia-card-cat"></span>
+        </p>
+        <p id="dia-card-desc" class="dia-card-desc"></p>
+        <button id="dia-card-ver" class="dia-card-ver" type="button">Ver en el mapa</button>
+    </section>
+
     <!-- Atribuciones y créditos discretos -->
     <div id="credits" class="credits">
         <span>Datos: calleando.xlsx · Mapa base © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a> / © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>

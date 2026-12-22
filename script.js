@@ -1124,6 +1124,7 @@
     // =================================================================
 
     function seleccionarEntrada(entrada) {
+        ocultarTarjetaDia();
         $input.value = entrada.nombre_busqueda;
         $suggestions.hidden = true;
         $btnLimpiar.hidden = false;
@@ -1393,6 +1394,78 @@
             return;
         }
         seleccionarEntrada(elegida);
+    }
+
+    // ---------- Tarjeta "Calle del día" en la home ----------
+    // Al entrar sin ?c ni ?cat, en vez de un mapa vacío se muestra una
+    // tarjeta chica con el odónimo del día. No mueve el mapa: el encuadre
+    // recién cambia si el usuario toca "Ver en el mapa". Si la cierra, no
+    // vuelve hasta el día siguiente (en Buenos Aires).
+    const DIA_CARD_KEY = "calleando_dia_cerrada_v1";
+    const $diaCard = document.getElementById("dia-card");
+    let tarjetaDiaPendiente = false; // armada y todavía no cerrada ni usada
+    let tourAutomaticoPendiente = false; // el tutorial de primera visita está por abrirse
+
+    function leerStorage(clave) {
+        try { return localStorage.getItem(clave); } catch (_) { return null; }
+    }
+
+    function escribirStorage(clave, valor) {
+        try { localStorage.setItem(clave, valor); } catch (_) { /* modo privado o sin cuota */ }
+    }
+
+    // ¿La URL pide abrir algo puntual (?c=<calle> o ?cat=<categoría>)? Solo
+    // esos dos parámetros cuentan como "link compartido": otros que agregan
+    // redes y campañas (?fbclid, ?utm_source…) o versiones (?v=2) se ignoran,
+    // y con ellos la home se comporta igual que sin parámetros.
+    function urlAbreAlgo() {
+        const params = new URLSearchParams(location.search);
+        return !!(params.get("c") || params.get("cat"));
+    }
+
+    function inicializarTarjetaDia() {
+        if (!$diaCard || urlAbreAlgo()) return;
+        if (leerStorage(DIA_CARD_KEY) === fechaDeHoyBA()) return;
+        const entrada = calleDelDia();
+        if (!entrada) return;
+
+        const cat = (entrada.categoria || "").trim().toUpperCase();
+        const color = colorParaEntrada(entrada);
+        $diaCard.style.setProperty("--dia-color", color);
+        $diaCard.style.setProperty("--dia-fondo", color + "1a");
+        $diaCard.style.setProperty("--dia-texto", COLORES_CATEGORIA_TEXTO[cat] || color);
+        $diaCard.style.setProperty("--dia-texto-oscuro", COLORES_CATEGORIA_TEXTO_OSCURO[cat] || color);
+        document.getElementById("dia-card-nombre").textContent = entrada.nombre_busqueda;
+        document.getElementById("dia-card-tipo").textContent = (entrada.tipo || "").trim();
+        document.getElementById("dia-card-cat").textContent = cat.toLowerCase();
+        document.getElementById("dia-card-desc").textContent = (entrada.descripcion || "").trim();
+
+        document.getElementById("dia-card-cerrar").addEventListener("click", () => {
+            escribirStorage(DIA_CARD_KEY, fechaDeHoyBA());
+            ocultarTarjetaDia();
+        });
+        document.getElementById("dia-card-ver").addEventListener("click", () => {
+            ocultarTarjetaDia();
+            seleccionarEntrada(entrada);
+        });
+
+        tarjetaDiaPendiente = true;
+        mostrarTarjetaDiaSiCorresponde();
+    }
+
+    // No se pisa con el tutorial: mientras esté abierto (o por abrirse en
+    // la primera visita) la tarjeta espera, y cerrarTour() la vuelve a pedir.
+    function mostrarTarjetaDiaSiCorresponde() {
+        if (!$diaCard || !tarjetaDiaPendiente) return;
+        const tourAbierto = $tourOverlay && !$tourOverlay.hidden;
+        $diaCard.hidden = tourAbierto || tourAutomaticoPendiente;
+    }
+
+    // Se usa también al elegir cualquier otra calle: la tarjeta es solo la
+    // primera impresión, no tiene sentido que siga ahí con una ficha abierta.
+    function ocultarTarjetaDia() {
+        tarjetaDiaPendiente = false;
+        if ($diaCard) $diaCard.hidden = true;
     }
 
     const MESES_ES = {
@@ -3340,12 +3413,18 @@
         if ($toolsPanel) $toolsPanel.hidden = true;
         if ($btnTools) $btnTools.setAttribute("aria-expanded", "false");
         localStorage.setItem(TOUR_KEY, "1");
+        mostrarTarjetaDiaSiCorresponde();
     }
 
     function iniciarTour() {
+        tourAutomaticoPendiente = false;
         tourPasos = construirPasosTour();
-        if (tourPasos.length === 0 || !$tourOverlay) return;
+        if (tourPasos.length === 0 || !$tourOverlay) {
+            mostrarTarjetaDiaSiCorresponde();
+            return;
+        }
         $tourOverlay.hidden = false;
+        mostrarTarjetaDiaSiCorresponde(); // la esconde mientras dure el tutorial
         mostrarPasoTour(0);
     }
 
@@ -3373,7 +3452,8 @@
 
         // Primera visita real: sin flag guardado y sin ?c=/?cat= en la URL
         // (un link compartido no debería interrumpirse con el tutorial).
-        if (!localStorage.getItem(TOUR_KEY) && !location.search) {
+        if (!localStorage.getItem(TOUR_KEY) && !urlAbreAlgo()) {
+            tourAutomaticoPendiente = true;
             setTimeout(iniciarTour, 600);
         }
     }
@@ -3390,6 +3470,7 @@
         inicializarEfemeride();
         actualizarBadgeFavoritos();
         inicializarTour();
+        inicializarTarjetaDia(); // después del tour: necesita saber si se va a abrir
         // ?c=<calle> tiene prioridad; si no hay ninguna (o no existe), se
         // prueba ?cat=<categoría> para restaurar un filtro compartido.
         if (!seleccionarDesdeURL()) {
