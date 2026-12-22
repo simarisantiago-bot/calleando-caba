@@ -8,6 +8,8 @@ de la Ciudad de Buenos Aires con su historia y descripción.
 - **Frontend estático**: `index.html` + `styles.css` + `script.js`. Sin build step.
 - **Mapa**: Leaflet 1.9.4 vía CDN, tiles de CartoDB Positron (estilo claro).
 - **Datos**: `data/calles.json` (generado desde `calleando.xlsx` con `build_data.py`).
+- **Datos para producción**: el sitio carga `data/min/`, versiones livianas de los
+  fuentes de `data/` que arma `generar_min.py`. Los fuentes no se tocan.
 - **Geocoding**: Nominatim de OpenStreetMap en vivo, con cache en `localStorage`.
 
 ## Flujo de datos
@@ -27,10 +29,28 @@ calleando.xlsx  ──build_data.py──>  data/calles.json
 ```powershell
 # Editar calleando.xlsx
 python build_data.py
-git add data/calles.json calleando.xlsx
+python generar_min.py
+git add data/calles.json data/min script.js calleando.xlsx
 git commit -m "actualizar datos"
 git push
 ```
+
+### Regenerar `data/min/` (después de cualquier cambio en `data/`)
+El sitio no lee los fuentes de `data/` sino `data/min/`: coordenadas a 5
+decimales, líneas y polígonos simplificados con Douglas-Peucker (0,00002°, ~2 m,
+sin que ninguna parte quede en un punto), sin campos que el frontend no usa
+(`source`, `ways`, `letra`…) y JSON compacto. **Correrlo cada vez que cambie
+`calles.json`, `geo_cache.json`, `barrios.geojson`, `calle_barrios.json`,
+`curiosidades.json` o `fotos.json`**, y commitear `data/min/` junto con `script.js`:
+```powershell
+python generar_min.py
+```
+También reescribe la línea `const DATA_VERSION = {...}` de `script.js` con un hash
+de cada archivo, que va como `?v=` en las URLs: así la caché larga de
+`/data/min/*` (`vercel.json`) se invalida sola cuando cambian los datos.
+`verificar_integridad.py` falla si `data/min/` o `DATA_VERSION` quedaron atrás de
+los fuentes. Si se agrega un campo nuevo que el frontend tiene que leer, sumarlo a
+`CAMPOS_CALLE` / `CAMPOS_GEO` / `PROPS_BARRIO` en `generar_min.py`.
 
 ### Desarrollo local
 ```powershell
