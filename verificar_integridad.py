@@ -19,6 +19,8 @@ Detecta:
     - data/min/ desactualizado: las versiones livianas que carga el sitio
       no coinciden con lo que generaría hoy generar_min.py a partir de los
       fuentes, o el DATA_VERSION de script.js no es el de esos archivos.
+    - ?v= de script.js y styles.css en index.html que no corresponden al
+      hash de su contenido actual (editaste uno y no corriste generar_min.py).
 
 No modifica nada — solo informa. Pensado para correrse a mano después
 de una tanda grande de ediciones, o antes de un "commitea y pushea".
@@ -183,6 +185,17 @@ def main():
         print("      Regenerar con: python generar_min.py")
     else:
         print("[OK] data/min/ y DATA_VERSION al día con los fuentes.")
+
+    # ---- 7. ?v= de script.js y styles.css en index.html ----
+    texto_index = generar_min.INDEX_HTML.read_bytes().decode("utf-8")
+    if generar_min.index_con_versiones(texto_index) != texto_index:
+        problemas += 1
+        print("[FALLA] index.html carga " + " / ".join(generar_min.ASSETS) +
+              " con un ?v= que no es el hash de su contenido actual")
+        print("      (los navegadores podrían seguir usando la versión vieja).")
+        print("      Regenerar con: python generar_min.py")
+    else:
+        print("[OK] ?v= de " + " y ".join(generar_min.ASSETS) + " en index.html al día.")
 
     print()
     print(f"Total: {len(calles)} calles, {len(cache)} geometrías, {len(fotos)} fotos.")
