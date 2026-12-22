@@ -237,3 +237,38 @@ el consumo es ~1 invocación por calle compartida. Revisar las cuotas vigentes
 en la página de precios de Vercel antes de decidir.
 Descartado: generar ~3139 páginas `/c/<id>.html` + PNG estáticos (>100 MB en el
 repo, regenerar con cada cambio de datos y otro formato de link).
+
+## Pendiente: carga en dos etapas (buscador antes que las geometrías)
+
+Hoy `cargarDatos()` espera los seis archivos de `data/min/` antes de que
+funcione nada. Propuesta (no implementada):
+
+1. **Primera etapa, bloquea el arranque**: `calles`, `calle_barrios` y
+   `barrios` (~337 KB con gzip). Con eso andan el buscador, incluida la
+   búsqueda por descripción, y el ranking de barrios.
+2. **Segunda etapa, en segundo plano**: `geo_cache` (~329 KB), `fotos` y
+   `curiosidades`. `cargarDatos()` deja una promesa `geoListo` que se
+   resuelve cuando llega `geo_cache`.
+
+No conviene un índice aparte (id, nombre, tipo, categoría): el buscador
+también busca en la descripción, y sin ella esas búsquedas fallarían hasta
+que llegue el archivo completo.
+
+Puntos de `script.js` que leen `geoCache` de forma síncrona y habría que
+hacer esperar (o redibujar) cuando llegue `geoListo`:
+
+1. `obtenerGeometria()`: **el riesgo principal.** Si se la llama antes de
+   que llegue `geo_cache`, no encuentra la entrada y cae a Nominatim en vivo
+   (rate limit de ~1 req/seg, y resultados peores que los curados). Tiene
+   que hacer `await geoListo` antes de mirar el caché.
+2. `dibujarCapaBase()`: se llama en `main()` justo después de `cargarDatos()`.
+3. `dibujarOverlayCategoria()`: el filtro de categoría (también `?cat=`).
+4. `manejarUbicacionUsuario()`: "Cerca mío" busca centroides en `geoCache`.
+5. `calleDelDia()`: el pool son las entradas con geometría, así que
+   `inicializarTarjetaDia()` tiene que esperar o elegiría de un pool vacío.
+6. `construirEstadisticas()`: el porcentaje de entradas con geometría.
+7. `seleccionarDesdeURL()` (`?c=`): abre la ficha vía `obtenerGeometria()`;
+   la ficha puede mostrarse enseguida y la línea dibujarse al llegar.
+
+Ganancia esperada: el buscador queda listo con más o menos la mitad de lo
+que se baja hoy (~337 KB contra ~725 KB con gzip).
