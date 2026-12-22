@@ -23,6 +23,7 @@
     const TOUR_KEY = "calleando_tutorial_v1";
     const MAX_SUGGESTIONS = 8;
     const LINE_COLOR = "#1a73e8";
+    const MIN_ZOOM_CABA = 12;      // zoom que muestra CABA entera en escritorio
 
     // Paleta de colores por categoría del Excel. Los colores fueron elegidos
     // para que sean distinguibles entre sí y mantengan buen contraste sobre
@@ -410,7 +411,7 @@
                 [-34.515, -58.320],   // NE (Núñez + Río de la Plata, con padding)
             ],
             maxBoundsViscosity: 1.0, // impide el "rebote" fuera de CABA
-            minZoom: 12,             // no permite alejarse más de CABA entera
+            minZoom: MIN_ZOOM_CABA,  // no permite alejarse más de CABA entera (ver ajustarMinZoom)
             maxZoom: 19,
         });
 
@@ -630,6 +631,7 @@
         }
         actualizarURLCategoria(categoriaActiva);
         actualizarChipFiltro();
+        ajustarMinZoom();
 
         // El círculo del filtro muestra el color de la categoría elegida
         const colorCat = COLORES_CATEGORIA[categoriaActiva];
@@ -998,16 +1000,93 @@
 
         capaCategoria = L.featureGroup(elementos).addTo(mapa);
 
-        // Ajustar la vista para que se vean todos los elementos
+        // Ajustar la vista para que se vean todos los elementos, sin que
+        // queden debajo del buscador, del chip del filtro o del botón de
+        // herramientas.
         try {
+            const enc = encuadreLibre(capaCategoria.getBounds());
             mapa.flyToBounds(capaCategoria.getBounds(), {
-                padding: [40, 40],
+                paddingTopLeft: enc.paddingTopLeft,
+                paddingBottomRight: enc.paddingBottomRight,
                 duration: 0.7,
                 maxZoom: 14,
             });
         } catch (_) {
             // si solo hay 1 punto, getBounds da un rectángulo degenerado
         }
+    }
+
+    const MARGEN_ENCUADRE_PX = 24;
+
+    /**
+     * Paddings para encuadrar `bounds` en la parte del mapa que no tapan los
+     * controles flotantes: la tarjeta del buscador (con el chip del filtro
+     * adentro) y el botón de herramientas. Se prueban dos repartos y se queda
+     * el que permite más zoom:
+     *   - "arriba": todo el ancho, debajo de los controles. Es el que sirve en
+     *     el celular, donde la tarjeta ocupa el ancho de la pantalla y el
+     *     botón cuelga debajo de ella.
+     *   - "costado": toda la altura, a la derecha de la tarjeta y a la
+     *     izquierda del botón. En escritorio la tarjeta es angosta y deja
+     *     libre casi todo el mapa: correr todo hacia abajo achicaría CABA.
+     * Devuelve {paddingTopLeft, paddingBottomRight, zoom}.
+     */
+    function encuadreLibre(bounds) {
+        const m = MARGEN_ENCUADRE_PX;
+        const mapaRect = mapa.getContainer().getBoundingClientRect();
+        const rectSiVisible = (id) => {
+            const el = document.getElementById(id);
+            return el && el.offsetParent !== null ? el.getBoundingClientRect() : null;
+        };
+        const caja = rectSiVisible("search-box");
+        const boton = rectSiVisible("tools-btn");
+        const abajoDeTodo = Math.max(0, ...[caja, boton].filter(Boolean).map((r) => r.bottom - mapaRect.top));
+        const izq = caja ? caja.right - mapaRect.left : 0;
+        const der = boton ? mapaRect.right - boton.left : 0;
+
+        const opciones = [
+            { paddingTopLeft: [m, abajoDeTodo + m], paddingBottomRight: [m, m] },
+            { paddingTopLeft: [izq + m, m], paddingBottomRight: [der + m, m] },
+        ];
+        const size = mapa.getSize();
+        let mejor = null;
+        for (const op of opciones) {
+            const libreX = size.x - op.paddingTopLeft[0] - op.paddingBottomRight[0];
+            const libreY = size.y - op.paddingTopLeft[1] - op.paddingBottomRight[1];
+            if (libreX < 60 || libreY < 60) continue;
+            const pad = L.point(op.paddingTopLeft).add(op.paddingBottomRight);
+            // Sin el piso de minZoom: interesa cuánto zoom entra de verdad.
+            const zoom = zoomQueEntra(bounds, pad);
+            if (!mejor || zoom > mejor.zoom) mejor = { ...op, zoom };
+        }
+        return mejor || { paddingTopLeft: [m, m], paddingBottomRight: [m, m], zoom: zoomQueEntra(bounds, L.point(2 * m, 2 * m)) };
+    }
+
+    /** getBoundsZoom() sin el piso de minZoom (que es justo lo que se quiere
+     *  averiguar si hay que bajar). */
+    function zoomQueEntra(bounds, padding) {
+        const minZoom = mapa.options.minZoom;
+        mapa.options.minZoom = 0;
+        try {
+            return mapa.getBoundsZoom(bounds, false, padding);
+        } finally {
+            mapa.options.minZoom = minZoom;
+        }
+    }
+
+    /**
+     * El zoom mínimo es el que muestra CABA entera: 12 en escritorio. En una
+     * pantalla angosta (375 px) CABA no entra a zoom 12, y con ese piso el
+     * encuadre de un filtro quedaba con zoom de más y cortaba el oeste
+     * (Liniers, Mataderos). Ahí se baja lo justo para que entre en la zona
+     * libre de controles. Se recalcula al cambiar el tamaño de la ventana y
+     * al mostrar u ocultar el chip del filtro (en el celular corre el botón
+     * de herramientas hacia abajo).
+     */
+    function ajustarMinZoom() {
+        if (!mapa) return;
+        const z = encuadreLibre(L.latLngBounds(CABA_BOUNDS)).zoom;
+        mapa.setMinZoom(Math.min(MIN_ZOOM_CABA, z));
     }
 
     function buscarSugerencias(consulta) {
@@ -3527,6 +3606,17 @@
 
     async function main() {
         inicializarMapa();
+        ajustarMinZoom();
+        // El "resize" del mapa, no el de window: Leaflet actualiza su tamaño
+        // un cuadro después, y antes de eso getSize() todavía da el viejo.
+        mapa.on("resize", ajustarMinZoom);
+        // setMinZoom() ya acerca el mapa si quedó por debajo del mínimo nuevo,
+        // pero un flyToBounds en curso calculó su destino con el mínimo viejo
+        // y termina igual ahí (11 en escritorio, si se agrandó la ventana a
+        // mitad del vuelo). Al terminar cualquier zoom se corrige.
+        mapa.on("zoomend", () => {
+            if (mapa.getZoom() < mapa.getMinZoom()) mapa.setZoom(mapa.getMinZoom());
+        });
         await cargarDatos();
         dibujarCapaBase();
         conectarEventos();
