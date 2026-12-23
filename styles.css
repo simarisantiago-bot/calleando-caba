@@ -1458,12 +1458,86 @@ body.tema-oscuro .curiosidad-item strong {
 }
 
 .curiosidad-card-texto {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
     font-size: 13px;
     line-height: 1.5;
     color: #3c4043;
 }
 
+.curiosidad-ver-todas {
+    margin: 10px 14px 0;
+    padding: 7px 14px;
+    border: 1px solid #1a73e8;
+    border-radius: 999px;
+    background: transparent;
+    color: #1a73e8;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.curiosidad-ver-todas:hover {
+    background: rgba(26, 115, 232, 0.08);
+}
+
+/* Tarjeta que reúne varias calles o plazas: se abren con sus botones */
+.curiosidad-card.con-varias {
+    cursor: default;
+}
+
+.curiosidad-card.con-varias:hover {
+    border-color: #ebebeb;
+    box-shadow: none;
+    transform: none;
+}
+
+.curiosidad-card-entradas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.curiosidad-card-entradas button {
+    padding: 5px 11px;
+    border: 1px solid #dadce0;
+    border-radius: 999px;
+    background: transparent;
+    color: #1a73e8;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.curiosidad-card-entradas button:hover {
+    border-color: #1a73e8;
+}
+
 /* Modo oscuro */
+body.tema-oscuro .curiosidad-grupo-desc,
+body.tema-oscuro .curiosidad-card-identidad,
+body.tema-oscuro .curiosidad-card-tipo {
+    color: #9aa0a6;
+}
+
+body.tema-oscuro .curiosidad-ver-todas {
+    border-color: #8ab4f8;
+    color: #8ab4f8;
+}
+
+body.tema-oscuro .curiosidad-card.con-varias:hover {
+    border-color: #3c4043;
+}
+
+body.tema-oscuro .curiosidad-card-entradas button {
+    border-color: #5f6368;
+    color: #8ab4f8;
+}
+
 body.tema-oscuro .curiosidad-grupo {
     border-color: #3c4043;
 }

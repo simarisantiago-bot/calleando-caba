@@ -21,6 +21,11 @@
         ? CARTO_API_KEY_DESARROLLO
         : CARTO_API_KEY_PRODUCCION;
     const CABA_CENTER = [-34.6037, -58.3816];
+    // Hasta dónde se puede arrastrar el mapa (ver inicializarMapa).
+    const MAX_BOUNDS = [
+        [-34.720, -58.545],   // SW (Riachuelo + Gral. Paz, con padding)
+        [-34.515, -58.320],   // NE (Núñez + Río de la Plata, con padding)
+    ];
     const CABA_BOUNDS = [
         [-34.706, -58.531],   // SW
         [-34.527, -58.335],   // NE
@@ -115,7 +120,7 @@
     // a partir de los fuentes de data/. El ?v= es un hash del contenido de cada
     // archivo: cambia solo cuando cambian los datos, y así la caché larga de
     // vercel.json no sirve versiones viejas. La línea la escribe generar_min.py.
-    const DATA_VERSION = {"calles":"d945775369","geo":"3e66cf8e8a","barrios":"7dfae23b5a","calle_barrios":"ec0cb4fb1a","curiosidades":"e089924367","fotos":"11d951c30e"};
+    const DATA_VERSION = {"calles":"d945775369","geo":"3e66cf8e8a","barrios":"7dfae23b5a","calle_barrios":"ec0cb4fb1a","curiosidades":"7515a4074c","fotos":"11d951c30e"};
     const urlDatos = (clave, archivo) => `data/min/${archivo}?v=${DATA_VERSION[clave] || "0"}`;
 
     // ---------- Estado ----------
@@ -124,9 +129,10 @@
     let calleBarrios = {};         // {"clave|tipo": [barrio, ...]} (formato viejo: {clave: barrio})
     let barriosGeo = null;         // FeatureCollection de los 48 barrios (heatmap)
     const nombreOficialBarrio = new Map(); // nombre crudo del geojson -> nombre_oficial
-    let curiosidades = null;       // datos de curiosidades.json (5 secciones temáticas)
+    let curiosidades = null;       // datos de curiosidades.json (secciones curadas)
     let fotosManual = {};          // {clave: {thumbUrl, pageUrl, autor, licencia}} precomputado
     let categoriaActiva = "";      // filtro de categoría: "" = todas
+    let seccionActiva = null;      // sección de Curiosidades dibujada en el mapa: {titulo, ids}
     let capaBase = null;           // capa base: TODAS las calles clickeables (canvas)
     let capaCategoria = null;      // overlay con todas las calles de la categoría
     let capaHeatmap = null;        // heatmap de barrios por densidad de categoría
@@ -417,10 +423,7 @@
             zoom: 13,
             zoomControl: true,
             attributionControl: false, // la atribución va en #credits; el de Leaflet la tapaba
-            maxBounds: [
-                [-34.720, -58.545],   // SW (Riachuelo + Gral. Paz, con padding)
-                [-34.515, -58.320],   // NE (Núñez + Río de la Plata, con padding)
-            ],
+            maxBounds: MAX_BOUNDS,
             maxBoundsViscosity: 1.0, // impide el "rebote" fuera de CABA
             minZoom: MIN_ZOOM_CABA,  // no permite alejarse más de CABA entera (ver ajustarMinZoom)
             maxZoom: 19,
@@ -502,7 +505,7 @@
             const color = colorSegunTema(entradaActual && entradaActual.categoria);
             capaActual.setStyle({ color, fillColor: color });
         }
-        if (!categoriaActiva) return;
+        if (!hayFiltroActivo()) return;
         pintarControlesFiltro();
         if (capaHeatmap) {
             mapa.removeLayer(capaHeatmap);
@@ -657,11 +660,46 @@
         }
     }
 
+    /** Hay una categoría o una sección de Curiosidades en el mapa (nunca las dos). */
+    function hayFiltroActivo() {
+        return Boolean(categoriaActiva || seccionActiva);
+    }
+
+    /** Entradas que dibuja el overlay: las de la sección o las de la categoría. */
+    function entradaEnOverlay(entrada) {
+        return seccionActiva ? seccionActiva.ids.has(entrada.id) : entradaCoincideFiltro(entrada);
+    }
+
+    /**
+     * Dibuja juntas todas las entradas de una sección de Curiosidades, con el
+     * estilo y el chip del filtro de categoría. Reemplaza al filtro que haya; a
+     * diferencia de él no limita el buscador (una sección puede tener cinco
+     * calles) ni pinta los barrios.
+     */
+    function mostrarSeccionEnMapa(titulo, entradas) {
+        ocultarTarjetaDia();
+        limpiarCapa();
+        categoriaActiva = "";
+        if ($categoriaSelect) $categoriaSelect.value = "";
+        if ($categoriaFilterWrap) $categoriaFilterWrap.classList.remove("active-filter");
+        $input.value = "";
+        $btnLimpiar.hidden = true;
+        $suggestions.hidden = true;
+        limpiarURL();
+
+        seccionActiva = { titulo, ids: new Set(entradas.map((c) => c.id)) };
+        actualizarChipFiltro();
+        ajustarMinZoom();
+        pintarControlesFiltro();
+        dibujarOverlayCategoria();
+    }
+
     function aplicarFiltroCategoria(valor) {
         // Despinta la calle/marcador buscado y cierra su popup, además de
         // limpiar los overlays de categoría/heatmap de la selección previa.
         limpiarCapa();
 
+        seccionActiva = null;
         categoriaActiva = (valor || "").trim().toUpperCase();
         if ($categoriaFilterWrap) {
             $categoriaFilterWrap.classList.toggle("active-filter", !!categoriaActiva);
@@ -696,7 +734,9 @@
         const color = categoriaActiva ? colorSegunTema(categoriaActiva) : "";
         if ($categoriaFilterWrap) $categoriaFilterWrap.style.backgroundColor = color && color + "1a";
         if ($categoriaFilterIcon) $categoriaFilterIcon.style.fill = color;
-        if ($filtroChip && color) $filtroChip.style.setProperty("--chip-color", color);
+        if (!$filtroChip) return;
+        if (color) $filtroChip.style.setProperty("--chip-color", color);
+        else $filtroChip.style.removeProperty("--chip-color"); // sección: azul de la app
     }
 
     /**
@@ -708,16 +748,15 @@
         if (!$filtroChip) return;
         // En el celular el botón de herramientas cuelga debajo del buscador
         // y tiene que bajar lo que crece la tarjeta (ver styles.css).
-        document.body.classList.toggle("con-filtro", !!categoriaActiva);
-        if (!categoriaActiva) {
+        document.body.classList.toggle("con-filtro", hayFiltroActivo());
+        if (!hayFiltroActivo()) {
             $filtroChip.hidden = true;
             return;
         }
-        let n = 0;
-        for (const c of calles) {
-            if ((c.categoria || "").trim().toUpperCase() === categoriaActiva) n++;
-        }
-        const nombre = categoriaActiva.charAt(0) + categoriaActiva.slice(1).toLowerCase();
+        const n = calles.filter(entradaEnOverlay).length;
+        const nombre = seccionActiva
+            ? seccionActiva.titulo
+            : categoriaActiva.charAt(0) + categoriaActiva.slice(1).toLowerCase();
         $filtroChipTexto.textContent = `${nombre} · ${n}`;
         $filtroChipQuitar.setAttribute("aria-label", `Quitar el filtro "${nombre}"`);
         $filtroChip.hidden = false;
@@ -938,7 +977,7 @@
         const renderer = obtenerRendererCategoria();
         const items = [];
         for (const c of calles) {
-            if (!entradaCoincideFiltro(c)) continue;
+            if (!entradaEnOverlay(c)) continue;
             const geo = geoCache[c.id || c.clave];
             if (geo) items.push([c, geo]);
         }
@@ -1035,7 +1074,7 @@
         }
 
         if (elementos.length === 0) {
-            mostrarToast("No hay calles cacheadas en esa categoría todavía.", 3000);
+            mostrarToast("No hay calles con ubicación en esta selección todavía.", 3000);
             return;
         }
 
@@ -1045,6 +1084,10 @@
         // Ajustar la vista para que se vean todos los elementos, sin que
         // queden debajo del buscador, del chip del filtro o del botón de
         // herramientas.
+        if (seccionActiva) {
+            encuadrarSeccion(capaCategoria.getBounds());
+            return;
+        }
         try {
             const enc = encuadreLibre(capaCategoria.getBounds());
             mapa.flyToBounds(capaCategoria.getBounds(), {
@@ -1056,6 +1099,32 @@
         } catch (_) {
             // si solo hay 1 punto, getBounds da un rectángulo degenerado
         }
+    }
+
+    // Una sección puede ser de calles de 15 metros: a zoom 14 no se ven.
+    const ZOOM_MAX_SECCION = 16;
+
+    /**
+     * Encuadra una sección de Curiosidades lo más cerca que entre en la zona
+     * libre de controles. Mientras está dibujada cambian dos opciones del mapa,
+     * que limpiarCapa() restaura:
+     *   - zoomSnap de a cuartos: con zoom entero, unas calles que entran a
+     *     11,95 quedaban a 11, casi a la mitad de tamaño.
+     *   - maxBounds incluye la vista de destino: si no, al terminar el vuelo
+     *     Leaflet la corre y deja calles debajo del buscador.
+     */
+    function encuadrarSeccion(bounds) {
+        mapa.options.zoomSnap = 0.25;
+        const enc = encuadreLibre(bounds);
+        const zoom = Math.max(mapa.getMinZoom(), Math.min(ZOOM_MAX_SECCION, enc.zoom));
+        const corrimiento = L.point(enc.paddingBottomRight).subtract(enc.paddingTopLeft).divideBy(2);
+        const centro = mapa.project(bounds.getSouthWest(), zoom)
+            .add(mapa.project(bounds.getNorthEast(), zoom)).divideBy(2).add(corrimiento);
+        const media = mapa.getSize().divideBy(2).add([1, 1]);
+        mapa.options.maxBounds = L.latLngBounds(MAX_BOUNDS)
+            .extend(mapa.unproject(centro.subtract(media), zoom))
+            .extend(mapa.unproject(centro.add(media), zoom));
+        mapa.flyTo(mapa.unproject(centro, zoom), zoom, { duration: 0.7 });
     }
 
     const MARGEN_ENCUADRE_PX = 24;
@@ -1942,6 +2011,8 @@
             mapa.removeLayer(capaCategoria);
             capaCategoria = null;
         }
+        mapa.options.zoomSnap = 1; // los cambia encuadrarSeccion()
+        mapa.options.maxBounds = L.latLngBounds(MAX_BOUNDS);
         lineasCategoria = [];
         puntosCategoria = [];
         if (capaHeatmap) {
@@ -2841,154 +2912,15 @@
         $statsModal.hidden = true;
     }
 
-    /**
-     * Recorre las descripciones de entradas tipo PERSONA buscando el año
-     * de nacimiento entre paréntesis. Soporta variantes con guión normal y
-     * em-dash (–), interrogantes y prefijos como ?o c.
-     * Devuelve {topAnio, totalConFecha, decadas: Map}.
-     */
-    function calcularAniosNacimiento(subset) {
-        // Captura: "(1791-1850)", "(c. 1791-?)", "(?1791?-?)", "(1791–1850)"
-        const patron = /\(\s*[^\d]?(\d{4})[^\d]?\s*[-–]\s*[^\d]?(\d{4})?[^\d]?\s*\)/;
-        const years = new Map();
-        const decadas = new Map();
-        let totalConFecha = 0;
-        const fuente = Array.isArray(subset) ? subset : calles;
+    const DATOS_POR_APERTURA = 4;
 
-        for (const c of fuente) {
-            const cat = (c.categoria || "").trim().toUpperCase();
-            if (cat !== "PERSONA") continue;
-            if (!c.descripcion) continue;
-            const m = c.descripcion.match(patron);
-            if (!m) continue;
-            const anio = parseInt(m[1], 10);
-            if (anio < 1300 || anio > 2025) continue;
-            years.set(anio, (years.get(anio) || 0) + 1);
-            const dec = Math.floor(anio / 10) * 10;
-            decadas.set(dec, (decadas.get(dec) || 0) + 1);
-            totalConFecha++;
-        }
-
-        // Año con más homenajeados
-        let topAnio = null;
-        let topCount = 0;
-        for (const [anio, n] of years) {
-            if (n > topCount) {
-                topCount = n;
-                topAnio = anio;
-            }
-        }
-        return { topAnio, topCount, totalConFecha, decadas };
-    }
-
-    /**
-     * Construye las "curiosidades" tipo "Sabías qué" sobre el dataset.
-     * Datos calculados en vivo desde calles.json para que reflejen siempre
-     * el estado actual.
-     */
-    function dibujarCuriosidades(subset, ambito) {
+    /** "¿Sabías que…?": unos pocos datos al azar en cada apertura. Los calcula
+     *  curiosidades.js a partir de los datos cargados. */
+    function dibujarDatosSueltos() {
         if (!$statsCuriosidades) return;
-        const fuente = Array.isArray(subset) ? subset : calles;
-        const lugar = ambito && ambito !== "CABA" ? ambito : null;
-        const items = [];
-
-        // === Año de nacimiento más común ===
-        const { topAnio, topCount, decadas } = calcularAniosNacimiento(fuente);
-        if (topAnio && topCount >= 2) {
-            items.push(
-                `El año de nacimiento con más homenajeados${lugar ? ` en ${lugar}` : ""} es ` +
-                `<strong>${topAnio}</strong>, con <strong>${topCount}</strong> personas.`
-            );
-        }
-
-        // === Década más común ===
-        if (decadas && decadas.size > 0) {
-            const [d, n] = [...decadas.entries()].sort((a, b) => b[1] - a[1])[0];
-            if (n >= 3) {
-                items.push(
-                    `La década con más nacimientos de homenajeados${lugar ? ` en ${lugar}` : ""} ` +
-                    `es la de <strong>${d}s</strong>, con <strong>${n}</strong> personas.`
-                );
-            }
-        }
-
-        // === Personas / cosas presentes en varios tipos de odónimo ===
-        const porClave = new Map();
-        for (const c of fuente) {
-            if (!porClave.has(c.clave)) porClave.set(c.clave, new Set());
-            porClave.get(c.clave).add(c.tipo);
-        }
-        const multi = [...porClave.entries()]
-            .filter(([, t]) => t.size >= 3)
-            .map(([clave, tipos]) => {
-                const ent = fuente.find((c) => c.clave === clave);
-                return { nombre: ent ? ent.nombre_busqueda : clave, tipos: [...tipos] };
-            });
-        if (multi.length > 0) {
-            const ejemplo = multi[Math.floor(Math.random() * multi.length)];
-            items.push(
-                `Hay <strong>${multi.length}</strong> personas o lugares con tres tipos distintos ` +
-                `de odónimo${lugar ? ` en ${lugar}` : ""}. Por ejemplo, ` +
-                `<strong>${escapeHtml(ejemplo.nombre)}</strong> es ${ejemplo.tipos.join(", ")}.`
-            );
-        }
-
-        // === Top apellido recurrente (solo categoría PERSONA) ===
-        const preps = new Set([
-            "de", "del", "la", "las", "los", "y", "el", "en",
-            "san", "santo", "santa", "don", "dona",
-        ]);
-        const apellidos = new Map();
-        for (const c of fuente) {
-            if ((c.categoria || "").trim().toUpperCase() !== "PERSONA") continue;
-            const palabras = (c.nombre_busqueda || "").split(/\s+/);
-            if (palabras.length === 0) continue;
-            const ultima = palabras[palabras.length - 1].toLowerCase();
-            if (preps.has(ultima) || /^\d/.test(ultima)) continue;
-            apellidos.set(ultima, (apellidos.get(ultima) || 0) + 1);
-        }
-        const apellidosTop = [...apellidos.entries()]
-            .filter(([, n]) => n >= 2)
-            .sort((a, b) => b[1] - a[1]);
-        if (apellidosTop.length >= 3) {
-            const top3 = apellidosTop.slice(0, 3)
-                .map(([a, n]) => `<strong>${a.charAt(0).toUpperCase() + a.slice(1)}</strong> (${n})`)
-                .join(", ");
-            items.push(`Los apellidos más recurrentes${lugar ? ` en ${lugar}` : " del callejero"} son ${top3}.`);
-        }
-
-        // === Tipo de odónimo más común ===
-        const tipos = new Map();
-        for (const c of fuente) {
-            const t = (c.tipo || "").trim();
-            if (t) tipos.set(t, (tipos.get(t) || 0) + 1);
-        }
-        const tiposTop = [...tipos.entries()].sort((a, b) => b[1] - a[1]);
-        if (tiposTop.length > 0) {
-            const [t, n] = tiposTop[0];
-            items.push(
-                `El tipo de odónimo más frecuente${lugar ? ` en ${lugar}` : ""} son las ` +
-                `<strong>${t}s</strong>, con <strong>${n.toLocaleString("es-AR")}</strong> entradas.`
-            );
-        }
-
-        // === Categoría más rara ===
-        const cats = new Map();
-        for (const c of fuente) {
-            const cat = (c.categoria || "").trim().toUpperCase();
-            if (cat) cats.set(cat, (cats.get(cat) || 0) + 1);
-        }
-        const catsTop = [...cats.entries()].sort((a, b) => a[1] - b[1]);
-        if (catsTop.length > 0 && fuente.length >= 30) {
-            const [cat, n] = catsTop[0];
-            items.push(
-                `La categoría con menos entradas${lugar ? ` en ${lugar}` : ""} es ` +
-                `<strong>${cat.toLowerCase()}</strong>, con solo <strong>${n}</strong> odónimos.`
-            );
-        }
-
+        const { datosSueltos, alAzar } = window.CuriosidadesCABA;
         $statsCuriosidades.innerHTML = "";
-        for (const html of items) {
+        for (const html of alAzar(datosSueltos(calles, geoCache, escapeHtml), DATOS_POR_APERTURA)) {
             const li = document.createElement("li");
             li.className = "curiosidad-item";
             li.innerHTML = html;
@@ -2996,20 +2928,40 @@
         }
     }
 
+    /** Las secciones curadas de curiosidades.json (cada item apunta a una
+     *  entrada por id) seguidas de las que calcula curiosidades.js. */
+    function seccionesCuriosidades() {
+        const porId = new Map(calles.map((c) => [c.id, c]));
+        const curadas = ((curiosidades && curiosidades.secciones) || []).map((s) => ({
+            ...s,
+            items: (s.items || []).map((item) => ({
+                ...item,
+                entradas: porId.has(item.id) ? [porId.get(item.id)] : [],
+            // Una entrada que ya no está en el Excel no tiene adónde llevar.
+            })).filter((item) => item.entradas.length > 0),
+        }));
+        return curadas
+            .concat(window.CuriosidadesCABA.secciones(calles, geoCache))
+            .filter((s) => s.items.length > 0);
+    }
+
     /**
-     * Renderiza las 5 secciones temáticas de curiosidades en el modal.
-     * Cada sección es colapsable (la primera abierta, el resto cerradas).
-     * Cada item es clickeable y abre la calle en el mapa.
+     * Renderiza las secciones de la pestaña Curiosidades, una sola vez: no
+     * cambian mientras la página está abierta. Cada una es colapsable, con un
+     * botón que dibuja juntas todas sus entradas. Una tarjeta abre su calle; si
+     * reúne varias (Avellaneda: avenida, parque y puente), lleva un botón por
+     * cada una.
      */
     function dibujarSeccionesCuriosidades() {
-        if (!$curiosidadesSecciones) return;
+        if (!$curiosidadesSecciones || $curiosidadesSecciones.querySelector("details")) return;
         $curiosidadesSecciones.innerHTML = "";
-        if (!curiosidades || !Array.isArray(curiosidades.secciones)) return;
 
-        for (let idx = 0; idx < curiosidades.secciones.length; idx++) {
-            const seccion = curiosidades.secciones[idx];
-            if (!seccion.items || seccion.items.length === 0) continue;
+        const abrir = (entrada) => {
+            cerrarEstadisticas();
+            seleccionarEntrada(entrada);
+        };
 
+        seccionesCuriosidades().forEach((seccion, idx) => {
             const details = document.createElement("details");
             details.className = "curiosidad-grupo";
             if (idx === 0) details.open = true;
@@ -3028,31 +2980,51 @@
                 details.appendChild(desc);
             }
 
+            const entradas = [...new Set(seccion.items.flatMap((i) => i.entradas))];
+            const verTodas = document.createElement("button");
+            verTodas.type = "button";
+            verTodas.className = "curiosidad-ver-todas";
+            verTodas.textContent = "Ver todas en el mapa";
+            verTodas.addEventListener("click", () => {
+                cerrarEstadisticas();
+                mostrarSeccionEnMapa(seccion.titulo, entradas);
+            });
+            details.appendChild(verTodas);
+
             const lista = document.createElement("ul");
             lista.className = "curiosidad-lista";
             for (const item of seccion.items) {
                 const li = document.createElement("li");
-                li.className = "curiosidad-card";
+                const varias = item.entradas.length > 1;
+                li.className = "curiosidad-card" + (varias ? " con-varias" : "");
                 li.innerHTML = `
                     <div class="curiosidad-card-head">
                         <span class="curiosidad-card-nombre">${escapeHtml(item.nombre)}</span>
-                        <span class="curiosidad-card-tipo">${escapeHtml(item.tipo)}</span>
+                        ${item.tipo ? `<span class="curiosidad-card-tipo">${escapeHtml(item.tipo)}</span>` : ""}
                     </div>
-                    <div class="curiosidad-card-identidad">${escapeHtml(item.identidad)}</div>
+                    ${item.identidad ? `<div class="curiosidad-card-identidad">${escapeHtml(item.identidad)}</div>` : ""}
                     <div class="curiosidad-card-texto">${escapeHtml(item.curiosidad)}</div>
                 `;
-                li.addEventListener("click", () => {
-                    const entrada = calles.find((c) => c.id === item.id);
-                    if (entrada) {
-                        cerrarEstadisticas();
-                        seleccionarEntrada(entrada);
+                if (varias) {
+                    const botones = document.createElement("div");
+                    botones.className = "curiosidad-card-entradas";
+                    for (const entrada of item.entradas) {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.textContent = entrada.tipo;
+                        btn.title = `${entrada.nombre_busqueda} (${entrada.tipo})`;
+                        btn.addEventListener("click", () => abrir(entrada));
+                        botones.appendChild(btn);
                     }
-                });
+                    li.appendChild(botones);
+                } else {
+                    li.addEventListener("click", () => abrir(item.entradas[0]));
+                }
                 lista.appendChild(li);
             }
             details.appendChild(lista);
             $curiosidadesSecciones.appendChild(details);
-        }
+        });
     }
 
     /** Pobla el select de categoría del ranking de barrios (una sola vez,
@@ -3191,10 +3163,7 @@
         // Ranking de barrios, según la categoría elegida en su propio select
         construirRankingBarrios($rankingCategoriaSelect ? $rankingCategoriaSelect.value : "");
 
-        // Sección "¿Sabías que…?" recibe el subset filtrado
-        dibujarCuriosidades(sub, ambito);
-
-        // Secciones temáticas se mantienen globales (son curaduría editorial)
+        dibujarDatosSueltos();
         dibujarSeccionesCuriosidades();
     }
 
