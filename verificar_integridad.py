@@ -24,6 +24,8 @@ Detecta:
       fuentes, o el DATA_VERSION de script.js no es el de esos archivos.
     - ?v= de script.js y styles.css en index.html que no corresponden al
       hash de su contenido actual (editaste uno y no corriste generar_min.py).
+    - Colores de categoría de api/_calle.js (vista previa al compartir)
+      distintos de los de script.js.
 
 No modifica nada — solo informa. Pensado para correrse a mano después
 de una tanda grande de ediciones, o antes de un "commitea y pushea".
@@ -37,6 +39,7 @@ problemas, 1 si encontró alguno (útil para un hook o CI).
 
 import json
 import math
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -84,6 +87,12 @@ def extension_m(geometria):
     dx = (max(lons) - min(lons)) * 111_320 * math.cos(math.radians(lat_media))
     dy = (max(lats) - min(lats)) * 110_950
     return math.hypot(dx, dy)
+
+
+def paleta(texto, nombre):
+    """{categoría: color} de una constante de colores de un .js."""
+    bloque = re.search(r"const " + nombre + r" = \{(.*?)\};", texto, re.S)
+    return dict(re.findall(r'"([^"]+)":\s*"(#[0-9a-f]{6})"', bloque.group(1))) if bloque else None
 
 
 def main():
@@ -230,6 +239,17 @@ def main():
         print("      Regenerar con: python generar_min.py")
     else:
         print("[OK] ?v= de " + " y ".join(generar_min.ASSETS) + " en index.html al día.")
+
+    # ---- 8. colores de api/_calle.js iguales a los de script.js ----
+    texto_api = (generar_min.RAIZ / "api" / "_calle.js").read_text(encoding="utf-8")
+    texto_script = generar_min.SCRIPT_JS.read_text(encoding="utf-8")
+    distintas = [p for p in ("COLORES_CATEGORIA", "COLORES_CATEGORIA_TEXTO")
+                 if paleta(texto_api, p) != paleta(texto_script, p)]
+    if distintas:
+        problemas += len(distintas)
+        print(f"[FALLA] {' y '.join(distintas)}: api/_calle.js no coincide con script.js.")
+    else:
+        print("[OK] Colores de api/_calle.js iguales a los de script.js.")
 
     print()
     print(f"Total: {len(calles)} calles, {len(cache)} geometrías, {len(fotos)} fotos.")
