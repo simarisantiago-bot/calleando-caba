@@ -40,7 +40,7 @@ SCRIPT_JS = RAIZ / "script.js"
 INDEX_HTML = RAIZ / "index.html"
 
 # Archivos estáticos que index.html carga con ?v=<hash del contenido>.
-ASSETS = ("styles.css", "script.js")
+ASSETS = ("styles.css", "curiosidades.js", "script.js")
 
 DECIMALES = 5
 TOLERANCIA = 0.00002  # grados (~2 m en CABA)

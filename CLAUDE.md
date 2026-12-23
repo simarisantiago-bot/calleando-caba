@@ -5,7 +5,8 @@ de la Ciudad de Buenos Aires con su historia y descripción.
 
 ## Arquitectura
 
-- **Frontend estático**: `index.html` + `styles.css` + `script.js`. Sin build step.
+- **Frontend estático**: `index.html` + `styles.css` + `script.js` +
+  `curiosidades.js`. Sin build step.
 - **Funciones de Vercel**: `api/`, solo para la vista previa de los links a una
   calle (ver "Vista previa por calle al compartir").
 - **Mapa**: Leaflet 1.9.4 vía CDN, mapas base raster de CARTO (Positron por
@@ -76,12 +77,12 @@ al compartir: commitearlo junto con lo demás. `verificar_integridad.py` falla s
 `data/min/`, `DATA_VERSION` o ese archivo quedaron atrás de los fuentes. Si se agrega un campo nuevo que el frontend tiene que leer, sumarlo a
 `CAMPOS_CALLE` / `CAMPOS_GEO` / `PROPS_BARRIO` en `generar_min.py`.
 
-### Versionado de `script.js` y `styles.css` (`?v=` en `index.html`)
-`index.html` carga `styles.css?v=<hash>` y `script.js?v=<hash>`, con un hash
+### Versionado de `script.js`, `curiosidades.js` y `styles.css` (`?v=` en `index.html`)
+`index.html` carga cada uno con `?v=<hash>`, con un hash
 corto del contenido de cada archivo. Los pone `generar_min.py` al final, después
 de escribir `DATA_VERSION` (el hash de `script.js` la incluye: si cambian los
 datos, cambia también el `?v=` del script). **Correrlo también después de
-editar `script.js` o `styles.css`**, aunque no se hayan tocado datos, y commitear
+editar `script.js`, `curiosidades.js` o `styles.css`**, aunque no se hayan tocado datos, y commitear
 `index.html` junto con ellos; si `data/` no cambió, `data/min/` queda igual.
 El hash se calcula con finales de línea LF (como están en el repo y como los
 sirve Vercel), así da lo mismo en cualquier checkout aunque en disco sean CRLF.
@@ -244,6 +245,21 @@ tocar `geo_cache.json`:
 python asignar_barrios.py
 python asignar_barrios.py --mostrar "rivadavia|avenida"   # detalle en metros
 ```
+
+### Curiosidades y "¿Sabías que…?" (`curiosidades.js`)
+Cuentas puras sobre los datos ya cargados, sin DOM: `script.js` las dibuja.
+- **Secciones**: tres curadas en `data/curiosidades.json` (cada item apunta a un
+  id; si el id no existe, la tarjeta no se muestra) y once calculadas en
+  `secciones()`, donde solo se escriben el título y la descripción.
+- **Datos sueltos**: `datosSueltos()` los arma todos y se muestran 4 al azar.
+- **Fechas**: `aniosDeVida()` solo acepta "(1791-1850)" en el primer paréntesis.
+  Las dudosas ("?-1807", "¿1472?-1538") no cuentan para ningún récord.
+- **Homenajeado, no nombre**: se agrupa por nombre completo y fechas de la
+  descripción; la avenida Avellaneda (Marco) no es el parque (Nicolás).
+- **Largos**: se miden por el eje (`largoPorEje()`); sumar los trazos cuenta dos
+  veces las avenidas de doble mano (la General Paz daba 82 km en vez de 25).
+- "Ver todas en el mapa" usa `seccionActiva`, que reemplaza a `categoriaActiva`:
+  nunca hay una sección y una categoría a la vez.
 
 ### Mapa base y temas
 Los tres temas de `TEMAS` en `script.js` son mapas base raster de CARTO, con
