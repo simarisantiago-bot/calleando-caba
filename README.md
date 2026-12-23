@@ -9,7 +9,7 @@ con su historia y descripción de a quién o qué hace referencia.
 ```powershell
 python build_data.py
 ```
-Esto lee `calleando.xlsx` y crea `data/calles.json` con ~2.964 entradas.
+Esto lee `calleando.xlsx` y crea `data/calles.json` con ~3.139 entradas.
 
 ### 2. Probar localmente
 ```powershell
@@ -42,9 +42,14 @@ redeploya automáticamente.
 
 ## Cuando edites el Excel
 
+Los datos se editan solo en `calleando.xlsx`; `data/calles.json` se genera y no
+se toca a mano.
+
 ```powershell
 python build_data.py
-git add data/calles.json calleando.xlsx
+python generar_min.py
+python verificar_integridad.py
+git add data/calles.json data/min script.js index.html calleando.xlsx
 git commit -m "actualizar calles"
 git push
 ```

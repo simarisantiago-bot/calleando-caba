@@ -8,7 +8,9 @@ de la Ciudad de Buenos Aires con su historia y descripción.
 - **Frontend estático**: `index.html` + `styles.css` + `script.js`. Sin build step.
 - **Mapa**: Leaflet 1.9.4 vía CDN, mapas base raster de CARTO (Positron por
   defecto; ver "Mapa base y temas").
-- **Datos**: `data/calles.json` (generado desde `calleando.xlsx` con `build_data.py`).
+- **Datos**: `calleando.xlsx` es la única fuente de nombres, categorías, tipos y
+  descripciones. `data/calles.json` se genera desde ahí con `build_data.py` y
+  **nunca se edita a mano**.
 - **Datos para producción**: el sitio carga `data/min/`, versiones livianas de los
   fuentes de `data/` que arma `generar_min.py`. Los fuentes no se tocan.
 - **Geocoding**: Nominatim de OpenStreetMap en vivo, con cache en `localStorage`.
@@ -26,15 +28,32 @@ calleando.xlsx  ──build_data.py──>  data/calles.json
 
 ## Workflows
 
-### Actualizar los datos del Excel
+### Actualizar los datos (siempre en el Excel)
+Altas, bajas y correcciones de odónimos se hacen **solo en `calleando.xlsx`**, y
+después se corren los tres scripts en este orden:
 ```powershell
-# Editar calleando.xlsx
+# Editar calleando.xlsx, guardar y cerrar
 python build_data.py
 python generar_min.py
+python verificar_integridad.py
 git add data/calles.json data/min script.js index.html calleando.xlsx
 git commit -m "actualizar datos"
 git push
 ```
+- **No tocar `data/calles.json`**, ni a mano ni desde un script:
+  `build_data.py` lo pisa. `verificar_integridad.py` falla si no es exactamente
+  lo que genera el Excel. Claude también edita el Excel (con openpyxl, sobre el
+  archivo existente, conservando formato y filtros), no el JSON.
+- El `.xlsx` es binario: el diff legible para revisar es el de `calles.json`.
+  Dos ramas que toquen el Excel no se pueden mergear solas.
+- Cambiar el nombre o el tipo cambia el id (`clave|tipo`), que también es la
+  clave de `geo_cache.json`, `calle_barrios.json` y `fotos.json`: hay que
+  renombrarla ahí o la entrada queda sin geometría ni foto.
+- `build_data.py` avisa de las filas que no puede usar: ids repetidos, filas sin
+  nombre y nombres que Excel convirtió en fecha al tipearlos ("17 DE MAYO"; se
+  arregla con la celda en formato Texto).
+- Las hojas tienen filtros puestos por tipo: si falta una plaza, probablemente
+  esté oculta por el filtro.
 
 ### Regenerar `data/min/` (después de cualquier cambio en `data/`)
 El sitio no lee los fuentes de `data/` sino `data/min/`: coordenadas a 5
@@ -154,6 +173,11 @@ python verificar_caba.py --actualizar-limite
 
 - Las 27 hojas del Excel se organizan por letra inicial (A-Z + Ñ).
 - Columnas esperadas: `NOMBRE`, `CATEGORÍA`, `TIPO DE ODÓNIMO`, `DESCRIPCIÓN`.
+- Columnas opcionales, casi siempre vacías:
+  - `NOMBRE BÚSQUEDA`: el nombre a mostrar y geocodificar cuando la normalización
+    automática no da bien ("Juan XXIII", "Edmundo D'Amicis").
+  - `CLAVE`: la clave interna cuando no sale del nombre. Solo la usan los barrios
+    La Paternal, Monserrat y Parque Avellaneda; no cambiarla.
 - Los nombres en formato `"APELLIDO, NOMBRE"` se normalizan a `"Nombre Apellido"`
   antes de geocodificar (Nominatim no entiende el formato apellido,nombre).
 - Tipos clasificados como línea (polyline azul): `calle, avenida, pasaje peatonal,

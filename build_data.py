@@ -6,11 +6,27 @@ normaliza los nombres del formato "APELLIDO, NOMBRE" a "Nombre Apellido"
 para mejorar la tasa de exito del geocoding, y guarda un JSON
 listo para consumir desde el navegador.
 
+La columna opcional "NOMBRE BÚSQUEDA" pisa esa normalización cuando no da
+el resultado correcto: números romanos ("Juan XXIII", no "Juan Xxiii"),
+apóstrofos ("D'Amicis"), comillas ("Ernesto “Che” Guevara") o nombres
+con una coma que no separa apellido de nombre ("Provincia de Tierra del
+Fuego, Antártida e Islas del Atlántico Sur"). Si está vacía, se normaliza
+como siempre.
+
+La columna opcional "CLAVE" pisa la clave interna (la primera mitad del id,
+"clave|tipo") cuando no sale del nombre visible. La usan tres barrios:
+La Paternal ("paternal"), Monserrat ("montserrat") y Parque Avellaneda
+("presidente nicolas avellaneda"). Cambiarla rompe los links compartidos y
+deja huérfanas la geometría y la foto de la entrada.
+
+El Excel es la única fuente de estos datos: data/calles.json no se edita a
+mano. verificar_integridad.py falla si no es exactamente lo que sale de acá.
+
 Uso:
     python build_data.py
 
 Salida:
-    data/calles.json   (~3141 entradas)
+    data/calles.json   (~3139 entradas)
 """
 
 import json
@@ -29,6 +45,8 @@ COL_NOMBRE = "NOMBRE"
 COL_CATEGORIA = "CATEGORÍA"
 COL_TIPO = "TIPO DE ODÓNIMO"
 COL_DESC = "DESCRIPCIÓN"
+COL_NOMBRE_BUSQUEDA = "NOMBRE BÚSQUEDA"  # opcional: pisa normalizar_nombre_busqueda()
+COL_CLAVE = "CLAVE"  # opcional: pisa la clave que sale del nombre de búsqueda
 
 
 def normalizar_nombre_busqueda(nombre: str) -> str:
@@ -76,50 +94,55 @@ def clave_busqueda(texto: str) -> str:
     return s
 
 
-def procesar():
+def generar():
+    """
+    Lee el Excel y devuelve (registros, avisos), sin escribir nada.
+    Los avisos son filas que no llegan a calles.json y hay que corregir.
+    """
     if not EXCEL_PATH.exists():
         raise SystemExit(f"No se encontró el archivo: {EXCEL_PATH}")
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    xl = pd.ExcelFile(EXCEL_PATH)
-    hojas_calles = [s for s in xl.sheet_names if s.lower().startswith("letra")]
-    print(f"Procesando {len(hojas_calles)} hojas...")
-
     registros = []
+    avisos = []
     nombres_vistos = set()
 
-    for hoja in hojas_calles:
-        df = pd.read_excel(EXCEL_PATH, sheet_name=hoja)
+    with pd.ExcelFile(EXCEL_PATH) as xl:
+        hojas = {s: xl.parse(s) for s in xl.sheet_names if s.lower().startswith("letra")}
 
+    for hoja, df in hojas.items():
         # Verificar columnas (algunas hojas podrían tener variaciones)
         cols = {c.strip(): c for c in df.columns if isinstance(c, str)}
         if COL_NOMBRE not in cols:
-            print(f"  AVISO: hoja '{hoja}' no tiene columna '{COL_NOMBRE}'. Salto.")
+            avisos.append(f"hoja '{hoja}': no tiene columna '{COL_NOMBRE}', se saltea entera")
             continue
 
-        for _, fila in df.iterrows():
-            nombre_raw = fila.get(cols.get(COL_NOMBRE, COL_NOMBRE))
+        def texto(fila, columna):
+            valor = fila.get(cols.get(columna, columna))
+            return str(valor).strip() if pd.notna(valor) else ""
+
+        for n_fila, (_, fila) in enumerate(df.iterrows(), start=2):
+            nombre_raw = fila.get(cols[COL_NOMBRE])
             if not isinstance(nombre_raw, str) or not nombre_raw.strip():
+                # Excel convierte solo "17 DE MAYO" en una fecha al tipearlo.
+                if pd.notna(nombre_raw) and not isinstance(nombre_raw, str):
+                    avisos.append(f"{hoja}, fila {n_fila}: el nombre no es texto "
+                                  f"({nombre_raw}); poner la celda en formato Texto")
+                elif any(texto(fila, c) for c in (COL_CATEGORIA, COL_TIPO, COL_DESC)):
+                    avisos.append(f"{hoja}, fila {n_fila}: tiene datos pero no nombre")
                 continue
 
             nombre_raw = nombre_raw.strip()
-            categoria = fila.get(cols.get(COL_CATEGORIA, COL_CATEGORIA), "")
-            tipo = fila.get(cols.get(COL_TIPO, COL_TIPO), "")
-            descripcion = fila.get(cols.get(COL_DESC, COL_DESC), "")
-
-            categoria = str(categoria).strip() if pd.notna(categoria) else ""
-            tipo = str(tipo).strip().lower() if pd.notna(tipo) else ""
-            descripcion = str(descripcion).strip() if pd.notna(descripcion) else ""
-
-            nombre_geocoding = normalizar_nombre_busqueda(nombre_raw)
-            clave = clave_busqueda(nombre_geocoding)
+            tipo = texto(fila, COL_TIPO).lower()
+            nombre_geocoding = (texto(fila, COL_NOMBRE_BUSQUEDA)
+                                or normalizar_nombre_busqueda(nombre_raw))
+            clave = clave_busqueda(texto(fila, COL_CLAVE) or nombre_geocoding)
             # id único = clave + tipo (permite homónimos con tipos distintos:
             # "Almagro|barrio", "Almagro|calle", "Almagro|plaza")
             id_unico = f"{clave}|{tipo}"
 
-            # Dedup ahora por (clave, tipo) — solo descarta filas idénticas
+            # Dedup por (clave, tipo): queda la primera fila
             if id_unico in nombres_vistos:
+                avisos.append(f"{hoja}, fila {n_fila}: '{id_unico}' está repetido, se ignora")
                 continue
             nombres_vistos.add(id_unico)
 
@@ -128,21 +151,30 @@ def procesar():
                 "nombre_busqueda": nombre_geocoding,
                 "clave": clave,
                 "id": id_unico,
-                "categoria": categoria,
+                "categoria": texto(fila, COL_CATEGORIA),
                 "tipo": tipo,
-                "descripcion": descripcion,
+                "descripcion": texto(fila, COL_DESC),
                 "letra": hoja.replace("Letra ", "").strip(),
             })
 
-        print(f"  {hoja}: {len(df)} filas -> {len(registros)} acumuladas")
-
     # Ordenar alfabéticamente por nombre normalizado (mejora el autocomplete)
     registros.sort(key=lambda r: r["clave"])
+    return registros, avisos
 
-    with OUTPUT_PATH.open("w", encoding="utf-8") as f:
-        json.dump(registros, f, ensure_ascii=False, indent=2)
 
-    print(f"\nGuardado: {OUTPUT_PATH}")
+def serializar(registros) -> bytes:
+    """El contenido exacto de calles.json: indentado, UTF-8 sin escapes y CRLF."""
+    texto = json.dumps(registros, ensure_ascii=False, indent=2)
+    return texto.replace("\n", "\r\n").encode("utf-8")
+
+
+def procesar():
+    registros, avisos = generar()
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_bytes(serializar(registros))
+
+    print(f"Guardado: {OUTPUT_PATH}")
     print(f"Total entradas únicas: {len(registros)}")
 
     # Resumen por tipo
@@ -152,6 +184,11 @@ def procesar():
     print("\nDistribución por tipo:")
     for t, n in sorted(tipos.items(), key=lambda x: -x[1]):
         print(f"  {t or '(sin tipo)':20s} {n}")
+
+    if avisos:
+        print(f"\nAVISO: {len(avisos)} fila(s) del Excel para corregir:")
+        for a in avisos:
+            print(f"  - {a}")
 
 
 if __name__ == "__main__":
