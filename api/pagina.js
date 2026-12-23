@@ -57,3 +57,6 @@ export function GET(request) {
         },
     });
 }
+
+// Algunos lectores de links preguntan primero con HEAD; sin esto Vercel da 405.
+export const HEAD = GET;
