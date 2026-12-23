@@ -47,3 +47,6 @@ data/_wikidata_cache.json
 
 # Reporte de auditar_lineas.py (regenerable)
 data/auditoria_lineas.csv
+
+# Dependencias de api/ (npm install)
+node_modules/

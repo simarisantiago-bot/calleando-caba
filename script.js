@@ -1262,9 +1262,16 @@
     }
 
     // ---------- Links compartibles a una calle ----------
+    const TITULO_GENERAL = "Calleando CABA · Mapa interactivo";
+
     // Refleja la calle seleccionada en la URL (?c=<id>) sin recargar, para
     // poder compartir un link directo. La app la abre al cargar (ver main()).
     function actualizarURL(entrada) {
+        // api/pagina.js pone el nombre de la calle del link en <title>: al pasar
+        // a otra calle, o al cerrar, la pestaña vuelve al título general.
+        if (new URLSearchParams(location.search).get("c") !== entrada.id) {
+            document.title = TITULO_GENERAL;
+        }
         try {
             history.replaceState(null, "",
                 location.pathname + "?c=" + encodeURIComponent(entrada.id));
@@ -1272,6 +1279,7 @@
     }
 
     function limpiarURL() {
+        document.title = TITULO_GENERAL;
         try { history.replaceState(null, "", location.pathname); } catch (_) {}
     }
 

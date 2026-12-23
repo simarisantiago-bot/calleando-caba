@@ -1,0 +1,9 @@
+{
+  "name": "calleando-caba",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "dependencies": {
+    "@vercel/og": "1.4.0"
+  }
+}

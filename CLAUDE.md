@@ -6,6 +6,8 @@ de la Ciudad de Buenos Aires con su historia y descripción.
 ## Arquitectura
 
 - **Frontend estático**: `index.html` + `styles.css` + `script.js`. Sin build step.
+- **Funciones de Vercel**: `api/`, solo para la vista previa de los links a una
+  calle (ver "Vista previa por calle al compartir").
 - **Mapa**: Leaflet 1.9.4 vía CDN, mapas base raster de CARTO (Positron por
   defecto; ver "Mapa base y temas").
 - **Datos**: `calleando.xlsx` es la única fuente de nombres, categorías, tipos y
@@ -135,7 +137,7 @@ atribución de Commons. Vale la pena aunque ya se vea bien: la búsqueda en vivo
 no es determinista —dos corridas del mismo día dan artículos distintos para un
 puñado de entradas— y además cada visitante la repite contra Wikipedia.
 
-### Imágenes para compartir (`og-image.png`, `apple-touch-icon.png`)
+### Imágenes para compartir (`og-image.png`, `api/_fondo.png`, `apple-touch-icon.png`)
 Salen de las plantillas de `og/`, capturadas con Playwright (usa el Chrome o
 Edge instalado). El mapa de fondo se arma con `barrios.geojson`,
 `geo_cache.json` y `limite_caba.json`, así que conviene regenerarlas después
@@ -280,35 +282,41 @@ retina. CARTO sirve raster hasta zoom 18; el 19 se amplía (`maxNativeZoom`).
   La tasa de aciertos esperada ronda 50-70%.
 - El cache de geocoding está por navegador; cada visitante reconstruye el suyo.
 
-## Pendiente: vista previa por calle al compartir
+## Vista previa por calle al compartir (`api/`)
 
-Hoy todo link compartido, incluido `/?c=<id>`, muestra la misma `og-image.png`:
-los scrapers de WhatsApp, X y Facebook no ejecutan JS, así que solo ven el
-`index.html` estático. Propuesta (no implementada, decidir antes de empezar):
+Los scrapers de WhatsApp, X y Facebook no ejecutan JS: leen el HTML que
+devuelve el servidor. Para que cada link `/?c=<clave|tipo>` tenga su vista previa:
 
-1. **Metas por calle sin middleware.** Una regla en `vercel.json` que mande
-   `/` a una función solo cuando hay `c`:
-   `{"source": "/", "has": [{"type": "query", "key": "c"}], "destination": "/api/pagina"}`.
-   `api/pagina` lee `index.html`, busca la entrada en `calles.json` (por id y,
-   como hace `script.js`, también por clave) y reemplaza título, descripción,
-   `og:url` y `og:image` → `/api/og?c=<id>`. El resto del HTML no cambia, así
-   que la app funciona igual; las visitas sin `c` siguen siendo estáticas.
-   Edge Middleware también sirve, pero corre en todas las requests.
-2. **`api/og` con `@vercel/og`** (Satori): PNG 1200x630 con nombre, categoría
-   en su color y el inicio de la descripción. `geo_cache.json` (9 MB) es
-   demasiado para cargarlo por llamada: precomputar un JSON chico con
-   geometrías simplificadas, o marcar solo el centroide sobre la silueta de
-   CABA. Responder con `Cache-Control: public, s-maxage=31536000, immutable`
-   para que cada imagen se genere una vez y la sirva la CDN.
-3. **Cambios:** `package.json` con `@vercel/og` (el frontend sigue sin build;
-   Vercel solo compila `api/`), carpeta `api/`, Narnoor como `.ttf` en el repo
-   (Satori no lee Google Fonts por CSS) y la regla nueva en `vercel.json`.
+- **`routes` en `vercel.json`** manda `/` a `api/pagina` solo si la URL trae `c`;
+  sin `c`, el `index.html` sigue siendo estático. **Tiene que ser `routes` y no
+  `rewrites`**: los rewrites corren después de los archivos estáticos y, como
+  `index.html` existe en `/`, la regla nunca se aplicaría.
+  Los headers de caché también van ahí, con `continue: true`, y no en `headers`.
+  El orden importa: la regla de `c` primero, y `/data/min` después de `/data`.
+- **`api/pagina.js`** devuelve `index.html` con título, descripción, `og:url` y
+  `og:image` de la calle. Si `c` no existe o algo falla, `index.html` tal cual.
+  Reemplaza las metas por nombre: si se agrega o cambia una en `index.html`,
+  mantener el formato `<meta property="…" content="…" />` en una línea.
+- **`api/og.js`** dibuja el PNG de 1200x630 con `@vercel/og` sobre
+  `api/_fondo.png` (lo arma `generar_og.py`). WhatsApp no muestra imágenes de más
+  de ~300 KB y Vercel no reduce la paleta: por eso el fondo va sin las calles
+  grises, y quedan en ~215 KB. Satori solo entiende flexbox y fuentes
+  TTF/OTF/WOFF; Narnoor está en `api/_fuentes/` (licencia OFL).
+- **`api/_calle.js`**: lo compartido. Los colores son copia de los de `script.js`;
+  `verificar_integridad.py` avisa si difieren.
 
-Plan Hobby: alcanza para un proyecto personal no comercial; con la caché larga
-el consumo es ~1 invocación por calle compartida. Revisar las cuotas vigentes
-en la página de precios de Vercel antes de decidir.
-Descartado: generar ~3139 páginas `/c/<id>.html` + PNG estáticos (>100 MB en el
-repo, regenerar con cada cambio de datos y otro formato de link).
+**Caché**: la CDN guarda página e imagen hasta un año, por región y por deploy
+(cada push arranca con la caché vacía). La URL de la imagen lleva `v=<hash>` de
+los datos de la calle; **si cambia el diseño, subir `VERSION_DISENO`** en
+`_calle.js`. WhatsApp y Facebook guardan además su propia copia: para refrescar
+un link ya compartido, usar el Sharing Debugger de Facebook.
+
+El sitio sigue sin build step: `package.json` es solo para `api/`. Con
+`python -m http.server` estas funciones no corren (la app anda igual); se
+prueban en un deploy de preview o importando los `GET` desde Node.
+
+Plan Hobby (dic. 2026): 1.000.000 de invocaciones, 4 h de CPU y 100 GB de
+transferencia por mes, uso personal no comercial. Al pasarse no cobra: pausa.
 
 ## Pendiente: carga en dos etapas (buscador antes que las geometrías)
 

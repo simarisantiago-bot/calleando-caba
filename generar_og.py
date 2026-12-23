@@ -1,9 +1,10 @@
 """Genera las imágenes estáticas para compartir el sitio.
 
     og-image.png          1200x630  vista previa en WhatsApp, X, Facebook...
+    api/_fondo.png        1200x630  fondo de las vistas previas por calle (api/og.js)
     apple-touch-icon.png   180x180  ícono al agregar el sitio a la pantalla de inicio
 
-Las dos salen de plantillas HTML en og/, capturadas con Playwright. El mapa de
+Salen de plantillas HTML en og/, capturadas con Playwright. El mapa de
 fondo de la og-image se arma acá con los datos del propio sitio: los barrios
 de data/barrios.geojson, todas las calles de data/geo_cache.json en gris y
 las avenidas en azul, y el límite de data/limite_caba.json.
@@ -38,6 +39,15 @@ MARGEN = 20
 
 # Tipos que se dibujan como avenida (azules); el resto de las líneas va en gris.
 TIPOS_AVENIDA = {"avenida", "autopista"}
+
+# Fondo de las vistas previas por calle: la misma plantilla sin el texto (lo
+# escribe api/og.js), con el mapa más a la derecha y sin las calles grises.
+# Vercel no reduce la paleta del PNG final, y con ellas pasaría de 300 KB.
+CSS_FONDO = """<style>
+    .texto, .calle { display: none; }
+    .mapa { right: -250px; }
+    .fundido { background: linear-gradient(90deg, #f3f5f8 0%, #f3f5f8 58%, rgba(243,245,248,0) 82%); }
+</style></head>"""
 
 
 def proyector(anillos):
@@ -161,6 +171,7 @@ def main():
     with sync_playwright() as pw:
         nav = abrir_navegador(pw)
         capturar(nav, html_og, 1200, 630, RAIZ / "og-image.png", paleta=True)
+        capturar(nav, html_og.replace("</head>", CSS_FONDO), 1200, 630, RAIZ / "api" / "_fondo.png", paleta=True)
         capturar(nav, plantilla_icono, 180, 180, RAIZ / "apple-touch-icon.png", paleta=True)
         nav.close()
 
