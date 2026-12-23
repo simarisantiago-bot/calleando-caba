@@ -299,6 +299,21 @@ retina. CARTO sirve raster hasta zoom 18; el 19 se amplía (`maxNativeZoom`).
   La tasa de aciertos esperada ronda 50-70%.
 - El cache de geocoding está por navegador; cada visitante reconstruye el suyo.
 
+## Datos a verificar en el Excel
+
+Errores probables que no se corrigieron porque falta confirmar el dato con una
+fuente. Al resolver uno, corregirlo en `calleando.xlsx` y sacarlo de acá.
+
+- **Puerto Madero** (barrio, hoja P): dice que el Dique 2 se habilitó el
+  "28-91890". Falta un guion: ¿28-9-1890?
+- **Francisco A. Sicardi** (plaza, hoja S): dice "(1865-1927)" y que "actúa en la
+  epidemia de cólera de 1866", con un año de edad. ¿Nació en 1856, o está mal el
+  año de la epidemia?
+- **Alberto Mortz** (calle, hoja M): la descripción es solo "¿?". Falta averiguar
+  quién fue.
+- **Suizo** (sendero peatonal, hoja S): la descripción es solo "¿?". Falta
+  averiguar a qué se refiere el nombre.
+
 ## Vista previa por calle al compartir (`api/`)
 
 Los scrapers de WhatsApp, X y Facebook no ejecutan JS: leen el HTML que
