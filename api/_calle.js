@@ -53,6 +53,17 @@ export function buscarCalle(c) {
     return calles.find((x) => x.id === c) || calles.find((x) => x.clave === c) || null;
 }
 
+let geometrias = null;
+
+/** Qué marcar en el mapa de la vista previa: { l: líneas }, { a: anillos } o
+ *  { p: punto }, en lon/lat. Lo arma generar_min.py. */
+function geometriasApi() {
+    geometrias ??= JSON.parse(leer("api/_geometrias.json", "utf-8"));
+    return geometrias;
+}
+export const marcaDe = (calle) => geometriasApi().marcas[calle.id] || null;
+export const proyeccionDelFondo = () => geometriasApi().proyeccion;
+
 const limpiar = (s) => (s || "").normalize("NFC").replace(/\s+/g, " ").trim();
 
 export const nombreDe = (calle) => limpiar(calle.nombre_busqueda || calle.nombre_original);
@@ -60,8 +71,23 @@ export const tipoDe = (calle) => limpiar(calle.tipo).toLowerCase();
 
 /** Principio de la descripción, cortado en una palabra entera. Vacío si no hay
  *  texto (algunas entradas dicen solo "¿?"). */
-export function resumenDe(calle, max) {
+export const resumenDe = (calle, max) => resumir(limpiar(calle.descripcion), max);
+
+const comparable = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
+/** Como resumenDe, sin el nombre del comienzo ("Yatay: batalla…" → "Batalla…"):
+ *  en la imagen queda justo debajo del título, que ya lo dice. */
+export function resumenSinNombre(calle, max) {
     const texto = limpiar(calle.descripcion);
+    const dosPuntos = texto.indexOf(":");
+    const resto = texto.slice(dosPuntos + 1).trim();
+    if (dosPuntos < 0 || !resto || comparable(texto.slice(0, dosPuntos)) !== comparable(nombreDe(calle))) {
+        return resumir(texto, max);
+    }
+    return resumir(resto.replace(/\p{L}/u, (letra) => letra.toUpperCase()), max);
+}
+
+function resumir(texto, max) {
     if (!/\p{L}/u.test(texto)) return "";
     if (texto.length <= max) return texto;
     const corte = texto.slice(0, max);
@@ -69,13 +95,13 @@ export function resumenDe(calle, max) {
 }
 
 // Subirla al cambiar el diseño de la imagen.
-const VERSION_DISENO = 1;
+const VERSION_DISENO = 2;
 
-/** Ruta de la imagen. El v= cambia con los datos de la calle, así las redes,
+/** Ruta de la imagen. El v= cambia con los datos y el trazado de la calle, así las redes,
  *  que guardan cada imagen por URL, bajan la nueva después de una corrección. */
 export function rutaImagen(calle) {
     const v = createHash("sha256")
-        .update(JSON.stringify([VERSION_DISENO, calle]))
+        .update(JSON.stringify([VERSION_DISENO, calle, marcaDe(calle)]))
         .digest("hex").slice(0, 10);
     return `/api/og?c=${encodeURIComponent(calle.id)}&v=${v}`;
 }

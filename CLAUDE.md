@@ -38,7 +38,7 @@ después se corren los tres scripts en este orden:
 python build_data.py
 python generar_min.py
 python verificar_integridad.py
-git add data/calles.json data/min script.js index.html calleando.xlsx
+git add data/calles.json data/min api/_geometrias.json script.js index.html calleando.xlsx
 git commit -m "actualizar datos"
 git push
 ```
@@ -71,8 +71,9 @@ python generar_min.py
 También reescribe la línea `const DATA_VERSION = {...}` de `script.js` con un hash
 de cada archivo, que va como `?v=` en las URLs: así la caché larga de
 `/data/min/*` (`vercel.json`) se invalida sola cuando cambian los datos.
-`verificar_integridad.py` falla si `data/min/` o `DATA_VERSION` quedaron atrás de
-los fuentes. Si se agrega un campo nuevo que el frontend tiene que leer, sumarlo a
+También arma `api/_geometrias.json`, lo que se marca en el mapa de la vista previa
+al compartir: commitearlo junto con lo demás. `verificar_integridad.py` falla si
+`data/min/`, `DATA_VERSION` o ese archivo quedaron atrás de los fuentes. Si se agrega un campo nuevo que el frontend tiene que leer, sumarlo a
 `CAMPOS_CALLE` / `CAMPOS_GEO` / `PROPS_BARRIO` en `generar_min.py`.
 
 ### Versionado de `script.js` y `styles.css` (`?v=` en `index.html`)
@@ -298,9 +299,14 @@ devuelve el servidor. Para que cada link `/?c=<clave|tipo>` tenga su vista previ
   Reemplaza las metas por nombre: si se agrega o cambia una en `index.html`,
   mantener el formato `<meta property="…" content="…" />` en una línea.
 - **`api/og.js`** dibuja el PNG de 1200x630 con `@vercel/og` sobre
-  `api/_fondo.png` (lo arma `generar_og.py`). WhatsApp no muestra imágenes de más
+  `api/_fondo.png` (lo arma `generar_og.py`), y marca la calle en el mapa con el
+  color de su categoría. Lo que marca sale de `api/_geometrias.json` (~310 KB, lo
+  arma `generar_min.py`): línea, área, o punto si mide menos de ~500 m
+  (`MINIMO_PX`). La posición del mapa está en `FONDO_*` de `generar_min.py`: si
+  se cambia, correr los dos scripts o los trazos quedan corridos. En la imagen,
+  la descripción va sin el nombre del comienzo ("Yatay: batalla…"). WhatsApp no muestra imágenes de más
   de ~300 KB y Vercel no reduce la paleta: por eso el fondo va sin las calles
-  grises, y quedan en ~215 KB. Satori solo entiende flexbox y fuentes
+  grises, y quedan en ~150 KB. Satori solo entiende flexbox y fuentes
   TTF/OTF/WOFF; Narnoor está en `api/_fuentes/` (licencia OFL).
 - **`api/_calle.js`**: lo compartido. Los colores son copia de los de `script.js`;
   `verificar_integridad.py` avisa si difieren.

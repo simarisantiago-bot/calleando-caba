@@ -28,7 +28,7 @@
         }
     ],
     "functions": {
-        "api/pagina.js": { "includeFiles": "{index.html,data/min/calles.json}" },
-        "api/og.js": { "includeFiles": "{api/_fondo.png,api/_fuentes/*.ttf,data/min/calles.json}" }
+        "api/pagina.js": { "includeFiles": "{index.html,api/_geometrias.json,data/min/calles.json}" },
+        "api/og.js": { "includeFiles": "{api/_fondo.png,api/_geometrias.json,api/_fuentes/*.ttf,data/min/calles.json}" }
     }
 }

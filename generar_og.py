@@ -23,51 +23,44 @@ Uso:
 """
 
 import json
-import math
 from pathlib import Path
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
+from generar_min import (
+    FONDO_ARRIBA, FONDO_ESCALA, FONDO_IZQUIERDA, proyeccion_mapa,
+    MAPA_ALTO as ALTO, MAPA_ANCHO as ANCHO,
+)
+
 RAIZ = Path(__file__).resolve().parent
 DATA = RAIZ / "data"
 OG = RAIZ / "og"
-
-# Lienzo del SVG del mapa: el mismo tamaño que .mapa en plantilla_og.html.
-ANCHO, ALTO = 720, 710
-MARGEN = 20
 
 # Tipos que se dibujan como avenida (azules); el resto de las líneas va en gris.
 TIPOS_AVENIDA = {"avenida", "autopista"}
 
 # Fondo de las vistas previas por calle: la misma plantilla sin el texto (lo
-# escribe api/og.js), con el mapa más a la derecha y sin las calles grises.
+# escribe api/og.js), con la Ciudad entera a la derecha y en tonos apagados,
+# para que resalte la calle que marca api/og.js. Va sin las calles grises:
 # Vercel no reduce la paleta del PNG final, y con ellas pasaría de 300 KB.
-CSS_FONDO = """<style>
-    .texto, .calle { display: none; }
-    .mapa { right: -250px; }
-    .fundido { background: linear-gradient(90deg, #f3f5f8 0%, #f3f5f8 58%, rgba(243,245,248,0) 82%); }
+CSS_FONDO = f"""<style>
+    .texto, .calle, .fundido {{ display: none; }}
+    .mapa {{
+        left: {FONDO_IZQUIERDA}px; top: {FONDO_ARRIBA}px; right: auto;
+        width: {ANCHO * FONDO_ESCALA}px; height: {ALTO * FONDO_ESCALA}px;
+    }}
+    .barrio {{ stroke: #dde3ec; }}
+    .avenida {{ stroke: #b9c6d8; stroke-opacity: 1; }}
+    .limite {{ stroke: #8fa3bd; stroke-width: 3; }}
 </style></head>"""
 
 
 def proyector(anillos):
-    """Equirectangular con corrección por coseno de la latitud media,
-    escalado para que el límite de CABA entre en el lienzo."""
-    lons = [p[0] for a in anillos for p in a]
-    lats = [p[1] for a in anillos for p in a]
-    lat0 = math.radians((min(lats) + max(lats)) / 2)
-    kx = math.cos(lat0)
-    w = (max(lons) - min(lons)) * kx
-    h = max(lats) - min(lats)
-    esc = min((ANCHO - 2 * MARGEN) / w, (ALTO - 2 * MARGEN) / h)
-    ox = (ANCHO - w * esc) / 2
-    oy = (ALTO - h * esc) / 2
-    lon_min, lat_max = min(lons), max(lats)
-
-    def proy(lon, lat):
-        return (ox + (lon - lon_min) * kx * esc, oy + (lat_max - lat) * esc)
-
-    return proy
+    """Pasa de lon/lat al lienzo del SVG (la cuenta está en generar_min.py,
+    que también la usa para las marcas de api/_geometrias.json)."""
+    ax, bx, ay, by = proyeccion_mapa(anillos)
+    return lambda lon, lat: (ax * lon + bx, ay * lat + by)
 
 
 def trazo(puntos, proy, cerrar=False):
