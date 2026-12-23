@@ -1,9 +1,11 @@
 // GET /api/og?c=<clave|tipo>: vista previa de una calle, PNG de 1200x630.
 // El fondo (mapa y franja) es api/_fondo.png, que arma generar_og.py; acá se
-// escribe encima el texto. Satori solo entiende flexbox y fuentes TTF/OTF/WOFF.
+// dibuja encima la calle (api/_geometrias.json, de generar_min.py) y el texto. Satori solo entiende flexbox y fuentes TTF/OTF/WOFF.
 
 import { ImageResponse } from "@vercel/og";
-import { buscarCalle, coloresDe, leer, nombreDe, resumenDe, tipoDe } from "./_calle.js";
+import {
+    buscarCalle, coloresDe, leer, marcaDe, nombreDe, proyeccionDelFondo, resumenSinNombre, tipoDe,
+} from "./_calle.js";
 
 const el = (type, style, children, props = {}) => ({ type, props: { style, children, ...props } });
 
@@ -33,10 +35,41 @@ function cuerpoNombre(nombre) {
     return 54;
 }
 
+/** La calle marcada sobre el mapa: línea, área o punto en el color de su
+ *  categoría, con un borde blanco que la separa de las avenidas del fondo. */
+function marcaEnMapa(calle, color) {
+    const marca = marcaDe(calle);
+    if (!marca) return null;
+    const [ax, bx, ay, by] = proyeccionDelFondo();
+    const punto = ([lon, lat]) => [(ax * lon + bx).toFixed(1), (ay * lat + by).toFixed(1)];
+    const camino = (partes, fin = "") =>
+        partes.map((p) => "M" + p.map((c) => punto(c).join(" ")).join("L") + fin).join("");
+
+    let formas;
+    if (marca.p) {
+        const [cx, cy] = punto(marca.p);
+        formas = [
+            el("circle", undefined, undefined, { cx, cy, r: 17, fill: "#ffffff" }),
+            el("circle", undefined, undefined, { cx, cy, r: 13, fill: color }),
+        ];
+    } else {
+        const comun = { strokeLinecap: "round", strokeLinejoin: "round" };
+        const d = marca.a ? camino(marca.a, "Z") : camino(marca.l);
+        const relleno = marca.a
+            ? { fill: color, fillOpacity: 0.35, fillRule: "evenodd" } : { fill: "none" };
+        formas = [
+            el("path", undefined, undefined, { d, fill: "none", stroke: "#ffffff", strokeWidth: marca.a ? 9 : 15, ...comun }),
+            el("path", undefined, undefined, { d, stroke: color, strokeWidth: marca.a ? 5 : 8, ...relleno, ...comun }),
+        ];
+    }
+    return el("svg", { position: "absolute", left: 0, top: 0 }, formas,
+        { width: 1200, height: 630, viewBox: "0 0 1200 630" });
+}
+
 function dibujar(calle, fondo) {
     const nombre = nombreDe(calle);
     const colores = coloresDe(calle);
-    const resumen = resumenDe(calle, 170);
+    const resumen = resumenSinNombre(calle, 170);
     const cuerpo = cuerpoNombre(nombre);
 
     return el("div", {
@@ -45,8 +78,9 @@ function dibujar(calle, fondo) {
     }, [
         el("img", { position: "absolute", left: 0, top: 0 }, undefined,
             { src: fondo, width: 1200, height: 630 }),
+        marcaEnMapa(calle, colores.color),
         el("div", {
-            position: "absolute", left: 80, top: 0, width: 690, height: 620,
+            position: "absolute", left: 80, top: 0, width: 640, height: 620,
             display: "flex", flexDirection: "column", justifyContent: "center",
         }, [
             el("div", { display: "flex", alignItems: "center" }, [
@@ -66,7 +100,7 @@ function dibujar(calle, fondo) {
                 el("div", { display: "flex", color: "#1a73e8" }, "CABA"),
             ]),
         ].filter(Boolean)),
-    ]);
+    ].filter(Boolean));
 }
 
 export async function GET(request) {

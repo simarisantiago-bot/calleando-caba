@@ -24,6 +24,8 @@ Detecta:
       fuentes, o el DATA_VERSION de script.js no es el de esos archivos.
     - ?v= de script.js y styles.css en index.html que no corresponden al
       hash de su contenido actual (editaste uno y no corriste generar_min.py).
+    - api/_geometrias.json (lo que marca la vista previa al compartir)
+      distinto de lo que generaría hoy generar_min.py.
     - Colores de categoría de api/_calle.js (vista previa al compartir)
       distintos de los de script.js.
 
@@ -250,6 +252,15 @@ def main():
         print(f"[FALLA] {' y '.join(distintas)}: api/_calle.js no coincide con script.js.")
     else:
         print("[OK] Colores de api/_calle.js iguales a los de script.js.")
+
+    # ---- 9. api/_geometrias.json al día con geo_cache.json ----
+    ruta = generar_min.GEO_API
+    if not ruta.exists() or ruta.read_bytes() != generar_min.construir_api():
+        problemas += 1
+        print("[FALLA] api/_geometrias.json (mapa de la vista previa) desactualizado.")
+        print("      Regenerar con: python generar_min.py")
+    else:
+        print("[OK] api/_geometrias.json al día con los fuentes.")
 
     print()
     print(f"Total: {len(calles)} calles, {len(cache)} geometrías, {len(fotos)} fotos.")
