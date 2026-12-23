@@ -60,6 +60,16 @@
     "letra": "D"
   },
   {
+    "nombre_original": "11 DE JUNIO DE 1580",
+    "nombre_busqueda": "11 de Junio de 1580",
+    "clave": "11 de junio de 1580",
+    "id": "11 de junio de 1580|plazoleta",
+    "categoria": "FECHA",
+    "tipo": "plazoleta",
+    "descripcion": "11 de junio de 1580: segunda fundación de Buenos Aires, realizada por el explorador español Juan de Garay, quien llegó acompañado por un grupo de pobladores desde Asunción.",
+    "letra": "O"
+  },
+  {
     "nombre_original": "11 DE MAYO DE 1974",
     "nombre_busqueda": "11 de Mayo de 1974",
     "clave": "11 de mayo de 1974",
@@ -67,6 +77,16 @@
     "categoria": "FECHA",
     "tipo": "calle",
     "descripcion": "11 de mayo de 1974: fecha en la que fue asesinado el Padre Carlos Mugica, sacerdote que dedicó su vida al barrio.",
+    "letra": "O"
+  },
+  {
+    "nombre_original": "11 DE NOVIEMBRE DE 1859",
+    "nombre_busqueda": "11 de Noviembre de 1859",
+    "clave": "11 de noviembre de 1859",
+    "id": "11 de noviembre de 1859|plazoleta",
+    "categoria": "FECHA",
+    "tipo": "plazoleta",
+    "descripcion": "11 de Noviembre de 1859: fecha en que se firma el pacto de San José de Flores, por el cual Buenos Aires se declara \"parte integrante de la República Argentina\".",
     "letra": "O"
   },
   {
@@ -110,6 +130,26 @@
     "letra": "C"
   },
   {
+    "nombre_original": "15 DE NOVIEMBRE DE 1889",
+    "nombre_busqueda": "15 de Noviembre de 1889",
+    "clave": "15 de noviembre de 1889",
+    "id": "15 de noviembre de 1889|calle",
+    "categoria": "FECHA",
+    "tipo": "calle",
+    "descripcion": "15 de noviembre de 1889: fecha en que fue proclamada la República del Brasil, constituyéndose un gobierno provisorio presidido por el mariscal Deodoro da Fonseca, acompañado por Quintino Bocayuva, Floriano Peixoto y Ruy Barbosa.",
+    "letra": "V"
+  },
+  {
+    "nombre_original": "17 DE MAYO",
+    "nombre_busqueda": "17 de Mayo",
+    "clave": "17 de mayo",
+    "id": "17 de mayo|plazoleta",
+    "categoria": "FECHA",
+    "tipo": "plazoleta",
+    "descripcion": "17 de mayo, fecha en que fue inaugurada este espacio verde, gracias a las gestiones de la Sociedad de Fomento 17 de mayo.",
+    "letra": "D"
+  },
+  {
     "nombre_original": "17 DE OCTUBRE",
     "nombre_busqueda": "17 de Octubre",
     "clave": "17 de octubre",
@@ -130,6 +170,16 @@
     "letra": "D"
   },
   {
+    "nombre_original": "18 DE DICIEMBRE DE 2022",
+    "nombre_busqueda": "18 de Diciembre de 2022",
+    "clave": "18 de diciembre de 2022",
+    "id": "18 de diciembre de 2022|plaza",
+    "categoria": "FECHA",
+    "tipo": "plaza",
+    "descripcion": "18 de diciembre de 2022: fecha de la victoria de la Selección Argentina de Fútbol ante Francia en la final de la Copa del Mundo Qatar 2022, consiguiendo así su tercer título del certamen.",
+    "letra": "D"
+  },
+  {
     "nombre_original": "18 DE OCTUBRE DE 1908",
     "nombre_busqueda": "18 de Octubre de 1908",
     "clave": "18 de octubre de 1908",
@@ -146,6 +196,16 @@
     "id": "2 de abril de 1982|calle",
     "categoria": "FECHA",
     "tipo": "calle",
+    "descripcion": "2 de abril de 1982: fecha de la recuperación de las Islas Malvinas, Georgias y Sandwich del Sur para el patrimonio nacional. El 14 de junio del mismo año las fuerzas invasoras usurparon nuevamente este pedazo de tierra argentina.",
+    "letra": "D"
+  },
+  {
+    "nombre_original": "2 DE ABRIL DE 1982",
+    "nombre_busqueda": "2 de Abril de 1982",
+    "clave": "2 de abril de 1982",
+    "id": "2 de abril de 1982|pasaje",
+    "categoria": "FECHA",
+    "tipo": "pasaje",
     "descripcion": "2 de abril de 1982: fecha de la recuperación de las Islas Malvinas, Georgias y Sandwich del Sur para el patrimonio nacional. El 14 de junio del mismo año las fuerzas invasoras usurparon nuevamente este pedazo de tierra argentina.",
     "letra": "D"
   },
@@ -876,6 +936,16 @@
     "id": "alberdi|plaza",
     "categoria": "PERSONA",
     "tipo": "plaza",
+    "descripcion": "Juan Bautista Alberdi (1810-1884), jurisconsulto y escritor; autor de Bases y puntos de partida para la organización política de la República Argentina.",
+    "letra": "A"
+  },
+  {
+    "nombre_original": "ALBERDI",
+    "nombre_busqueda": "Alberdi",
+    "clave": "alberdi",
+    "id": "alberdi|parque",
+    "categoria": "PERSONA",
+    "tipo": "parque",
     "descripcion": "Juan Bautista Alberdi (1810-1884), jurisconsulto y escritor; autor de Bases y puntos de partida para la organización política de la República Argentina.",
     "letra": "A"
   },
@@ -3070,6 +3140,16 @@
     "letra": "M"
   },
   {
+    "nombre_original": "MAIZANI, AZUCENA",
+    "nombre_busqueda": "Azucena Maizani",
+    "clave": "azucena maizani",
+    "id": "azucena maizani|plaza",
+    "categoria": "PERSONA",
+    "tipo": "plaza",
+    "descripcion": "Azucena Maizani (1902-1970), cantante y compositora argentina de tangos; actuó en radio y en teatro y además dejó grabadas más de 270 obras. Durante muchos años hacía sus presentaciones vestida con trajes masculinos o con atuendos criollos de gaucho por lo que era conocida con el apodo de La Ñata Gaucha.",
+    "letra": "M"
+  },
+  {
     "nombre_original": "AZUL",
     "nombre_busqueda": "Azul",
     "clave": "azul",
@@ -4010,86 +4090,6 @@
     "letra": "B"
   },
   {
-    "nombre_original": "BUSTOS, CARLOS ARMANDO",
-    "nombre_busqueda": "Carlos Armando Bustos",
-    "clave": "carlos armando bustos",
-    "id": "carlos armando bustos|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Carlos Armando Bustos Crostelli (1942-detenido desaparecido el 8 de abril de 1977), sacerdote capuchino; miembro de Movimiento de Sacerdotes para el Tercer Mundo, víctima de la última dictadura cívico militar de Argentina.",
-    "letra": "B"
-  },
-  {
-    "nombre_original": "BUSTOS, CONCEJAL PEDRO",
-    "nombre_busqueda": "Concejal Pedro Bustos",
-    "clave": "concejal pedro bustos",
-    "id": "concejal pedro bustos|puente",
-    "categoria": "PERSONA",
-    "tipo": "puente",
-    "descripcion": "Pedro Bustos (1940-1984), concejal porteño que defendió la continuación de la calle Jorge Newbery a partir de la implementación del puente mencionado.",
-    "letra": "B"
-  },
-  {
-    "nombre_original": "CHANAPA, DANIEL BONIFACIO",
-    "nombre_busqueda": "Daniel Bonifacio Chanapa",
-    "clave": "daniel bonifacio chanapa",
-    "id": "daniel bonifacio chanapa|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Daniel Bonifacio Chanapa (1947-1978), militante del Movimiento Villero Peronista y empleado de Subterráneos de Buenos Aires, cesanteado en 1977 bajo la Ley de Prescindibilidad. El 17 de abril de 1978, a los 31 años, fue víctima de secuestro y desaparición forzada durante la última dictadura militar argentina.",
-    "letra": "C"
-  },
-  {
-    "nombre_original": "DE LOS NIÑOS",
-    "nombre_busqueda": "De los Niños",
-    "clave": "de los ninos",
-    "id": "de los ninos|calle",
-    "categoria": "CONCEPTO",
-    "tipo": "calle",
-    "descripcion": "De los Niños: homenaje a las infancias de nuestro país.",
-    "letra": "N"
-  },
-  {
-    "nombre_original": "BUSTAMANTE, EL ELECTRICISTA NICASIO FEDERICO",
-    "nombre_busqueda": "El Electricista Nicasio Federico Bustamante",
-    "clave": "el electricista nicasio federico bustamante",
-    "id": "el electricista nicasio federico bustamante|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Nicasio Federico Bustamante (¿-?).",
-    "letra": "B"
-  },
-  {
-    "nombre_original": "VEGA, EL FERROVIARIO ANTONIO R.",
-    "nombre_busqueda": "El Ferroviario Antonio R. Vega",
-    "clave": "el ferroviario antonio r vega",
-    "id": "el ferroviario antonio r vega|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Antonio R. Vega (¿-?).",
-    "letra": "V"
-  },
-  {
-    "nombre_original": "CYMES, JUAN",
-    "nombre_busqueda": "Juan Cymes",
-    "clave": "juan cymes",
-    "id": "juan cymes|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Juan Cymes (1936-2003), militante social y dirigente villero argentino que dedicó más de tres décadas a la defensa de los derechos de los habitantes de los barrios populares.",
-    "letra": "C"
-  },
-  {
-    "nombre_original": "LA BOCA",
-    "nombre_busqueda": "La Boca",
-    "clave": "la boca",
-    "id": "la boca|barrio",
-    "categoria": "LUGAR",
-    "tipo": "barrio",
-    "descripcion": "Boca del Riachuelo: denominación usual proveniente de la boca mediante la cual desembocan en el Río de la Plata las aguas del Riachuelo, y con la cual se conoce a esta zona desde los orígenes de la ciudad.",
-    "letra": "B"
-  },
-  {
     "nombre_original": "BOEDO",
     "nombre_busqueda": "Boedo",
     "clave": "boedo",
@@ -4258,56 +4258,6 @@
     "tipo": "calle",
     "descripcion": "José Benjamín Zubiaur (1856-1921), educador argentino, promotor del deporte, la educación física, y el olimpismo moderno; uno de los doce integrantes originales del Comité Olímpico Internacional (COI); rector del Colegio de Concepción del Uruguay y director general de Escuelas de la Provincia de Corrientes; director de Instrucción Pública del Ministerio de Educación.",
     "letra": "Z"
-  },
-  {
-    "nombre_original": "MUJERES LUCHADORAS",
-    "nombre_busqueda": "Mujeres Luchadoras",
-    "clave": "mujeres luchadoras",
-    "id": "mujeres luchadoras|calle",
-    "categoria": "CONCEPTO",
-    "tipo": "calle",
-    "descripcion": "Mujeres Luchadoras: homenaje a la lucha de las mujeres de nuestro país.",
-    "letra": "M"
-  },
-  {
-    "nombre_original": "MUJERES VICTORIOSAS",
-    "nombre_busqueda": "Mujeres Victoriosas",
-    "clave": "mujeres victoriosas",
-    "id": "mujeres victoriosas|calle",
-    "categoria": "CONCEPTO",
-    "tipo": "calle",
-    "descripcion": "Mujeres Victoriosas: homenaje a las mujeres de nuestro país.",
-    "letra": "M"
-  },
-  {
-    "nombre_original": "NUESTRA SEÑORA DE CAACUPÉ",
-    "nombre_busqueda": "Nuestra Señora de Caacupé",
-    "clave": "nuestra senora de caacupe",
-    "id": "nuestra senora de caacupe|calle",
-    "categoria": "RELIGIÓN",
-    "tipo": "calle",
-    "descripcion": "Virgen de Caacupé o Virgen de los Milagros de Caacupé, variante de la advocación mariana de la Inmaculada venerada en la localidad homónima, donde tiene una basílica católica inaugurada el 8 de diciembre de 1765 que se ha convertido en un lugar de peregrinación de numerosos creyentes de Paraguay, país del que es patrona.",
-    "letra": "N"
-  },
-  {
-    "nombre_original": "GÓMEZ, OVIDIO",
-    "nombre_busqueda": "Ovidio Gómez",
-    "clave": "ovidio gomez",
-    "id": "ovidio gomez|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Ovidio Gómez (1933-1976), músico y cantante del popular trío mexicano Los Panchos, donde se desempeñó como primera voz de 1971 a 1976.",
-    "letra": "G"
-  },
-  {
-    "nombre_original": "VERA PEÑALOZA, ROSARIO",
-    "nombre_busqueda": "Rosario Vera Peñaloza",
-    "clave": "rosario vera penaloza",
-    "id": "rosario vera penaloza|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Rosario Vera Peñaloza (1873-1950), educadora y escritora; directora de la Escuela Normal Provincial Alberdi, de Córdoba; de la Escuela Normal de Profesores N° 1 de Buenos Aires; fundadora y directora de la Escuela Argentina Modelo, junto con Carlos María Biedma; autora de La enseñanza práctica de la geometría y La casa histórica de Tucumán.",
-    "letra": "V"
   },
   {
     "nombre_original": "BOULOGNE-SUR-MER",
@@ -4508,16 +4458,6 @@
     "tipo": "calle",
     "descripcion": "Budapest: ciudad capital de Hungría.",
     "letra": "B"
-  },
-  {
-    "nombre_original": "RISSO PATRÓN, PRELADO DON BUENAVENTURA",
-    "nombre_busqueda": "Prelado Don Buenaventura Risso Patrón",
-    "clave": "prelado don buenaventura risso patron",
-    "id": "prelado don buenaventura risso patron|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Buenaventura Risso Patrón (1811-1884), sacerdote; obispo de Salta desde 1860; impulsa la difusión del catolicismo por medio de la prensa y surgen así El Creyente (Catamarca), La Esperanza (Salta), La Fe (Jujuy) y El Fiel Católico (Santiago del Estero).",
-    "letra": "R"
   },
   {
     "nombre_original": "BUERAS",
@@ -4758,16 +4698,6 @@
     "tipo": "calle",
     "descripcion": "Cacique: voz caribe empleada para designar al jefe de una tribu indígena.",
     "letra": "C"
-  },
-  {
-    "nombre_original": "VIGIL, CONSTANCIO CECILIO",
-    "nombre_busqueda": "Constancio Cecilio Vigil",
-    "clave": "constancio cecilio vigil",
-    "id": "constancio cecilio vigil|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Constancio C. Vigil (1876-1954), escritor y periodista; fundador en Montevideo de la revista Alborada; en Buenos Aires de Mundo Argentino con Alberto Haynes, y de la editorial Atlántida, donde nacen Billiken, Para Ti y La Chacra; autor de El Erial, Upa y Mangacha.",
-    "letra": "V"
   },
   {
     "nombre_original": "CÁDIZ",
@@ -5388,6 +5318,16 @@
     "tipo": "calle",
     "descripcion": "Carlos Antonio López (1792-1862), político paraguayo; presidente de la República desde 1844 hasta 1862; durante su gestión el Paraguay se convierte en potencia de primer orden del escenario americano.",
     "letra": "L"
+  },
+  {
+    "nombre_original": "BUSTOS, CARLOS ARMANDO",
+    "nombre_busqueda": "Carlos Armando Bustos",
+    "clave": "carlos armando bustos",
+    "id": "carlos armando bustos|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
+    "descripcion": "Carlos Armando Bustos Crostelli (1942-detenido desaparecido el 8 de abril de 1977), sacerdote capuchino; miembro de Movimiento de Sacerdotes para el Tercer Mundo, víctima de la última dictadura cívico militar de Argentina.",
+    "letra": "B"
   },
   {
     "nombre_original": "BERG, CARLOS",
@@ -6320,6 +6260,16 @@
     "letra": "C"
   },
   {
+    "nombre_original": "GARCÍA, CHARLY",
+    "nombre_busqueda": "Charly García",
+    "clave": "charly garcia",
+    "id": "charly garcia|esquina",
+    "categoria": "PERSONA",
+    "tipo": "esquina",
+    "descripcion": "Carlos Alberto García Moreno (1951- act.), conocido por su nombre artístico Charly García, músico, cantautor, multinstrumentista, compositor y productor discográfico argentino; considerado una de las figuras más importantes de la música popular argentina, latinoamericana y del rock en español.",
+    "letra": "G"
+  },
+  {
     "nombre_original": "CHARRÚA",
     "nombre_busqueda": "Charrúa",
     "clave": "charrua",
@@ -7050,6 +7000,16 @@
     "letra": "C"
   },
   {
+    "nombre_original": "BUSTOS, CONCEJAL PEDRO",
+    "nombre_busqueda": "Concejal Pedro Bustos",
+    "clave": "concejal pedro bustos",
+    "id": "concejal pedro bustos|puente",
+    "categoria": "PERSONA",
+    "tipo": "puente",
+    "descripcion": "Pedro Bustos (1940-1984), concejal porteño que defendió la continuación de la calle Jorge Newbery a partir de la implementación del puente mencionado.",
+    "letra": "B"
+  },
+  {
     "nombre_original": "ARENAL, CONCEPCIÓN",
     "nombre_busqueda": "Concepción Arenal",
     "clave": "concepcion arenal",
@@ -7150,6 +7110,16 @@
     "letra": "B"
   },
   {
+    "nombre_original": "VIGIL, CONSTANCIO C.",
+    "nombre_busqueda": "Constancio C. Vigil",
+    "clave": "constancio c vigil",
+    "id": "constancio c vigil|plazoleta",
+    "categoria": "PERSONA",
+    "tipo": "plazoleta",
+    "descripcion": "Constancio C. Vigil (1876-1954), escritor y periodista; fundador en Montevideo de la revista Alborada; en Buenos Aires de Mundo Argentino con Alberto Haynes, y de la editorial Atlántida, donde nacen Billiken, Para Ti y La Chacra; autor de El Erial, Upa y Mangacha.",
+    "letra": "V"
+  },
+  {
     "nombre_original": "VIGIL, CONSTANCIO C. 2",
     "nombre_busqueda": "Constancio C. Vigil 2",
     "clave": "constancio c vigil 2",
@@ -7160,12 +7130,12 @@
     "letra": "V"
   },
   {
-    "nombre_original": "VIGIL, CONSTANCIO C.",
-    "nombre_busqueda": "Constancio C. Vigil",
-    "clave": "constancio c vigil",
-    "id": "constancio c vigil|plazoleta",
+    "nombre_original": "VIGIL, CONSTANCIO CECILIO",
+    "nombre_busqueda": "Constancio Cecilio Vigil",
+    "clave": "constancio cecilio vigil",
+    "id": "constancio cecilio vigil|calle",
     "categoria": "PERSONA",
-    "tipo": "plazoleta",
+    "tipo": "calle",
     "descripcion": "Constancio C. Vigil (1876-1954), escritor y periodista; fundador en Montevideo de la revista Alborada; en Buenos Aires de Mundo Argentino con Alberto Haynes, y de la editorial Atlántida, donde nacen Billiken, Para Ti y La Chacra; autor de El Erial, Upa y Mangacha.",
     "letra": "V"
   },
@@ -7206,6 +7176,16 @@
     "id": "constitucion|calle",
     "categoria": "CONCEPTO",
     "tipo": "calle",
+    "descripcion": "Constitución: si bien por la fecha de aparición de este nombre en lo que\nhace a la plaza y al barrio, es presumible que el mismo rindiera homenaje a la\nConstitución del segregado Estado de Buenos Aires, sancionada en abril de\n1854; en la actualidad esta nomenclatura recuerda a la Carta Fundamental\nque rige a la República, aprobada por el Congreso Constituyente de Santa Fe\nel 1° de mayo de 1853 y promulgada el 25 del mismo mes.",
+    "letra": "C"
+  },
+  {
+    "nombre_original": "CONSTITUCIÓN",
+    "nombre_busqueda": "Constitución",
+    "clave": "constitucion",
+    "id": "constitucion|plaza",
+    "categoria": "CONCEPTO",
+    "tipo": "plaza",
     "descripcion": "Constitución: si bien por la fecha de aparición de este nombre en lo que\nhace a la plaza y al barrio, es presumible que el mismo rindiera homenaje a la\nConstitución del segregado Estado de Buenos Aires, sancionada en abril de\n1854; en la actualidad esta nomenclatura recuerda a la Carta Fundamental\nque rige a la República, aprobada por el Congreso Constituyente de Santa Fe\nel 1° de mayo de 1853 y promulgada el 25 del mismo mes.",
     "letra": "C"
   },
@@ -7900,6 +7880,16 @@
     "letra": "H"
   },
   {
+    "nombre_original": "CROMAÑÓN",
+    "nombre_busqueda": "Cromañón",
+    "clave": "cromanon",
+    "id": "cromanon|sendero peatonal",
+    "categoria": "OTROS",
+    "tipo": "sendero peatonal",
+    "descripcion": "La Tragedia de Cromañón fue un incendio en la noche del 30 de diciembre de 2004 en República Cromañón, local en el barrio de Once de la ciudad de Buenos Aires, en el marco de un recital de la banda de rock Callejeros. Es la peor tragedia mundial en la historia del rock y una de las mayores tragedias no naturales en Argentina, que dejó 194 muertos y 1432 heridos.",
+    "letra": "C"
+  },
+  {
     "nombre_original": "CRUCERO GENERAL BELGRANO",
     "nombre_busqueda": "Crucero General Belgrano",
     "clave": "crucero general belgrano",
@@ -8110,6 +8100,16 @@
     "letra": "D"
   },
   {
+    "nombre_original": "CHANAPA, DANIEL BONIFACIO",
+    "nombre_busqueda": "Daniel Bonifacio Chanapa",
+    "clave": "daniel bonifacio chanapa",
+    "id": "daniel bonifacio chanapa|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
+    "descripcion": "Daniel Bonifacio Chanapa (1947-1978), militante del Movimiento Villero Peronista y empleado de Subterráneos de Buenos Aires, cesanteado en 1977 bajo la Ley de Prescindibilidad. El 17 de abril de 1978, a los 31 años, fue víctima de secuestro y desaparición forzada durante la última dictadura militar argentina.",
+    "letra": "C"
+  },
+  {
     "nombre_original": "DANTE",
     "nombre_busqueda": "Dante",
     "clave": "dante",
@@ -8240,16 +8240,6 @@
     "letra": "A"
   },
   {
-    "nombre_original": "ASUNCIÓN, NUESTRA SEÑORA DE LA",
-    "nombre_busqueda": "Nuestra Señora de la Asunción",
-    "clave": "nuestra senora de la asuncion",
-    "id": "nuestra senora de la asuncion|plaza",
-    "categoria": "RELIGIÓN",
-    "tipo": "plaza",
-    "descripcion": "Asunción de la Virgen: solemnidad de la Iglesia católica que conmemora la elevación de la Santísima Virgen a los cielos. Este misterio se celebra el 15 de agosto por disposición del emperador Mauricio (539-602).",
-    "letra": "A"
-  },
-  {
     "nombre_original": "BANDERA, DE LA",
     "nombre_busqueda": "De la Bandera",
     "clave": "de la bandera",
@@ -8278,26 +8268,6 @@
     "tipo": "paseo",
     "descripcion": "De la Ciencia y la Cultura Árabes: homenaje a los representantes intelectuales, artísticos, científicos y culturales árabes.",
     "letra": "A"
-  },
-  {
-    "nombre_original": "CONSTITUCIÓN",
-    "nombre_busqueda": "Constitución",
-    "clave": "constitucion",
-    "id": "constitucion|plaza",
-    "categoria": "CONCEPTO",
-    "tipo": "plaza",
-    "descripcion": "Constitución: si bien por la fecha de aparición de este nombre en lo que\nhace a la plaza y al barrio, es presumible que el mismo rindiera homenaje a la\nConstitución del segregado Estado de Buenos Aires, sancionada en abril de\n1854; en la actualidad esta nomenclatura recuerda a la Carta Fundamental\nque rige a la República, aprobada por el Congreso Constituyente de Santa Fe\nel 1° de mayo de 1853 y promulgada el 25 del mismo mes.",
-    "letra": "C"
-  },
-  {
-    "nombre_original": "DEFENSA",
-    "nombre_busqueda": "Defensa",
-    "clave": "defensa",
-    "id": "defensa|plaza",
-    "categoria": "ACCIÓN MILITAR",
-    "tipo": "plaza",
-    "descripcion": "Defensa: en recuerdo de la heroica Defensa de la ciudad de Buenos Aires en julio de 1807 contra la segunda invasión inglesa.",
-    "letra": "D"
   },
   {
     "nombre_original": "ECONOMÍA, DE LA",
@@ -8400,16 +8370,6 @@
     "letra": "T"
   },
   {
-    "nombre_original": "VIDA, PASEO DE LA - DR. RENÉ FAVALORO",
-    "nombre_busqueda": "Paseo de la Vida - Dr. René Favaloro",
-    "clave": "paseo de la vida dr rene favaloro",
-    "id": "paseo de la vida dr rene favaloro|plaza",
-    "categoria": "CONCEPTO",
-    "tipo": "plaza",
-    "descripcion": "De la Vida: con este nombre se rinde homenaje al reconocido médico René Favaloro (1923-2000) por su aporte a la cardiología y a la cirugía cardiovascular, al crear el puente aortocoronario, más conocido como bypass.",
-    "letra": "V"
-  },
-  {
     "nombre_original": "AMÉRICAS, DE LAS",
     "nombre_busqueda": "De las Américas",
     "clave": "de las americas",
@@ -8468,6 +8428,16 @@
     "tipo": "calle",
     "descripcion": "Ciencias: homenaje a la ciencia, que es el conocimiento de las cosas por sus principios y causas.",
     "letra": "C"
+  },
+  {
+    "nombre_original": "DE LAS ESCUELAS",
+    "nombre_busqueda": "De las Escuelas",
+    "clave": "de las escuelas",
+    "id": "de las escuelas|plazoleta",
+    "categoria": "CONCEPTO",
+    "tipo": "plazoleta",
+    "descripcion": "Homenaje a las escuelas de nuestra ciudad.",
+    "letra": "E"
   },
   {
     "nombre_original": "ESCULTURAS, DE LAS",
@@ -8620,6 +8590,16 @@
     "letra": "M"
   },
   {
+    "nombre_original": "MATADEROS, DE LOS",
+    "nombre_busqueda": "De los Mataderos",
+    "clave": "de los mataderos",
+    "id": "de los mataderos|parque",
+    "categoria": "OTROS",
+    "tipo": "parque",
+    "descripcion": "Mataderos: el barrio comienza a denominarse así desde 1889 cuando el 14 de abril se coloca la piedra fundamental de los nuevos mataderos que se inauguran en 1901. La plaza perpetúa también este nombre tradicional.",
+    "letra": "M"
+  },
+  {
     "nombre_original": "MÉDICOS, DE LOS",
     "nombre_busqueda": "De los Médicos",
     "clave": "de los medicos",
@@ -8638,6 +8618,26 @@
     "tipo": "plazoleta",
     "descripcion": "Molfetteses: homenaje a los inmigrantes italianos originarios de Molfetta, provincia de Bari, en Apulia, distrito de Barletta.",
     "letra": "M"
+  },
+  {
+    "nombre_original": "DE LOS NIÑOS",
+    "nombre_busqueda": "De los Niños",
+    "clave": "de los ninos",
+    "id": "de los ninos|calle",
+    "categoria": "CONCEPTO",
+    "tipo": "calle",
+    "descripcion": "De los Niños: homenaje a las infancias de nuestro país.",
+    "letra": "N"
+  },
+  {
+    "nombre_original": "OLMOS, DE LOS",
+    "nombre_busqueda": "De Los Olmos",
+    "clave": "de los olmos",
+    "id": "de los olmos|plaza",
+    "categoria": "NATURALEZA",
+    "tipo": "plaza",
+    "descripcion": "Plaza ubicada junto a la estación Belgrano R, entre las calles Echeverría y Zapiola, diseñada por el arquitecto Julio Reinoso e inaugurada en 1999. Debe su nombre a los frondosos olmos que embellecen el paisaje del predio, que anteriormente ocupó un vivero durante más de 60 años.",
+    "letra": "O"
   },
   {
     "nombre_original": "OMBÚES, DE LOS",
@@ -8740,36 +8740,6 @@
     "letra": "M"
   },
   {
-    "nombre_original": "PAKISTÁN, REPÚBLICA DE",
-    "nombre_busqueda": "República de Pakistán",
-    "clave": "republica de pakistan",
-    "id": "republica de pakistan|plaza",
-    "categoria": "LUGAR",
-    "tipo": "plaza",
-    "descripcion": "Pakistán: estado del Asia. Capital: Islamabad.",
-    "letra": "P"
-  },
-  {
-    "nombre_original": "SAN BENITO",
-    "nombre_busqueda": "San Benito",
-    "clave": "san benito",
-    "id": "san benito|parque",
-    "categoria": "RELIGIÓN",
-    "tipo": "parque",
-    "descripcion": "San Benito de Palermo: nombre tradicional con que se conocía al barrio de Palermo y que se origina en la existencia de un oratorio en el que se veneraba la imagen de San Benito.",
-    "letra": "S"
-  },
-  {
-    "nombre_original": "CASTAGNINO, JUAN CARLOS",
-    "nombre_busqueda": "Juan Carlos Castagnino",
-    "clave": "juan carlos castagnino",
-    "id": "juan carlos castagnino|plazoleta",
-    "categoria": "PERSONA",
-    "tipo": "plazoleta",
-    "descripcion": "Juan Carlos Castagnino (1908-1972), pintor y arquitecto; obtiene el primer Premio Nacional en 1948 por el óleo Hombre del río y el Premio de Honor del Salón Nacional de Artes Plásticas de 1956 por El Tango; ilustra la edición del Martín Fierro publicada por Eudeba en 1962; autor del mural La ofrenda de la nueva tierra de la Sociedad Hebraica Argentina y de los óleos Tierra adentro y Trabajadores de la curtiembre, entre otros.",
-    "letra": "C"
-  },
-  {
     "nombre_original": "VERSALLES, DE",
     "nombre_busqueda": "De Versalles",
     "clave": "de versalles",
@@ -8796,6 +8766,16 @@
     "id": "defensa|calle",
     "categoria": "ACCIÓN MILITAR",
     "tipo": "calle",
+    "descripcion": "Defensa: en recuerdo de la heroica Defensa de la ciudad de Buenos Aires en julio de 1807 contra la segunda invasión inglesa.",
+    "letra": "D"
+  },
+  {
+    "nombre_original": "DEFENSA",
+    "nombre_busqueda": "Defensa",
+    "clave": "defensa",
+    "id": "defensa|plaza",
+    "categoria": "ACCIÓN MILITAR",
+    "tipo": "plaza",
     "descripcion": "Defensa: en recuerdo de la heroica Defensa de la ciudad de Buenos Aires en julio de 1807 contra la segunda invasión inglesa.",
     "letra": "D"
   },
@@ -8857,6 +8837,16 @@
     "categoria": "CONCEPTO",
     "tipo": "calle",
     "descripcion": "Buen Orden: es éste un nombre tradicional, ya que entre 1822 y 1907 se denominó así la actual Bernardo de Irigoyen. Recuerda el “buen orden” y comportamiento mantenido por las fuerzas que, en 1820, al mando de Juan Manuel de Rosas, ingresaron en la ciudad para reponer en su cargo al general Martín Rodríguez. Rosas les había recomendado proceder en correcto comportamiento con la frase: “¡En buen orden, muchachos!”, instrucción que fue cumplida al pie de la letra. El 7 de octubre de 1820, Juan Manuel de Rosas es ascendido a coronel de caballería en reconocimiento a su actuación en la jornada del 5 de octubre, como restaurador del orden y la autoridad legal.",
+    "letra": "B"
+  },
+  {
+    "nombre_original": "DEL BUEN VECINO",
+    "nombre_busqueda": "Del Buen Vecino",
+    "clave": "del buen vecino",
+    "id": "del buen vecino|plazoleta",
+    "categoria": "CONCEPTO",
+    "tipo": "plazoleta",
+    "descripcion": "Homenaje a los vecinos del barrio.",
     "letra": "B"
   },
   {
@@ -10570,6 +10560,16 @@
     "letra": "D"
   },
   {
+    "nombre_original": "RIVERO, EDMUNDO",
+    "nombre_busqueda": "Edmundo Rivero",
+    "clave": "edmundo rivero",
+    "id": "edmundo rivero|plaza",
+    "categoria": "PERSONA",
+    "tipo": "plaza",
+    "descripcion": "Leonel Edmundo Rivero (1911-1986), cantor, guitarrista y compositor argentino de tango.",
+    "letra": "R"
+  },
+  {
     "nombre_original": "MANSILLA, EDUARDA",
     "nombre_busqueda": "Eduarda Mansilla",
     "clave": "eduarda mansilla",
@@ -10848,6 +10848,26 @@
     "tipo": "calle",
     "descripcion": "Domador: oficio del hombre de campo que se dedica a amansar caballos.",
     "letra": "D"
+  },
+  {
+    "nombre_original": "BUSTAMANTE, EL ELECTRICISTA NICASIO FEDERICO",
+    "nombre_busqueda": "El Electricista Nicasio Federico Bustamante",
+    "clave": "el electricista nicasio federico bustamante",
+    "id": "el electricista nicasio federico bustamante|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
+    "descripcion": "Nicasio Federico Bustamante (¿-?).",
+    "letra": "B"
+  },
+  {
+    "nombre_original": "VEGA, EL FERROVIARIO ANTONIO R.",
+    "nombre_busqueda": "El Ferroviario Antonio R. Vega",
+    "clave": "el ferroviario antonio r vega",
+    "id": "el ferroviario antonio r vega|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
+    "descripcion": "Antonio R. Vega (¿-?).",
+    "letra": "V"
   },
   {
     "nombre_original": "FOGÓN, EL",
@@ -11197,6 +11217,16 @@
     "categoria": "PERSONA",
     "tipo": "avenida",
     "descripcion": "Juan Sebastián Elcano (1476-1526), navegante español; participa en la expedición de Magallanes y, muerto éste en las Filipinas, asume el mando de la nao Victoria con la que arriba a España el 7 de septiembre de 1522, concluyendo así la proeza de dar por primera vez la vuelta al mundo.",
+    "letra": "E"
+  },
+  {
+    "nombre_original": "ELEFANTE BLANCO",
+    "nombre_busqueda": "Elefante Blanco",
+    "clave": "elefante blanco",
+    "id": "elefante blanco|parque",
+    "categoria": "CONCEPTO",
+    "tipo": "parque",
+    "descripcion": "Elefante Blanco, nombre del edificio que se encontraba allí y fue demolido para dar lugar a este espacio verde.",
     "letra": "E"
   },
   {
@@ -12000,6 +12030,16 @@
     "letra": "I"
   },
   {
+    "nombre_original": "ISRAEL, ESTADO DE",
+    "nombre_busqueda": "Estado de Israel",
+    "clave": "estado de israel",
+    "id": "estado de israel|plaza",
+    "categoria": "LUGAR",
+    "tipo": "plaza",
+    "descripcion": "Israel: país asiático. Capital: Jerusalén.",
+    "letra": "I"
+  },
+  {
     "nombre_original": "KUWAIT, ESTADO DE",
     "nombre_busqueda": "Estado de Kuwait",
     "clave": "estado de kuwait",
@@ -12008,6 +12048,16 @@
     "tipo": "cantero central",
     "descripcion": "Kuwait: país del Golfo pérsico. Capital: Al Kuwait.",
     "letra": "K"
+  },
+  {
+    "nombre_original": "ESTADO DE PALESTINA",
+    "nombre_busqueda": "Estado de Palestina",
+    "clave": "estado de palestina",
+    "id": "estado de palestina|calle",
+    "categoria": "LUGAR",
+    "tipo": "calle",
+    "descripcion": "Palestina: país de Asia, en el extremo Oriental del Mediterráneo.",
+    "letra": "P"
   },
   {
     "nombre_original": "VATICANO, ESTADO DEL",
@@ -14760,6 +14810,16 @@
     "letra": "G"
   },
   {
+    "nombre_original": "GUERRA GAUCHA",
+    "nombre_busqueda": "Guerra Gaucha",
+    "clave": "guerra gaucha",
+    "id": "guerra gaucha|calle",
+    "categoria": "ACCIÓN MILITAR",
+    "tipo": "calle",
+    "descripcion": "Guerra gaucha: lucha de milicias y guerrillas llevada adelante en el Noroeste argentino contra los ejércitos realistas durante la Guerra de Independencia de la Argentina (1810-1824), en la Provincia de Salta.",
+    "letra": "G"
+  },
+  {
     "nombre_original": "GUEVARA",
     "nombre_busqueda": "Guevara",
     "clave": "guevara",
@@ -16830,6 +16890,16 @@
     "letra": "H"
   },
   {
+    "nombre_original": "HERNÁNDEZ, JOSÉ (2)",
+    "nombre_busqueda": "José Hernández 2",
+    "clave": "jose hernandez 2",
+    "id": "jose hernandez 2|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
+    "descripcion": "José Hernández (1834-1886), poeta; autor de El gaucho Martín Fierro.",
+    "letra": "H"
+  },
+  {
     "nombre_original": "RUCCI, JOSÉ IGNACIO",
     "nombre_busqueda": "José Ignacio Rucci",
     "clave": "jose ignacio rucci",
@@ -17260,6 +17330,16 @@
     "letra": "P"
   },
   {
+    "nombre_original": "CASTAGNINO, JUAN CARLOS",
+    "nombre_busqueda": "Juan Carlos Castagnino",
+    "clave": "juan carlos castagnino",
+    "id": "juan carlos castagnino|plazoleta",
+    "categoria": "PERSONA",
+    "tipo": "plazoleta",
+    "descripcion": "Juan Carlos Castagnino (1908-1972), pintor y arquitecto; obtiene el primer Premio Nacional en 1948 por el óleo Hombre del río y el Premio de Honor del Salón Nacional de Artes Plásticas de 1956 por El Tango; ilustra la edición del Martín Fierro publicada por Eudeba en 1962; autor del mural La ofrenda de la nueva tierra de la Sociedad Hebraica Argentina y de los óleos Tierra adentro y Trabajadores de la curtiembre, entre otros.",
+    "letra": "C"
+  },
+  {
     "nombre_original": "COBIÁN, JUAN CARLOS",
     "nombre_busqueda": "Juan Carlos Cobián",
     "clave": "juan carlos cobian",
@@ -17287,6 +17367,16 @@
     "categoria": "PERSONA",
     "tipo": "calle",
     "descripcion": "Juan Chassaing (1839-1864), jurisconsulto y periodista; redactor de El Nacional y fundador de El Pueblo; autor de las estrofas de A mi Bandera.",
+    "letra": "C"
+  },
+  {
+    "nombre_original": "CYMES, JUAN",
+    "nombre_busqueda": "Juan Cymes",
+    "clave": "juan cymes",
+    "id": "juan cymes|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
+    "descripcion": "Juan Cymes (1936-2003), militante social y dirigente villero argentino que dedicó más de tres décadas a la defensa de los derechos de los habitantes de los barrios populares.",
     "letra": "C"
   },
   {
@@ -17500,6 +17590,16 @@
     "letra": "F"
   },
   {
+    "nombre_original": "FANGIO, JUAN MANUEL",
+    "nombre_busqueda": "Juan Manuel Fangio",
+    "clave": "juan manuel fangio",
+    "id": "juan manuel fangio|paseo",
+    "categoria": "PERSONA",
+    "tipo": "paseo",
+    "descripcion": "Juan Manuel Fangio (1911-1995), piloto de automovilismo argentino; es considerado por los especialistas como uno de los pilotos de automovilismo más destacados de todos los tiempos, por haber logrado cinco campeonatos mundiales de Fórmula 1 en 1951, 1954, 1955, 1956 y 1957, los subcampeonatos de 1950 y 1953, y ser ganador de las 12 Horas de Sebring en 1956 y 1957.",
+    "letra": "F"
+  },
+  {
     "nombre_original": "GUTIÉRREZ, JUAN MARÍA",
     "nombre_busqueda": "Juan María Gutiérrez",
     "clave": "juan maria gutierrez",
@@ -17610,6 +17710,26 @@
     "letra": "J"
   },
   {
+    "nombre_original": "JUAN XXIII",
+    "nombre_busqueda": "Juan XXIII",
+    "clave": "juan xxiii",
+    "id": "juan xxiii|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
+    "descripcion": "Ángelo Giuseppe Roncalli, Juan XXIII (1881-1963), sacerdote; Papa de la Iglesia Católica de 1958 a 1963; da a luz las encíclicas Mater et Magistra, Aeterna Dei Sapientia y Pacem in terris.",
+    "letra": "J"
+  },
+  {
+    "nombre_original": "JUAN XXIII",
+    "nombre_busqueda": "Juan XXIII",
+    "clave": "juan xxiii",
+    "id": "juan xxiii|sendero peatonal",
+    "categoria": "PERSONA",
+    "tipo": "sendero peatonal",
+    "descripcion": "Ángelo Giuseppe Roncalli, Juan XXIII (1881-1963), sacerdote; Papa de la Iglesia Católica de 1958 a 1963; da a luz las encíclicas Mater et Magistra, Aeterna Dei Sapientia y Pacem in terris.",
+    "letra": "J"
+  },
+  {
     "nombre_original": "AZURDUY, JUANA",
     "nombre_busqueda": "Juana Azurduy",
     "clave": "juana azurduy",
@@ -17658,6 +17778,16 @@
     "tipo": "calle",
     "descripcion": "Juana Paula Manso de Noronha (1819-1875), maestra y escritora; autora de Los misterios del Plata y Compendio de la historia de las Provincias Unidas del Río de la Plata (1862), que fue el primer libro didáctico de historia argentina; dirige los Anales de la Educación Común.",
     "letra": "M"
+  },
+  {
+    "nombre_original": "GORRITI, JUANA MANUELA",
+    "nombre_busqueda": "Juana Manuela Gorriti",
+    "clave": "juana manuela gorriti",
+    "id": "juana manuela gorriti|sendero peatonal",
+    "categoria": "PERSONA",
+    "tipo": "sendero peatonal",
+    "descripcion": "Juana Manuela Gorriti Zuviria (1818-1892), escritora y cronista argentina, considerada la primera mujer novelista de la literatura argentina. Autora de La tierra natal, Perfiles y Veladas literarias.",
+    "letra": "G"
   },
   {
     "nombre_original": "LARA, JUANA MARÍA DE",
@@ -17997,6 +18127,16 @@
     "categoria": "CONCEPTO",
     "tipo": "calle",
     "descripcion": "La Blanqueada: nombre tradicional con que se conocía al actual barrio de Belgrano y que provenía de una pulpería que por el color de sus paredes era denominada “la blanqueada” o “las blanqueadas”. Estaba ubicada en lo que hoy es la intersección de Cabildo y La Pampa, en su esquina noroeste.",
+    "letra": "B"
+  },
+  {
+    "nombre_original": "LA BOCA",
+    "nombre_busqueda": "La Boca",
+    "clave": "la boca",
+    "id": "la boca|barrio",
+    "categoria": "LUGAR",
+    "tipo": "barrio",
+    "descripcion": "Boca del Riachuelo: denominación usual proveniente de la boca mediante la cual desembocan en el Río de la Plata las aguas del Riachuelo, y con la cual se conoce a esta zona desde los orígenes de la ciudad.",
     "letra": "B"
   },
   {
@@ -18820,6 +18960,16 @@
     "letra": "L"
   },
   {
+    "nombre_original": "LAVALLE",
+    "nombre_busqueda": "Lavalle",
+    "clave": "lavalle",
+    "id": "lavalle|plaza",
+    "categoria": "PERSONA",
+    "tipo": "plaza",
+    "descripcion": "Juan Galo de Lavalle (1797-1841), militar; combate en Chacabuco, Cancha Rayada, Maipú, Pisco, Nazca, Cangallo, Jauja, Pasco, Riobamba y durante la guerra contra el Brasil; gobernador de Buenos Aires de 1828 a 1829; comanda la expedición que pretende derrocar a Rosas siendo vencido en Quebracho Herrado y Famaillá.",
+    "letra": "L"
+  },
+  {
     "nombre_original": "LAVALLEJA",
     "nombre_busqueda": "Lavalleja",
     "clave": "lavalleja",
@@ -19336,6 +19486,16 @@
     "id": "lola mora|plaza",
     "categoria": "PERSONA",
     "tipo": "plaza",
+    "descripcion": "Lola Mora: seudónimo de Dolores Mora de la Vega (1866-1936), escultora; autora de la Fuente de las Nereidas, los bajorrelieves de la Casa de Tucumán\ny del monumento a Nicolás Avellaneda en la ciudad del mismo nombre.",
+    "letra": "M"
+  },
+  {
+    "nombre_original": "MORA, LOLA",
+    "nombre_busqueda": "Lola Mora",
+    "clave": "lola mora",
+    "id": "lola mora|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
     "descripcion": "Lola Mora: seudónimo de Dolores Mora de la Vega (1866-1936), escultora; autora de la Fuente de las Nereidas, los bajorrelieves de la Casa de Tucumán\ny del monumento a Nicolás Avellaneda en la ciudad del mismo nombre.",
     "letra": "M"
   },
@@ -19860,6 +20020,16 @@
     "letra": "M"
   },
   {
+    "nombre_original": "MOGAS, MADRE MARÍA ANA",
+    "nombre_busqueda": "Madre María Ana Mogas",
+    "clave": "madre maria ana mogas",
+    "id": "madre maria ana mogas|plaza",
+    "categoria": "PERSONA",
+    "tipo": "plaza",
+    "descripcion": "María Ana Mogas Fontcuberta (1827-1886), religiosa; fundadora de las Franciscanas Misioneras de la Madre del Divino Pastor; se la venera como beata por la Iglesia católica.",
+    "letra": "M"
+  },
+  {
     "nombre_original": "TERESA DE CALCUTA, MADRE",
     "nombre_busqueda": "Madre Teresa de Calcuta",
     "clave": "madre teresa de calcuta",
@@ -20034,6 +20204,16 @@
     "nombre_busqueda": "Malvinas Argentinas",
     "clave": "malvinas argentinas",
     "id": "malvinas argentinas|calle",
+    "categoria": "LUGAR",
+    "tipo": "calle",
+    "descripcion": "Islas Malvinas: archipiélago situado en el océano Atlántico al este del estrecho de Magallanes. Ocupado por Gran Bretaña desde 1833, pertenecen por derecho a la República Argentina.",
+    "letra": "M"
+  },
+  {
+    "nombre_original": "MALVINAS ARGENTINAS 2",
+    "nombre_busqueda": "Malvinas Argentinas 2",
+    "clave": "malvinas argentinas 2",
+    "id": "malvinas argentinas 2|calle",
     "categoria": "LUGAR",
     "tipo": "calle",
     "descripcion": "Islas Malvinas: archipiélago situado en el océano Atlántico al este del estrecho de Magallanes. Ocupado por Gran Bretaña desde 1833, pertenecen por derecho a la República Argentina.",
@@ -20640,6 +20820,16 @@
     "letra": "S"
   },
   {
+    "nombre_original": "AMAYA, MARIO",
+    "nombre_busqueda": "Mario Amaya",
+    "clave": "mario amaya",
+    "id": "mario amaya|plazoleta",
+    "categoria": "PERSONA",
+    "tipo": "plazoleta",
+    "descripcion": "Mario Abel Amaya (1935-1976), abogado y político argentino; activista reformista en la universidad y miembro de la Unión Cívica Radical; diputado nacional desde 1973 hasta 1976, cuando fue detenido-desaparecido por la última dictadura cívico-militar, muriendo como consecuencia de las torturas a las que fue sometido.",
+    "letra": "A"
+  },
+  {
     "nombre_original": "BERNASCONI, MARIO",
     "nombre_busqueda": "Mario Bernasconi",
     "clave": "mario bernasconi",
@@ -21038,6 +21228,16 @@
     "tipo": "cantero central",
     "descripcion": "Matías Pipet (1828-1886), grabador de origen francés; crea el primer sello postal adhesivo en nuestro país, cuya primera circulación tuvo lugar el 21 de agosto de 1856 en la provincia de Corrientes.",
     "letra": "P"
+  },
+  {
+    "nombre_original": "VERA DE ANGUITA, MATILDE",
+    "nombre_busqueda": "Matilde Vera de Anguita",
+    "clave": "matilde vera de anguita",
+    "id": "matilde vera de anguita|plazoleta",
+    "categoria": "PERSONA",
+    "tipo": "plazoleta",
+    "descripcion": "Matilde Vera de Anguita (1926-1978), detenida-desaparecida durante la última dictadura cívico-militar de Argentina.",
+    "letra": "V"
   },
   {
     "nombre_original": "MATORRAS",
@@ -21940,6 +22140,16 @@
     "letra": "M"
   },
   {
+    "nombre_original": "MONTSERRAT",
+    "nombre_busqueda": "Montserrat",
+    "clave": "montserrat",
+    "id": "montserrat|plaza",
+    "categoria": "RELIGIÓN",
+    "tipo": "plaza",
+    "descripcion": "Nuestra Señora de Montserrat: patrona de Cataluña que se venera en el santuario y monasterio benedictino de su nombre, donde se encuentra la imagen titular de esta virgen llamada La Moreneta. Se identifica a este barrio con su nombre desde 1769 cuando se crea la parroquia de Nuestra Señora de Montserrat.",
+    "letra": "M"
+  },
+  {
     "nombre_original": "MORELOS",
     "nombre_busqueda": "Morelos",
     "clave": "morelos",
@@ -22038,6 +22248,26 @@
     "tipo": "calle",
     "descripcion": "Mujeres de Fraga: líderes comunitarias, cocineras y trabajadoras del \"Barrio Fraga\" (sector de Chacarita), reconocidas por impulsar postas sanitarias, ollas populares y la urbanización del barrio.",
     "letra": "F"
+  },
+  {
+    "nombre_original": "MUJERES LUCHADORAS",
+    "nombre_busqueda": "Mujeres Luchadoras",
+    "clave": "mujeres luchadoras",
+    "id": "mujeres luchadoras|calle",
+    "categoria": "CONCEPTO",
+    "tipo": "calle",
+    "descripcion": "Mujeres Luchadoras: homenaje a la lucha de las mujeres de nuestro país.",
+    "letra": "M"
+  },
+  {
+    "nombre_original": "MUJERES VICTORIOSAS",
+    "nombre_busqueda": "Mujeres Victoriosas",
+    "clave": "mujeres victoriosas",
+    "id": "mujeres victoriosas|calle",
+    "categoria": "CONCEPTO",
+    "tipo": "calle",
+    "descripcion": "Mujeres Victoriosas: homenaje a las mujeres de nuestro país.",
+    "letra": "M"
   },
   {
     "nombre_original": "MUÑECAS",
@@ -22520,6 +22750,36 @@
     "letra": "N"
   },
   {
+    "nombre_original": "NUESTRA SEÑORA DE CAACUPÉ",
+    "nombre_busqueda": "Nuestra Señora de Caacupé",
+    "clave": "nuestra senora de caacupe",
+    "id": "nuestra senora de caacupe|calle",
+    "categoria": "RELIGIÓN",
+    "tipo": "calle",
+    "descripcion": "Virgen de Caacupé o Virgen de los Milagros de Caacupé, variante de la advocación mariana de la Inmaculada venerada en la localidad homónima, donde tiene una basílica católica inaugurada el 8 de diciembre de 1765 que se ha convertido en un lugar de peregrinación de numerosos creyentes de Paraguay, país del que es patrona.",
+    "letra": "N"
+  },
+  {
+    "nombre_original": "FÁTIMA, NUESTRA SEÑORA DE",
+    "nombre_busqueda": "Nuestra Señora de Fátima",
+    "clave": "nuestra senora de fatima",
+    "id": "nuestra senora de fatima|plaza",
+    "categoria": "RELIGIÓN",
+    "tipo": "plaza",
+    "descripcion": "Virgen de Fátima, formalmente Nuestra Señora del Rosario de Fátima, es una advocación con que se venera en el catolicismo a la Virgen María.",
+    "letra": "F"
+  },
+  {
+    "nombre_original": "ASUNCIÓN, NUESTRA SEÑORA DE LA",
+    "nombre_busqueda": "Nuestra Señora de la Asunción",
+    "clave": "nuestra senora de la asuncion",
+    "id": "nuestra senora de la asuncion|plaza",
+    "categoria": "RELIGIÓN",
+    "tipo": "plaza",
+    "descripcion": "Asunción de la Virgen: solemnidad de la Iglesia católica que conmemora la elevación de la Santísima Virgen a los cielos. Este misterio se celebra el 15 de agosto por disposición del emperador Mauricio (539-602).",
+    "letra": "A"
+  },
+  {
     "nombre_original": "NIEVES, NUESTRA SEÑORA DE LAS",
     "nombre_busqueda": "Nuestra Señora de las Nieves",
     "clave": "nuestra senora de las nieves",
@@ -22588,6 +22848,16 @@
     "tipo": "calle",
     "descripcion": "Numancia: nombre de un regimiento de línea compuesto por colombianos y venezolanos que participa en la guerra de la independencia americana primero al servicio realista y que, desde 1820, cuando es sublevado por los capitanes Herrera y Tomás de Heres, se incorpora a las fuerzas patriotas. Llevaba este nombre en homenaje a la histórica ciudad española de Numancia, célebre por su heroica resistencia ante el cerco impuesto por las fuerzas romanas de Publio Escipión Emiliano, quien en el año 132 a.C. debió arrasar la ciudad para poder conquistarla.",
     "letra": "N"
+  },
+  {
+    "nombre_original": "NUNCA MÁS",
+    "nombre_busqueda": "Nunca Más",
+    "clave": "nunca mas",
+    "id": "nunca mas|plaza",
+    "categoria": "CONCEPTO",
+    "tipo": "plaza",
+    "descripcion": "Nunca más: expresión utilizada en Argentina para repudiar el terrorismo de Estado, ocurrido durante la última Dictadura Cívico-Militar (1976-1983).",
+    "letra": "L"
   },
   {
     "nombre_original": "NÚÑEZ",
@@ -22810,6 +23080,16 @@
     "letra": "P"
   },
   {
+    "nombre_original": "TORRIJOS, OMAR",
+    "nombre_busqueda": "Omar Torrijos",
+    "clave": "omar torrijos",
+    "id": "omar torrijos|cantero central",
+    "categoria": "PERSONA",
+    "tipo": "cantero central",
+    "descripcion": "Omar Torrijos (1921-1981), militar y político panameño; participa en el derrocamiento de Arnulfo Arias en 1968; nombrado Jefe de Gobierno en 1972 hasta 1981.",
+    "letra": "T"
+  },
+  {
     "nombre_original": "OMBÚ",
     "nombre_busqueda": "Ombú",
     "clave": "ombu",
@@ -23030,6 +23310,16 @@
     "letra": "O"
   },
   {
+    "nombre_original": "GÓMEZ, OVIDIO",
+    "nombre_busqueda": "Ovidio Gómez",
+    "clave": "ovidio gomez",
+    "id": "ovidio gomez|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
+    "descripcion": "Ovidio Gómez (1933-1976), músico y cantante del popular trío mexicano Los Panchos, donde se desempeñó como primera voz de 1971 a 1976.",
+    "letra": "G"
+  },
+  {
     "nombre_original": "OWEN",
     "nombre_busqueda": "Owen",
     "clave": "owen",
@@ -23108,6 +23398,16 @@
     "tipo": "calle",
     "descripcion": "Manuel Ascencio Padilla (1774-1816), coronel boliviano; junto con su esposa, doña Juana Azurduy, interviene en las revoluciones de Chuquisaca y La Paz en 1809; combate en Huaqui, Tucumán, Salta, Vilcapugio y Ayohuma; es muerto al ser hecho prisionero tras el encuentro de La Laguna el 14 de septiembre de 1816.",
     "letra": "P"
+  },
+  {
+    "nombre_original": "BERNARDO, PADRE",
+    "nombre_busqueda": "Padre Bernardo",
+    "clave": "padre bernardo",
+    "id": "padre bernardo|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
+    "descripcion": "Bernardo Hughes (1933-2017), sacerdote Pasionista; en el año 1966 asumió en la parroquia Santa Cruz, la dictadura impuesta en el año 1976 lo persiguió, forzándolo a exiliarse; llevó la bandera de los Derechos Humanos y de las Madres y Abuelas de Plaza de Mayo.",
+    "letra": "B"
   },
   {
     "nombre_original": "CANAVERY, PADRE",
@@ -23287,16 +23587,6 @@
     "categoria": "PERSONA",
     "tipo": "barrio",
     "descripcion": "Juan Domínguez Palermo (¿-?), funcionario y comerciante; antiguo propietario de estas tierras, las que compra en 1609; desde entonces comienza a identificárselas con su apellido.",
-    "letra": "P"
-  },
-  {
-    "nombre_original": "ESTADO DE PALESTINA",
-    "nombre_busqueda": "Estado de Palestina",
-    "clave": "estado de palestina",
-    "id": "estado de palestina|calle",
-    "categoria": "LUGAR",
-    "tipo": "calle",
-    "descripcion": "Palestina: país de Asia, en el extremo Oriental del Mediterráneo.",
     "letra": "P"
   },
   {
@@ -23588,6 +23878,26 @@
     "tipo": "plaza",
     "descripcion": "De la Victoria: homenaje al triunfo militar sobre las fuerzas inglesas, que en 1806 y 1807 intentaron apoderarse de los territorios del Río de la Plata.",
     "letra": "V"
+  },
+  {
+    "nombre_original": "VIDA, PASEO DE LA - DR. RENÉ FAVALORO",
+    "nombre_busqueda": "Paseo de la Vida - Dr. René Favaloro",
+    "clave": "paseo de la vida dr rene favaloro",
+    "id": "paseo de la vida dr rene favaloro|plaza",
+    "categoria": "CONCEPTO",
+    "tipo": "plaza",
+    "descripcion": "De la Vida: con este nombre se rinde homenaje al reconocido médico René Favaloro (1923-2000) por su aporte a la cardiología y a la cirugía cardiovascular, al crear el puente aortocoronario, más conocido como bypass.",
+    "letra": "V"
+  },
+  {
+    "nombre_original": "INMIGRANTES, PASEO DE LOS",
+    "nombre_busqueda": "Paseo de los Inmigrantes",
+    "clave": "paseo de los inmigrantes",
+    "id": "paseo de los inmigrantes|paseo",
+    "categoria": "CONCEPTO",
+    "tipo": "paseo",
+    "descripcion": "Homenaje a los millones de inmigrantes que poblaron y pueblan la República Argentina.",
+    "letra": "I"
   },
   {
     "nombre_original": "ALFONSÍN, PASEO DEL BAJO RAÚL",
@@ -24090,6 +24400,26 @@
     "letra": "P"
   },
   {
+    "nombre_original": "MORENO, PERITO",
+    "nombre_busqueda": "Perito Moreno",
+    "clave": "perito moreno",
+    "id": "perito moreno|avenida",
+    "categoria": "PERSONA",
+    "tipo": "avenida",
+    "descripcion": "Francisco Pascasio Moreno (1852-1919), conocido como el Perito Moreno, científico, naturalista, conservacionista, político, botánico, explorador y geógrafo de la Generación del Ochenta de la Argentina.",
+    "letra": "M"
+  },
+  {
+    "nombre_original": "MORENO, PERITO",
+    "nombre_busqueda": "Perito Moreno",
+    "clave": "perito moreno",
+    "id": "perito moreno|autopista",
+    "categoria": "PERSONA",
+    "tipo": "autopista",
+    "descripcion": "Francisco Pascasio Moreno (1852-1919), conocido como el Perito Moreno, científico, naturalista, conservacionista, político, botánico, explorador y geógrafo de la Generación del Ochenta de la Argentina.",
+    "letra": "M"
+  },
+  {
     "nombre_original": "PERNAMBUCO",
     "nombre_busqueda": "Pernambuco",
     "clave": "pernambuco",
@@ -24590,6 +24920,16 @@
     "letra": "P"
   },
   {
+    "nombre_original": "PORTUGAL",
+    "nombre_busqueda": "Portugal",
+    "clave": "portugal",
+    "id": "portugal|plazoleta",
+    "categoria": "LUGAR",
+    "tipo": "plazoleta",
+    "descripcion": "Portugal: país europeo. Capital: Lisboa.",
+    "letra": "P"
+  },
+  {
     "nombre_original": "POSADAS",
     "nombre_busqueda": "Posadas",
     "clave": "posadas",
@@ -24668,6 +25008,16 @@
     "tipo": "plazoleta",
     "descripcion": "Prefectura Naval Argentina: homenaje a la institución guardiana de los mares, ríos, canales y puertos nacionales; creada por Ley N° 3.445 del 29 de\noctubre de 1896.",
     "letra": "P"
+  },
+  {
+    "nombre_original": "RISSO PATRÓN, PRELADO DON BUENAVENTURA",
+    "nombre_busqueda": "Prelado Don Buenaventura Risso Patrón",
+    "clave": "prelado don buenaventura risso patron",
+    "id": "prelado don buenaventura risso patron|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
+    "descripcion": "Buenaventura Risso Patrón (1811-1884), sacerdote; obispo de Salta desde 1860; impulsa la difusión del catolicismo por medio de la prensa y surgen así El Creyente (Catamarca), La Esperanza (Salta), La Fe (Jujuy) y El Fiel Católico (Santiago del Estero).",
+    "letra": "R"
   },
   {
     "nombre_original": "SÁENZ, PRESBÍTERO DOCTOR ANTONIO",
@@ -24930,6 +25280,26 @@
     "letra": "C"
   },
   {
+    "nombre_original": "CHACO, PROVINCIA DE",
+    "nombre_busqueda": "Provincia de Chaco",
+    "clave": "provincia de chaco",
+    "id": "provincia de chaco|cantero central",
+    "categoria": "LUGAR",
+    "tipo": "cantero central",
+    "descripcion": "Chaco: provincia de la República Argentina. Capital: Resistencia.",
+    "letra": "C"
+  },
+  {
+    "nombre_original": "CHUBUT, PROVINCIA DE",
+    "nombre_busqueda": "Provincia de Chubut",
+    "clave": "provincia de chubut",
+    "id": "provincia de chubut|cantero central",
+    "categoria": "LUGAR",
+    "tipo": "cantero central",
+    "descripcion": "Chubut: provincia de la República Argentina. Capital: Rawson.",
+    "letra": "C"
+  },
+  {
     "nombre_original": "CÓRDOBA, PROVINCIA DE",
     "nombre_busqueda": "Provincia de Córdoba",
     "clave": "provincia de cordoba",
@@ -25100,6 +25470,16 @@
     "letra": "S"
   },
   {
+    "nombre_original": "TIERRA DEL FUEGO, PROVINCIA DE",
+    "nombre_busqueda": "Provincia de Tierra del Fuego, Antártida e Islas del Atlántico Sur",
+    "clave": "provincia de tierra del fuego antartida e islas del atlantico sur",
+    "id": "provincia de tierra del fuego antartida e islas del atlantico sur|cantero central",
+    "categoria": "LUGAR",
+    "tipo": "cantero central",
+    "descripcion": "Tierra del Fuego, Antártida e Islas del Atlántico Sur: provincia de la República Argentina. Capital: Ushuaia.",
+    "letra": "T"
+  },
+  {
     "nombre_original": "TUCUMÁN, PROVINCIA DE",
     "nombre_busqueda": "Provincia de Tucumán",
     "clave": "provincia de tucuman",
@@ -25108,26 +25488,6 @@
     "tipo": "cantero central",
     "descripcion": "Tucumán: provincia de la República Argentina. Capital: San Miguel de Tucumán.",
     "letra": "T"
-  },
-  {
-    "nombre_original": "CHACO, PROVINCIA DE",
-    "nombre_busqueda": "Provincia de Chaco",
-    "clave": "provincia de chaco",
-    "id": "provincia de chaco|cantero central",
-    "categoria": "LUGAR",
-    "tipo": "cantero central",
-    "descripcion": "Chaco: provincia de la República Argentina. Capital: Resistencia.",
-    "letra": "C"
-  },
-  {
-    "nombre_original": "CHUBUT, PROVINCIA DE",
-    "nombre_busqueda": "Provincia de Chubut",
-    "clave": "provincia de chubut",
-    "id": "provincia de chubut|cantero central",
-    "categoria": "LUGAR",
-    "tipo": "cantero central",
-    "descripcion": "Chubut: provincia de la República Argentina. Capital: Rawson.",
-    "letra": "C"
   },
   {
     "nombre_original": "PROVINCIAS UNIDAS",
@@ -25750,6 +26110,16 @@
     "letra": "M"
   },
   {
+    "nombre_original": "HOLANDA, REINA DE",
+    "nombre_busqueda": "Reina de Holanda",
+    "clave": "reina de holanda",
+    "id": "reina de holanda|plaza",
+    "categoria": "CONCEPTO",
+    "tipo": "plaza",
+    "descripcion": "Homenaje a la Reina de Holanda.",
+    "letra": "H"
+  },
+  {
     "nombre_original": "TAILANDIA, REINO DE",
     "nombre_busqueda": "Reino de Tailandia",
     "clave": "reino de tailandia",
@@ -25827,6 +26197,26 @@
     "categoria": "PERSONA",
     "tipo": "calle",
     "descripcion": "Renque Curá (¿-?), cacique pampa, hermano de Calfucurá y tío de Manuel Namuncurá; conduce una confederación de tribus de tamaño similar a la de su hermano; sus fuerzas son derrotadas el 5 de diciembre de 1883.",
+    "letra": "R"
+  },
+  {
+    "nombre_original": "REPÚBLICA",
+    "nombre_busqueda": "República",
+    "clave": "republica",
+    "id": "republica|calle",
+    "categoria": "CONCEPTO",
+    "tipo": "calle",
+    "descripcion": "República: forma de gobierno representativo en la que el poder reside en el pueblo, personificado éste en un presidente no hereditario. Se refiere a la forma de gobierno de nuestro país.",
+    "letra": "R"
+  },
+  {
+    "nombre_original": "REPÚBLICA",
+    "nombre_busqueda": "República",
+    "clave": "republica",
+    "id": "republica|plaza",
+    "categoria": "CONCEPTO",
+    "tipo": "plaza",
+    "descripcion": "República: forma de gobierno representativo en la que el poder reside en el pueblo, personificado éste en un presidente no hereditario. Se refiere a la forma de gobierno de nuestro país.",
     "letra": "R"
   },
   {
@@ -25960,6 +26350,16 @@
     "letra": "M"
   },
   {
+    "nombre_original": "PAKISTÁN, REPÚBLICA DE",
+    "nombre_busqueda": "República de Pakistán",
+    "clave": "republica de pakistan",
+    "id": "republica de pakistan|plaza",
+    "categoria": "LUGAR",
+    "tipo": "plaza",
+    "descripcion": "Pakistán: estado del Asia. Capital: Islamabad.",
+    "letra": "P"
+  },
+  {
     "nombre_original": "PARAGUAY, REPÚBLICA DE",
     "nombre_busqueda": "República de Paraguay",
     "clave": "republica de paraguay",
@@ -26008,6 +26408,16 @@
     "tipo": "calle",
     "descripcion": "Líbano: país del Asia Menor. Capital: Beirut.",
     "letra": "L"
+  },
+  {
+    "nombre_original": "PARAGUAY, REPÚBLICA DEL",
+    "nombre_busqueda": "República del Paraguay",
+    "clave": "republica del paraguay",
+    "id": "republica del paraguay|plazoleta",
+    "categoria": "LUGAR",
+    "tipo": "plazoleta",
+    "descripcion": "Paraguay: país sudamericano. Capital: Asunción.",
+    "letra": "P"
   },
   {
     "nombre_original": "PERÚ, REPÚBLICA DEL",
@@ -26078,16 +26488,6 @@
     "tipo": "plazoleta",
     "descripcion": "República Socialista de Vietnam: país asiático. Capital: Hanoi.",
     "letra": "V"
-  },
-  {
-    "nombre_original": "REPÚBLICA",
-    "nombre_busqueda": "República",
-    "clave": "republica",
-    "id": "republica|calle",
-    "categoria": "CONCEPTO",
-    "tipo": "calle",
-    "descripcion": "República: forma de gobierno representativo en la que el poder reside en el pueblo, personificado éste en un presidente no hereditario. Se refiere a la forma de gobierno de nuestro país.",
-    "letra": "R"
   },
   {
     "nombre_original": "RESERVISTAS ARGENTINOS",
@@ -26773,6 +27173,16 @@
     "nombre_original": "VERA PEÑALOZA, ROSARIO",
     "nombre_busqueda": "Rosario Vera Peñaloza",
     "clave": "rosario vera penaloza",
+    "id": "rosario vera penaloza|calle",
+    "categoria": "PERSONA",
+    "tipo": "calle",
+    "descripcion": "Rosario Vera Peñaloza (1873-1950), educadora y escritora; directora de la Escuela Normal Provincial Alberdi, de Córdoba; de la Escuela Normal de Profesores N° 1 de Buenos Aires; fundadora y directora de la Escuela Argentina Modelo, junto con Carlos María Biedma; autora de La enseñanza práctica de la geometría y La casa histórica de Tucumán.",
+    "letra": "V"
+  },
+  {
+    "nombre_original": "VERA PEÑALOZA, ROSARIO",
+    "nombre_busqueda": "Rosario Vera Peñaloza",
+    "clave": "rosario vera penaloza",
     "id": "rosario vera penaloza|plaza",
     "categoria": "PERSONA",
     "tipo": "plaza",
@@ -26990,6 +27400,16 @@
     "letra": "S"
   },
   {
+    "nombre_original": "SAAVEDRA",
+    "nombre_busqueda": "Saavedra",
+    "clave": "saavedra",
+    "id": "saavedra|parque",
+    "categoria": "PERSONA",
+    "tipo": "parque",
+    "descripcion": "Cornelio de Saavedra (1759-1829), militar; presidente de la Primera Junta de Gobierno de 1810.",
+    "letra": "S"
+  },
+  {
     "nombre_original": "SÁENZ",
     "nombre_busqueda": "Sáenz",
     "clave": "saenz",
@@ -27137,6 +27557,16 @@
     "categoria": "LUGAR",
     "tipo": "calle",
     "descripcion": "San Antonio de Areco: ciudad y partido de la provincia de Buenos Aires.",
+    "letra": "S"
+  },
+  {
+    "nombre_original": "SAN BENITO",
+    "nombre_busqueda": "San Benito",
+    "clave": "san benito",
+    "id": "san benito|parque",
+    "categoria": "RELIGIÓN",
+    "tipo": "parque",
+    "descripcion": "San Benito de Palermo: nombre tradicional con que se conocía al barrio de Palermo y que se origina en la existencia de un oratorio en el que se veneraba la imagen de San Benito.",
     "letra": "S"
   },
   {
@@ -27780,6 +28210,16 @@
     "letra": "F"
   },
   {
+    "nombre_original": "VAAMONDE, SARA",
+    "nombre_busqueda": "Sara Vaamonde",
+    "clave": "sara vaamonde",
+    "id": "sara vaamonde|plazoleta",
+    "categoria": "PERSONA",
+    "tipo": "plazoleta",
+    "descripcion": "Sara Vaamonde (¿-?), primera presidenta de AVEFA (Asociación Vecinal Florentino Ameghino), asociación encargada del cuidado de este espacio verde.",
+    "letra": "V"
+  },
+  {
     "nombre_original": "SARÁCHAGA",
     "nombre_busqueda": "Saráchaga",
     "clave": "sarachaga",
@@ -27880,6 +28320,16 @@
     "letra": "S"
   },
   {
+    "nombre_original": "SARMIENTO",
+    "nombre_busqueda": "Sarmiento",
+    "clave": "sarmiento",
+    "id": "sarmiento|parque",
+    "categoria": "PERSONA",
+    "tipo": "parque",
+    "descripcion": "Domingo Faustino Sarmiento (1811-1888), político y escritor; fundador de El Zonda; presidente de la República de 1868 a 1874; autor de Civilización y barbarie, Vida de Juan Facundo Quiroga y Recuerdos de provincia.",
+    "letra": "S"
+  },
+  {
     "nombre_original": "SAUCO",
     "nombre_busqueda": "Sauco",
     "clave": "sauco",
@@ -27966,6 +28416,16 @@
     "id": "serrano|calle",
     "categoria": "PERSONA",
     "tipo": "calle",
+    "descripcion": "José Mariano Serrano (1788-1851), jurisconsulto; diputado por Chuquisaca en la Asamblea de 1813 y por Charcas en el Congreso de Tucumán.",
+    "letra": "S"
+  },
+  {
+    "nombre_original": "SERRANO",
+    "nombre_busqueda": "Serrano",
+    "clave": "serrano",
+    "id": "serrano|plaza",
+    "categoria": "PERSONA",
+    "tipo": "plaza",
     "descripcion": "José Mariano Serrano (1788-1851), jurisconsulto; diputado por Chuquisaca en la Asamblea de 1813 y por Charcas en el Congreso de Tucumán.",
     "letra": "S"
   },
@@ -28300,6 +28760,16 @@
     "letra": "S"
   },
   {
+    "nombre_original": "SUIZO",
+    "nombre_busqueda": "Suizo",
+    "clave": "suizo",
+    "id": "suizo|sendero peatonal",
+    "categoria": "CONCEPTO",
+    "tipo": "sendero peatonal",
+    "descripcion": "¿?",
+    "letra": "S"
+  },
+  {
     "nombre_original": "SUMACA ITATÍ",
     "nombre_busqueda": "Sumaca Itatí",
     "clave": "sumaca itati",
@@ -28628,16 +29098,6 @@
     "tipo": "avenida",
     "descripcion": "Donato Álvarez (1825-1913), militar; combate en Caseros, en la guerra contra el Paraguay y durante las campañas al desierto.",
     "letra": "A"
-  },
-  {
-    "nombre_original": "NUNCA MÁS",
-    "nombre_busqueda": "Nunca Más",
-    "clave": "nunca mas",
-    "id": "nunca mas|plaza",
-    "categoria": "CONCEPTO",
-    "tipo": "plaza",
-    "descripcion": "Nunca más: expresión utilizada en Argentina para repudiar el terrorismo de Estado, ocurrido durante la última Dictadura Cívico-Militar (1976-1983).",
-    "letra": "L"
   },
   {
     "nombre_original": "RACEDO, TENIENTE GENERAL EDUARDO",
@@ -29620,6 +30080,16 @@
     "letra": "V"
   },
   {
+    "nombre_original": "VELASCO IBARRA",
+    "nombre_busqueda": "Velasco Ibarra",
+    "clave": "velasco ibarra",
+    "id": "velasco ibarra|plaza",
+    "categoria": "PERSONA",
+    "tipo": "plaza",
+    "descripcion": "José María Velasco Ibarra (1893-1979), abogado y político ecuatoriano; ejerció la presidencia de Ecuador en cinco ocasiones.",
+    "letra": "V"
+  },
+  {
     "nombre_original": "VELÁZQUEZ",
     "nombre_busqueda": "Velázquez",
     "clave": "velazquez",
@@ -30180,6 +30650,16 @@
     "letra": "R"
   },
   {
+    "nombre_original": "REAL, VILLA",
+    "nombre_busqueda": "Villa Real",
+    "clave": "villa real",
+    "id": "villa real|plaza",
+    "categoria": "LUGAR",
+    "tipo": "plaza",
+    "descripcion": "Villa Real: esta denominación es impuesta por el ferrocarril Buenos Aires al Pacífico (luego San Martín), por Decreto del 18 de marzo de 1909, a la estación ubicada en Irigoyen y Tinogasta, demolida en 1995. Sobre el motivo por el cual se elige el nombre de Real, la Dirección General de Vías de Comunicación del Ministerio de Obras Públicas señala que es “el de una conocida quinta existente en sus cercanías”. Se trata de “la casa del Virrey”, como se denominaba a la propiedad de Juan Pedro de Córdova donde se albergó el virrey Sobremonte al producirse la Invasión Inglesa de 1806, antes de dirigirse hacia Córdoba. La casa es la misma que poseyera anteriormente don Pedro Fernández de Castro, cuyo nombre se perpetúa en el vecino barrio de Monte Castro. En la edición anterior de este libro mencionamos una nueva hipótesis relacionada con la fábrica de cigarrillos Amministrazione Autónoma del Monopolio di Tabacchi que debe ser descartada por anacrónica.",
+    "letra": "R"
+  },
+  {
     "nombre_original": "RIACHUELO, VILLA",
     "nombre_busqueda": "Villa Riachuelo",
     "clave": "villa riachuelo",
@@ -30516,6 +30996,16 @@
     "id": "vuelta de obligado|calle",
     "categoria": "ACCIÓN MILITAR",
     "tipo": "calle",
+    "descripcion": "Vuelta de Obligado: recodo que forma el río Paraná entre San Pedro y Ramallo, donde el 20 de noviembre de 1845 las fuerzas de la Confederación, al mando del general Lucio Norberto Mansilla se baten contra la escuadra anglo-francesa. El sitio fue declarado Lugar Histórico por Decreto N° 120.411 del 1 de mayo de 1942.",
+    "letra": "O"
+  },
+  {
+    "nombre_original": "OBLIGADO, VUELTA DE",
+    "nombre_busqueda": "Vuelta de Obligado",
+    "clave": "vuelta de obligado",
+    "id": "vuelta de obligado|parque",
+    "categoria": "ACCIÓN MILITAR",
+    "tipo": "parque",
     "descripcion": "Vuelta de Obligado: recodo que forma el río Paraná entre San Pedro y Ramallo, donde el 20 de noviembre de 1845 las fuerzas de la Confederación, al mando del general Lucio Norberto Mansilla se baten contra la escuadra anglo-francesa. El sitio fue declarado Lugar Histórico por Decreto N° 120.411 del 1 de mayo de 1942.",
     "letra": "O"
   },
@@ -30898,495 +31388,5 @@
     "tipo": "calle",
     "descripcion": "Facundo de Zuviría (1793-1861), jurisconsulto; gobernador de Salta; diputado y presidente del Congreso Constituyente de 1853; ministro de Justicia, Culto e Instrucción Pública de 1853 a 1855.",
     "letra": "Z"
-  },
-  {
-    "nombre_original": "15 DE NOVIEMBRE DE 1889",
-    "nombre_busqueda": "15 de Noviembre de 1889",
-    "clave": "15 de noviembre de 1889",
-    "id": "15 de noviembre de 1889|calle",
-    "categoria": "FECHA",
-    "tipo": "calle",
-    "descripcion": "15 de noviembre de 1889: fecha en que fue proclamada la República del Brasil, constituyéndose un gobierno provisorio presidido por el mariscal Deodoro da Fonseca, acompañado por Quintino Bocayuva, Floriano Peixoto y Ruy Barbosa.",
-    "letra": "V"
-  },
-  {
-    "nombre_original": "SERRANO",
-    "nombre_busqueda": "Serrano",
-    "clave": "serrano",
-    "id": "serrano|plaza",
-    "categoria": "PERSONA",
-    "tipo": "plaza",
-    "descripcion": "José Mariano Serrano (1788-1851), jurisconsulto; diputado por Chuquisaca en la Asamblea de 1813 y por Charcas en el Congreso de Tucumán.",
-    "letra": "S"
-  },
-  {
-    "nombre_original": "VELASCO IBARRA",
-    "nombre_busqueda": "Velasco Ibarra",
-    "clave": "velasco ibarra",
-    "id": "velasco ibarra|plaza",
-    "categoria": "PERSONA",
-    "tipo": "plaza",
-    "descripcion": "José María Velasco Ibarra (1893-1979), abogado y político ecuatoriano; ejerció la presidencia de Ecuador en cinco ocasiones.",
-    "letra": "V"
-  },
-  {
-    "nombre_original": "ISRAEL, ESTADO DE",
-    "nombre_busqueda": "Estado de Israel",
-    "clave": "estado de israel",
-    "id": "estado de israel|plaza",
-    "categoria": "LUGAR",
-    "tipo": "plaza",
-    "descripcion": "Israel: país asiático. Capital: Jerusalén.",
-    "letra": "I"
-  },
-  {
-    "nombre_original": "SAAVEDRA",
-    "nombre_busqueda": "Saavedra",
-    "clave": "saavedra",
-    "id": "saavedra|parque",
-    "categoria": "PERSONA",
-    "tipo": "parque",
-    "descripcion": "Cornelio de Saavedra (1759-1829), militar; presidente de la Primera Junta de Gobierno de 1810.",
-    "letra": "S"
-  },
-  {
-    "nombre_original": "REPÚBLICA",
-    "nombre_busqueda": "República",
-    "clave": "republica",
-    "id": "republica|plaza",
-    "categoria": "CONCEPTO",
-    "tipo": "plaza",
-    "descripcion": "República: forma de gobierno representativo en la que el poder reside en el pueblo, personificado éste en un presidente no hereditario. Se refiere a la forma de gobierno de nuestro país.",
-    "letra": "R"
-  },
-  {
-    "nombre_original": "REAL, VILLA",
-    "nombre_busqueda": "Villa Real",
-    "clave": "villa real",
-    "id": "villa real|plaza",
-    "categoria": "LUGAR",
-    "tipo": "plaza",
-    "descripcion": "Villa Real: esta denominación es impuesta por el ferrocarril Buenos Aires al Pacífico (luego San Martín), por Decreto del 18 de marzo de 1909, a la estación ubicada en Irigoyen y Tinogasta, demolida en 1995. Sobre el motivo por el cual se elige el nombre de Real, la Dirección General de Vías de Comunicación del Ministerio de Obras Públicas señala que es “el de una conocida quinta existente en sus cercanías”. Se trata de “la casa del Virrey”, como se denominaba a la propiedad de Juan Pedro de Córdova donde se albergó el virrey Sobremonte al producirse la Invasión Inglesa de 1806, antes de dirigirse hacia Córdoba. La casa es la misma que poseyera anteriormente don Pedro Fernández de Castro, cuyo nombre se perpetúa en el vecino barrio de Monte Castro. En la edición anterior de este libro mencionamos una nueva hipótesis relacionada con la fábrica de cigarrillos Amministrazione Autónoma del Monopolio di Tabacchi que debe ser descartada por anacrónica.",
-    "letra": "R"
-  },
-  {
-    "nombre_original": "MOGAS, MADRE MARÍA ANA",
-    "nombre_busqueda": "Madre María Ana Mogas",
-    "clave": "madre maria ana mogas",
-    "id": "madre maria ana mogas|plaza",
-    "categoria": "PERSONA",
-    "tipo": "plaza",
-    "descripcion": "María Ana Mogas Fontcuberta (1827-1886), religiosa; fundadora de las Franciscanas Misioneras de la Madre del Divino Pastor; se la venera como beata por la Iglesia católica.",
-    "letra": "M"
-  },
-  {
-    "nombre_original": "MORA, LOLA",
-    "nombre_busqueda": "Lola Mora",
-    "clave": "lola mora",
-    "id": "lola mora|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Lola Mora: seudónimo de Dolores Mora de la Vega (1866-1936), escultora; autora de la Fuente de las Nereidas, los bajorrelieves de la Casa de Tucumán\ny del monumento a Nicolás Avellaneda en la ciudad del mismo nombre.",
-    "letra": "M"
-  },
-  {
-    "nombre_original": "ALBERDI",
-    "nombre_busqueda": "Alberdi",
-    "clave": "alberdi",
-    "id": "alberdi|parque",
-    "categoria": "PERSONA",
-    "tipo": "parque",
-    "descripcion": "Juan Bautista Alberdi (1810-1884), jurisconsulto y escritor; autor de Bases y puntos de partida para la organización política de la República Argentina.",
-    "letra": "A"
-  },
-  {
-    "nombre_original": "GARCÍA, CHARLY",
-    "nombre_busqueda": "Charly García",
-    "clave": "charly garcia",
-    "id": "charly garcia|esquina",
-    "categoria": "PERSONA",
-    "tipo": "esquina",
-    "descripcion": "Carlos Alberto García Moreno (1951- act.), conocido por su nombre artístico Charly García, músico, cantautor, multinstrumentista, compositor y productor discográfico argentino; considerado una de las figuras más importantes de la música popular argentina, latinoamericana y del rock en español.",
-    "letra": "G"
-  },
-  {
-    "nombre_original": "MATADEROS, DE LOS",
-    "nombre_busqueda": "De los Mataderos",
-    "clave": "de los mataderos",
-    "id": "de los mataderos|parque",
-    "categoria": "OTROS",
-    "tipo": "parque",
-    "descripcion": "Mataderos: el barrio comienza a denominarse así desde 1889 cuando el 14 de abril se coloca la piedra fundamental de los nuevos mataderos que se inauguran en 1901. La plaza perpetúa también este nombre tradicional.",
-    "letra": "M"
-  },
-  {
-    "nombre_original": "LAVALLE",
-    "nombre_busqueda": "Lavalle",
-    "clave": "lavalle",
-    "id": "lavalle|plaza",
-    "categoria": "PERSONA",
-    "tipo": "plaza",
-    "descripcion": "Juan Galo de Lavalle (1797-1841), militar; combate en Chacabuco, Cancha Rayada, Maipú, Pisco, Nazca, Cangallo, Jauja, Pasco, Riobamba y durante la guerra contra el Brasil; gobernador de Buenos Aires de 1828 a 1829; comanda la expedición que pretende derrocar a Rosas siendo vencido en Quebracho Herrado y Famaillá.",
-    "letra": "L"
-  },
-  {
-    "nombre_original": "HERNÁNDEZ, JOSÉ (2)",
-    "nombre_busqueda": "José Hernández 2",
-    "clave": "jose hernandez 2",
-    "id": "jose hernandez 2|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "José Hernández (1834-1886), poeta; autor de El gaucho Martín Fierro.",
-    "letra": "H"
-  },
-  {
-    "nombre_original": "RIVERO, EDMUNDO",
-    "nombre_busqueda": "Edmundo Rivero",
-    "clave": "edmundo rivero",
-    "id": "edmundo rivero|plaza",
-    "categoria": "PERSONA",
-    "tipo": "plaza",
-    "descripcion": "Leonel Edmundo Rivero (1911-1986), cantor, guitarrista y compositor argentino de tango.",
-    "letra": "R"
-  },
-  {
-    "nombre_original": "SARMIENTO",
-    "nombre_busqueda": "Sarmiento",
-    "clave": "sarmiento",
-    "id": "sarmiento|parque",
-    "categoria": "PERSONA",
-    "tipo": "parque",
-    "descripcion": "Domingo Faustino Sarmiento (1811-1888), político y escritor; fundador de El Zonda; presidente de la República de 1868 a 1874; autor de Civilización y barbarie, Vida de Juan Facundo Quiroga y Recuerdos de provincia.",
-    "letra": "S"
-  },
-  {
-    "nombre_original": "PORTUGAL",
-    "nombre_busqueda": "Portugal",
-    "clave": "portugal",
-    "id": "portugal|plazoleta",
-    "categoria": "LUGAR",
-    "tipo": "plazoleta",
-    "descripcion": "Portugal: país europeo. Capital: Lisboa.",
-    "letra": "P"
-  },
-  {
-    "nombre_original": "PARAGUAY, REPÚBLICA DEL",
-    "nombre_busqueda": "República del Paraguay",
-    "clave": "republica del paraguay",
-    "id": "republica del paraguay|plazoleta",
-    "categoria": "LUGAR",
-    "tipo": "plazoleta",
-    "descripcion": "Paraguay: país sudamericano. Capital: Asunción.",
-    "letra": "P"
-  },
-  {
-    "nombre_original": "OLMOS, DE LOS",
-    "nombre_busqueda": "De Los Olmos",
-    "clave": "de los olmos",
-    "id": "de los olmos|plaza",
-    "categoria": "NATURALEZA",
-    "tipo": "plaza",
-    "descripcion": "Plaza ubicada junto a la estación Belgrano R, entre las calles Echeverría y Zapiola, diseñada por el arquitecto Julio Reinoso e inaugurada en 1999. Debe su nombre a los frondosos olmos que embellecen el paisaje del predio, que anteriormente ocupó un vivero durante más de 60 años.",
-    "letra": "O"
-  },
-  {
-    "nombre_original": "18 DE DICIEMBRE DE 2022",
-    "nombre_busqueda": "18 de Diciembre de 2022",
-    "clave": "18 de diciembre de 2022",
-    "id": "18 de diciembre de 2022|plaza",
-    "categoria": "FECHA",
-    "tipo": "plaza",
-    "descripcion": "18 de diciembre de 2022: fecha de la victoria de la Selección Argentina de Fútbol ante Francia en la final de la Copa del Mundo Qatar 2022, consiguiendo así su tercer título del certamen.",
-    "letra": "1"
-  },
-  {
-    "nombre_original": "2 DE ABRIL DE 1982",
-    "nombre_busqueda": "2 de Abril de 1982",
-    "clave": "2 de abril de 1982",
-    "id": "2 de abril de 1982|pasaje",
-    "categoria": "FECHA",
-    "tipo": "pasaje",
-    "descripcion": "2 de abril de 1982: fecha de la recuperación de las Islas Malvinas, Georgias y Sandwich del Sur para el patrimonio nacional. El 14 de junio del mismo año las fuerzas invasoras usurparon nuevamente este pedazo de tierra argentina.",
-    "letra": "D"
-  },
-  {
-    "nombre_original": "BERNARDO, PADRE",
-    "nombre_busqueda": "Padre Bernardo",
-    "clave": "padre bernardo",
-    "id": "padre bernardo|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Bernardo Hughes (1933-2017), sacerdote Pasionista; en el año 1966 asumió en la parroquia Santa Cruz, la dictadura impuesta en el año 1976 lo persiguió, forzándolo a exiliarse; llevó la bandera de los Derechos Humanos y de las Madres y Abuelas de Plaza de Mayo.",
-    "letra": "B"
-  },
-  {
-    "nombre_original": "FANGIO, JUAN MANUEL",
-    "nombre_busqueda": "Juan Manuel Fangio",
-    "clave": "juan manuel fangio",
-    "id": "juan manuel fangio|paseo",
-    "categoria": "PERSONA",
-    "tipo": "paseo",
-    "descripcion": "Juan Manuel Fangio (1911-1995), piloto de automovilismo argentino; es considerado por los especialistas como uno de los pilotos de automovilismo más destacados de todos los tiempos, por haber logrado cinco campeonatos mundiales de Fórmula 1 en 1951, 1954, 1955, 1956 y 1957, los subcampeonatos de 1950 y 1953, y ser ganador de las 12 Horas de Sebring en 1956 y 1957.",
-    "letra": "F"
-  },
-  {
-    "nombre_original": "MORENO, PERITO",
-    "nombre_busqueda": "Perito Moreno",
-    "clave": "perito moreno",
-    "id": "perito moreno|avenida",
-    "categoria": "PERSONA",
-    "tipo": "avenida",
-    "descripcion": "Francisco Pascasio Moreno (1852-1919), conocido como el Perito Moreno, científico, naturalista, conservacionista, político, botánico, explorador y geógrafo de la Generación del Ochenta de la Argentina.",
-    "letra": "M"
-  },
-  {
-    "nombre_original": "MORENO, PERITO",
-    "nombre_busqueda": "Perito Moreno",
-    "clave": "perito moreno",
-    "id": "perito moreno|autopista",
-    "categoria": "PERSONA",
-    "tipo": "autopista",
-    "descripcion": "Francisco Pascasio Moreno (1852-1919), conocido como el Perito Moreno, científico, naturalista, conservacionista, político, botánico, explorador y geógrafo de la Generación del Ochenta de la Argentina.",
-    "letra": "M"
-  },
-  {
-    "nombre_original": "INMIGRANTES, PASEO DE LOS",
-    "nombre_busqueda": "Paseo de los Inmigrantes",
-    "clave": "paseo de los inmigrantes",
-    "id": "paseo de los inmigrantes|paseo",
-    "categoria": "CONCEPTO",
-    "tipo": "paseo",
-    "descripcion": "Homenaje a los millones de inmigrantes que poblaron y pueblan la República Argentina.",
-    "letra": "I"
-  },
-  {
-    "nombre_original": "TIERRA DEL FUEGO, PROVINCIA DE",
-    "nombre_busqueda": "Provincia de Tierra del Fuego, Antártida e Islas del Atlántico Sur",
-    "clave": "provincia de tierra del fuego antartida e islas del atlantico sur",
-    "id": "provincia de tierra del fuego antartida e islas del atlantico sur|cantero central",
-    "categoria": "LUGAR",
-    "tipo": "cantero central",
-    "descripcion": "Tierra del Fuego, Antártida e Islas del Atlántico Sur: provincia de la República Argentina. Capital: Ushuaia.",
-    "letra": "T"
-  },
-  {
-    "nombre_original": "CROMAÑÓN",
-    "nombre_busqueda": "Cromañón",
-    "clave": "cromanon",
-    "id": "cromanon|sendero peatonal",
-    "categoria": "OTROS",
-    "tipo": "sendero peatonal",
-    "descripcion": "La Tragedia de Cromañón fue un incendio en la noche del 30 de diciembre de 2004 en República Cromañón, local en el barrio de Once de la ciudad de Buenos Aires, en el marco de un recital de la banda de rock Callejeros. Es la peor tragedia mundial en la historia del rock y una de las mayores tragedias no naturales en Argentina, que dejó 194 muertos y 1432 heridos.",
-    "letra": "C"
-  },
-  {
-    "nombre_original": "MONTSERRAT",
-    "nombre_busqueda": "Montserrat",
-    "clave": "montserrat",
-    "id": "montserrat|plaza",
-    "categoria": "RELIGIÓN",
-    "tipo": "plaza",
-    "descripcion": "Nuestra Señora de Montserrat: patrona de Cataluña que se venera en el santuario y monasterio benedictino de su nombre, donde se encuentra la imagen titular de esta virgen llamada La Moreneta. Se identifica a este barrio con su nombre desde 1769 cuando se crea la parroquia de Nuestra Señora de Montserrat.",
-    "letra": "M"
-  },
-  {
-    "nombre_original": "HOLANDA, REINA DE",
-    "nombre_busqueda": "Reina de Holanda",
-    "clave": "reina de holanda",
-    "id": "reina de holanda|plaza",
-    "categoria": "CONCEPTO",
-    "tipo": "plaza",
-    "descripcion": "Homenaje a la Reina de Holanda.",
-    "letra": "H"
-  },
-  {
-    "nombre_original": "11 DE JUNIO DE 1580",
-    "nombre_busqueda": "11 de Junio de 1580",
-    "clave": "11 de junio de 1580",
-    "id": "11 de junio de 1580|plazoleta",
-    "categoria": "FECHA",
-    "tipo": "plazoleta",
-    "descripcion": "11 de junio de 1580: segunda fundación de Buenos Aires, realizada por el explorador español Juan de Garay, quien llegó acompañado por un grupo de pobladores desde Asunción.",
-    "letra": "1"
-  },
-  {
-    "nombre_original": "MAIZANI, AZUCENA",
-    "nombre_busqueda": "Azucena Maizani",
-    "clave": "azucena maizani",
-    "id": "azucena maizani|plaza",
-    "categoria": "PERSONA",
-    "tipo": "plaza",
-    "descripcion": "Azucena Maizani (1902-1970), cantante y compositora argentina de tangos; actuó en radio y en teatro y además dejó grabadas más de 270 obras. Durante muchos años hacía sus presentaciones vestida con trajes masculinos o con atuendos criollos de gaucho por lo que era conocida con el apodo de La Ñata Gaucha.",
-    "letra": "M"
-  },
-  {
-    "nombre_original": "GORRITI, JUANA MANUELA",
-    "nombre_busqueda": "Juana Manuela Gorriti",
-    "clave": "juana manuela gorriti",
-    "id": "juana manuela gorriti|sendero peatonal",
-    "categoria": "PERSONA",
-    "tipo": "sendero peatonal",
-    "descripcion": "Juana Manuela Gorriti Zuviria (1818-1892), escritora y cronista argentina, considerada la primera mujer novelista de la literatura argentina. Autora de La tierra natal, Perfiles y Veladas literarias.",
-    "letra": "G"
-  },
-  {
-    "nombre_original": "VERA DE ANGUITA, MATILDE",
-    "nombre_busqueda": "Matilde Vera de Anguita",
-    "clave": "matilde vera de anguita",
-    "id": "matilde vera de anguita|plazoleta",
-    "categoria": "PERSONA",
-    "tipo": "plazoleta",
-    "descripcion": "Matilde Vera de Anguita (1926-1978), detenida-desaparecida durante la última dictadura cívico-militar de Argentina.",
-    "letra": "V"
-  },
-  {
-    "nombre_original": "OBLIGADO, VUELTA DE",
-    "nombre_busqueda": "Vuelta de Obligado",
-    "clave": "vuelta de obligado",
-    "id": "vuelta de obligado|parque",
-    "categoria": "ACCIÓN MILITAR",
-    "tipo": "parque",
-    "descripcion": "Vuelta de Obligado: recodo que forma el río Paraná entre San Pedro y Ramallo, donde el 20 de noviembre de 1845 las fuerzas de la Confederación, al mando del general Lucio Norberto Mansilla se baten contra la escuadra anglo-francesa. El sitio fue declarado Lugar Histórico por Decreto N° 120.411 del 1 de mayo de 1942.",
-    "letra": "O"
-  },
-  {
-    "nombre_original": "FÁTIMA, NUESTRA SEÑORA DE",
-    "nombre_busqueda": "Nuestra Señora de Fátima",
-    "clave": "nuestra senora de fatima",
-    "id": "nuestra senora de fatima|plaza",
-    "categoria": "RELIGIÓN",
-    "tipo": "plaza",
-    "descripcion": "Virgen de Fátima, formalmente Nuestra Señora del Rosario de Fátima, es una advocación con que se venera en el catolicismo a la Virgen María.",
-    "letra": "F"
-  },
-  {
-    "nombre_original": "TORRIJOS, OMAR",
-    "nombre_busqueda": "Omar Torrijos",
-    "clave": "omar torrijos",
-    "id": "omar torrijos|cantero central",
-    "categoria": "PERSONA",
-    "tipo": "cantero central",
-    "descripcion": "Omar Torrijos (1921-1981), militar y político panameño; participa en el derrocamiento de Arnulfo Arias en 1968; nombrado Jefe de Gobierno en 1972 hasta 1981.",
-    "letra": "T"
-  },
-  {
-    "nombre_original": "AMAYA, MARIO",
-    "nombre_busqueda": "Mario Amaya",
-    "clave": "mario amaya",
-    "id": "mario amaya|plazoleta",
-    "categoria": "PERSONA",
-    "tipo": "plazoleta",
-    "descripcion": "Mario Abel Amaya (1935-1976), abogado y político argentino; activista reformista en la universidad y miembro de la Unión Cívica Radical; diputado nacional desde 1973 hasta 1976, cuando fue detenido-desaparecido por la última dictadura cívico-militar, muriendo como consecuencia de las torturas a las que fue sometido.",
-    "letra": "A"
-  },
-  {
-    "nombre_original": "VAAMONDE, SARA",
-    "nombre_busqueda": "Sara Vaamonde",
-    "clave": "sara vaamonde",
-    "id": "sara vaamonde|plazoleta",
-    "categoria": "PERSONA",
-    "tipo": "plazoleta",
-    "descripcion": "Sara Vaamonde (¿-?), primera presidenta de AVEFA (Asociación Vecinal Florentino Ameghino), asociación encargada del cuidado de este espacio verde.",
-    "letra": "V"
-  },
-  {
-    "nombre_original": "11 DE NOVIEMBRE DE 1859",
-    "nombre_busqueda": "11 de Noviembre de 1859",
-    "clave": "11 de noviembre de 1859",
-    "id": "11 de noviembre de 1859|plazoleta",
-    "categoria": "FECHA",
-    "tipo": "plazoleta",
-    "descripcion": "11 de Noviembre de 1859: fecha en que se firma el pacto de San José de Flores, por el cual Buenos Aires se declara \"parte integrante de la República Argentina\".",
-    "letra": "1"
-  },
-  {
-    "nombre_original": "DEL BUEN VECINO",
-    "nombre_busqueda": "Del Buen Vecino",
-    "clave": "del buen vecino",
-    "id": "del buen vecino|plazoleta",
-    "categoria": "CONCEPTO",
-    "tipo": "plazoleta",
-    "descripcion": "Homenaje a los vecinos del barrio.",
-    "letra": "B"
-  },
-  {
-    "nombre_original": "DE LAS ESCUELAS",
-    "nombre_busqueda": "De las Escuelas",
-    "clave": "de las escuelas",
-    "id": "de las escuelas|plazoleta",
-    "categoria": "CONCEPTO",
-    "tipo": "plazoleta",
-    "descripcion": "Homenaje a las escuelas de nuestra ciudad.",
-    "letra": "E"
-  },
-  {
-    "nombre_original": "17 DE MAYO",
-    "nombre_busqueda": "17 de Mayo",
-    "clave": "17 de mayo",
-    "id": "17 de mayo|plazoleta",
-    "categoria": "FECHA",
-    "tipo": "plazoleta",
-    "descripcion": "17 de mayo, fecha en que fue inaugurada este espacio verde, gracias a las gestiones de la Sociedad de Fomento 17 de mayo.",
-    "letra": "1"
-  },
-  {
-    "nombre_original": "ELEFANTE BLANCO",
-    "nombre_busqueda": "Elefante Blanco",
-    "clave": "elefante blanco",
-    "id": "elefante blanco|parque",
-    "categoria": "CONCEPTO",
-    "tipo": "parque",
-    "descripcion": "Elefante Blanco, nombre del edificio que se encontraba allí y fue demolido para dar lugar a este espacio verde.",
-    "letra": "E"
-  },
-  {
-    "nombre_original": "MALVINAS ARGENTINAS 2",
-    "nombre_busqueda": "Malvinas Argentinas 2",
-    "clave": "malvinas argentinas 2",
-    "id": "malvinas argentinas 2|calle",
-    "categoria": "LUGAR",
-    "tipo": "calle",
-    "descripcion": "Islas Malvinas: archipiélago situado en el océano Atlántico al este del estrecho de Magallanes. Ocupado por Gran Bretaña desde 1833, pertenecen por derecho a la República Argentina.",
-    "letra": "M"
-  },
-  {
-    "nombre_original": "JUAN XXIII",
-    "nombre_busqueda": "Juan XXIII",
-    "clave": "juan xxiii",
-    "id": "juan xxiii|calle",
-    "categoria": "PERSONA",
-    "tipo": "calle",
-    "descripcion": "Ángelo Giuseppe Roncalli, Juan XXIII (1881-1963), sacerdote; Papa de la Iglesia Católica de 1958 a 1963; da a luz las encíclicas Mater et Magistra, Aeterna Dei Sapientia y Pacem in terris.",
-    "letra": "J"
-  },
-  {
-    "nombre_original": "JUAN XXIII",
-    "nombre_busqueda": "Juan XXIII",
-    "clave": "juan xxiii",
-    "id": "juan xxiii|sendero peatonal",
-    "categoria": "PERSONA",
-    "tipo": "sendero peatonal",
-    "descripcion": "Ángelo Giuseppe Roncalli, Juan XXIII (1881-1963), sacerdote; Papa de la Iglesia Católica de 1958 a 1963; da a luz las encíclicas Mater et Magistra, Aeterna Dei Sapientia y Pacem in terris.",
-    "letra": "J"
-  },
-  {
-    "nombre_original": "GUERRA GAUCHA",
-    "nombre_busqueda": "Guerra Gaucha",
-    "clave": "guerra gaucha",
-    "id": "guerra gaucha|calle",
-    "categoria": "ACCIÓN MILITAR",
-    "tipo": "calle",
-    "descripcion": "Guerra gaucha: lucha de milicias y guerrillas llevada adelante en el Noroeste argentino contra los ejércitos realistas durante la Guerra de Independencia de la Argentina (1810-1824), en la Provincia de Salta.",
-    "letra": "G"
-  },
-  {
-    "nombre_original": "SUIZO",
-    "nombre_busqueda": "Suizo",
-    "clave": "suizo",
-    "id": "suizo|sendero peatonal",
-    "categoria": "CONCEPTO",
-    "tipo": "sendero peatonal",
-    "descripcion": "¿?",
-    "letra": "S"
   }
 ]

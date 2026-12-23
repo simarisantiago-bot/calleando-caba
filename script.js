@@ -115,7 +115,7 @@
     // a partir de los fuentes de data/. El ?v= es un hash del contenido de cada
     // archivo: cambia solo cuando cambian los datos, y así la caché larga de
     // vercel.json no sirve versiones viejas. La línea la escribe generar_min.py.
-    const DATA_VERSION = {"calles":"263f75031f","geo":"3e66cf8e8a","barrios":"7dfae23b5a","calle_barrios":"ec0cb4fb1a","curiosidades":"e089924367","fotos":"11d951c30e"};
+    const DATA_VERSION = {"calles":"d945775369","geo":"3e66cf8e8a","barrios":"7dfae23b5a","calle_barrios":"ec0cb4fb1a","curiosidades":"e089924367","fotos":"11d951c30e"};
     const urlDatos = (clave, archivo) => `data/min/${archivo}?v=${DATA_VERSION[clave] || "0"}`;
 
     // ---------- Estado ----------

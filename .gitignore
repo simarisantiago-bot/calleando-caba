@@ -31,6 +31,9 @@ data/_osm_bulk_calles.json
 data/*.bak
 data/*.bak2
 
+# Respaldos locales del Excel
+calleando_backup_*.xlsx
+
 # Mappings auxiliares internos
 data/_pendientes_map.json
 

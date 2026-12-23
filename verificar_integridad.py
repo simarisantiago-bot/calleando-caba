@@ -3,6 +3,9 @@ verificar_integridad.py — Chequeos rápidos de consistencia entre
 data/calles.json, data/geo_cache.json y data/fotos.json.
 
 Detecta:
+    - calles.json distinto de lo que genera build_data.py a partir de
+      calleando.xlsx (se editó a mano, o se cambió el Excel y no se
+      regeneró), y filas del Excel que build_data.py no puede usar.
     - ids duplicados en calles.json (dos entradas con el mismo id
       "clave|tipo" — script.js/geo_cache solo puede representar una).
     - Entradas de geo_cache.json cuyo id ya no existe en calles.json
@@ -89,6 +92,37 @@ def main():
     fotos = cargar("fotos.json")
 
     problemas = 0
+
+    # ---- 0. calles.json es exactamente lo que genera el Excel ----
+    import build_data
+    registros, avisos = build_data.generar()
+    if avisos:
+        problemas += len(avisos)
+        print(f"[FALLA] {len(avisos)} fila(s) de calleando.xlsx para corregir:")
+        for a in avisos:
+            print(f"    - {a}")
+    # Los finales de línea no cuentan: dependen del checkout, no de los datos.
+    en_disco = (DATA_DIR / "calles.json").read_bytes().replace(b"\r\n", b"\n")
+    if en_disco != build_data.serializar(registros).replace(b"\r\n", b"\n"):
+        problemas += 1
+        print("[FALLA] data/calles.json no coincide con lo que genera calleando.xlsx:")
+        del_excel = {r["id"]: r for r in registros}
+        del_json = {c["id"]: c for c in calles}
+        detalle = [f"solo en el Excel: {i}" for i in del_excel if i not in del_json]
+        detalle += [f"solo en calles.json: {i}" for i in del_json if i not in del_excel]
+        for i, r in del_excel.items():
+            campos = [k for k in r if i in del_json and del_json[i].get(k) != r[k]]
+            if campos:
+                detalle.append(f"{i}: difiere {', '.join(campos)}")
+        for d in detalle[:20] or ["mismos datos, pero cambia el orden o el formato"]:
+            print(f"    - {d}")
+        if len(detalle) > 20:
+            print(f"    … y {len(detalle) - 20} más")
+        print("      Los datos se editan solo en calleando.xlsx. Si el cambio está en el")
+        print("      Excel, correr: python build_data.py. Si se hizo a mano en calles.json,")
+        print("      pasarlo primero al Excel: build_data.py lo pisa.")
+    elif not avisos:
+        print("[OK] calles.json coincide con lo que genera calleando.xlsx.")
 
     # ---- 1. ids duplicados en calles.json ----
     conteo_ids = Counter(c["id"] for c in calles)
